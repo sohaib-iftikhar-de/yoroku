@@ -106,7 +106,15 @@ select{appearance:none;padding-right:32px;background-image:url("data:image/svg+x
 .bar{display:flex;align-items:center;justify-content:space-between;padding:calc(17px + env(safe-area-inset-top,0px)) 0 13px;gap:6px}
 .bar-tools{display:flex;margin-right:-9px}
 .bar-tools button{color:var(--muted)}
-.dateline{font-weight:500;color:var(--muted);font-size:.85rem;margin:0 0 3px}
+.dateline{font-weight:500;color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums;margin:0 0 3px}
+.bar.tab-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:0}
+.tab-bar .bar-tools{grid-column:2;grid-row:1/3}
+@media(max-width:415px){
+ .tab-bar .dateline{grid-column:1/-1;margin:0}
+ .tab-bar .bar-tools{grid-row:2}
+ .bar.tab-bar{padding-bottom:7px}
+}
+.shift-note{margin:0;color:var(--muted)}
 .main{gap:14px}
 .nav{display:flex;justify-content:space-evenly;align-items:center;position:fixed;z-index:4;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,604px);background:var(--card);border-top:1px solid var(--line);padding:7px 3px calc(8px + var(--safe))}
 .navitem{flex:1;display:flex;flex-direction:column;gap:4px;justify-content:center;font-size:.78rem;background:none;color:var(--muted);padding:0;min-height:58px;font-weight:500}
@@ -460,13 +468,18 @@ const StorageDB = (() => {
   };
 
   function migrate(source) {
-    if (!object(source) || ![1, 2].includes(source.schemaVersion)) throw new Error('Unsupported Yoroku data version.');
+    if (!object(source) || ![1, 2, 3, 4].includes(source.schemaVersion)) throw new Error('Unsupported Yoroku data version.');
     let data = source;
     if (source.schemaVersion === 1) {
       requireValid(object(source.settings), 'settings');
       const settings = {bodyWeightKg: null, ...source.settings};
       if (settings.accent === 'violet') settings.accent = 'lantern';
       data = {...source, schemaVersion: 2, settings};
+    }
+    if (data.schemaVersion < 4) {
+      requireValid(fields.settings(data.settings), 'settings');
+      requireValid(validShift(data.settings), 'reset, leave and home times');
+      data = {...data, schemaVersion: 4, settings: alignReset(data.settings)};
     }
     for (const [field, rule] of Object.entries(fields)) requireValid(rule(data[field]), field);
     const {dayResetsAt, leaveTime, homeTime} = data.settings;
@@ -478,7 +491,7 @@ const StorageDB = (() => {
     requireValid(!data.activeWorkout || !data.workouts.some(x => x.id === data.activeWorkout.id), 'duplicate workout');
     requireValid(data.timeEntries.every(t => t.endedAt >= t.startedAt), 'time range');
     // Only promote a valid document. On load the next ordinary save persists the upgrade.
-    if (data !== source) Object.assign(source, {schemaVersion: 2, settings: data.settings});
+    if (data !== source) Object.assign(source, {schemaVersion: 4, settings: data.settings});
     return source;
   }
 
@@ -496,7 +509,7 @@ const StorageDB = (() => {
   }
 
   function commit(data, nextGroup) {
-    if (data.schemaVersion !== 2) migrate(data);
+    if (data.schemaVersion !== 4) migrate(data);
     const raw = JSON.stringify({...data, meta: {...data.meta, coverGroup: nextGroup}});
     const current = localStorage.getItem(key);
     if (lastValue !== undefined && current !== null && current !== lastValue)
@@ -614,12 +627,13 @@ const blankDay = () => rec({
   workOverride:null, partOverride:null, sleep:null, energy:null,
   protein:0, water:0, coffees:[], supplements:[], restDay:false
 });
+const RESET_TIME = '09:00';
 function defaults() {
   return {
-    schemaVersion:2,
+    schemaVersion:4,
     settings:{
-      unit:'kg', currency:'USD', timeZone:'local', wakeTime:'07:00', leaveTime:'08:30',
-      homeTime:'18:00', bedtime:'22:30', dayResetsAt:'03:00', caffeineGap:8,
+      unit:'kg', currency:'USD', timeZone:'local', wakeTime:RESET_TIME, leaveTime:'10:30',
+      homeTime:'18:00', bedtime:'22:30', dayResetsAt:RESET_TIME, caffeineGap:8,
       offDays:[0,6], sleepTarget:8, proteinTarget:100, waterTarget:8, gymTarget:3,
       theme:'dark', accent:'lantern', bodyWeightKg:null, privacy:false, restSeconds:90,
       supplements:[rec({name:'Creatine',part:'before'}),rec({name:'Multivitamin',part:'before'}),rec({name:'Magnesium',part:'after'})],
@@ -635,6 +649,12 @@ function defaults() {
     titles:[], progressLog:[], goals:[], contributions:[], bills:[], billPayments:[], impulses:[],
     meta:{createdAt:iso(),lastBackupAt:null,onboarded:false}
   };
+}
+// Only upgrade the old noon reset. Keep custom schedules and historical day keys.
+function alignReset(s) {
+  if (s.dayResetsAt !== '12:00') return s;
+  const aligned = {...s, dayResetsAt:RESET_TIME};
+  return validShift(aligned) ? aligned : s;
 }
 function validShift(s) {
   const offset = time => {
@@ -690,6 +710,9 @@ function fromStarter(input){
     installTraining(data,input.training);
   }
   data.meta.onboarded=true;
+  // Starter files predate the corrected reset time, so upgrade them too.
+  if(!validShift(data.settings))throw Error('Check the order of your reset, leave and home times.');
+  data.schemaVersion=3;
   StorageDB.migrate(data);
   if(!validShift(data.settings))throw Error('Check the order of your reset, leave and home times.');
   return data;
@@ -870,6 +893,7 @@ const heading=(icon,text)=>h('h2','row',ic(icon,20),text);
 const $=s=>document.querySelector(s);
 const app=$('#app'),layers=$('#layers'),messages=$('#messages');
 const prettyDate=day=>new Date(day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const nowLabel=(now=new Date())=>now.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' · '+clockText(now);
 const clockText=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function duration(seconds){
   const n=Math.max(0,Math.floor(seconds)),pad=n=>String(n).padStart(2,'0');
@@ -1525,8 +1549,8 @@ function scheduleForm(first=false){
       if(!c.reportValidity())return;
       next[key]=c.type==='number'?+c.value:c.value;
     }
-    if(first){
-      // Reset three hours before wake-up. Leave and return must stay in this cycle.
+    if(first && !validShift(next)){
+      // If the shift crosses the default reset, choose a time before wake-up.
       const [hr,min]=next.wakeTime.split(':').map(Number);
       next.dayResetsAt=String((hr+21)%24).padStart(2,'0')+':'+String(min).padStart(2,'0');
       if(!validShift(next))next.dayResetsAt=next.wakeTime;
@@ -1538,7 +1562,7 @@ function scheduleForm(first=false){
   sheet(first?'Set up by hand':'Your schedule',
     h('div','pair',time('wakeTime','Wake up'),time('leaveTime','Leave for work'),time('homeTime','Get home'),time('bedtime','Bedtime')),
     first?null:h('div','pair',time('dayResetsAt','Day resets at'),field('Caffeine gap (h)',controls.caffeineGap=numberInput(s.caffeineGap,0,24,.5))),
-    first?null:muted('Use your phone’s local time. Your day resets while you sleep. Changes apply to new logs.'),
+    first?null:muted('Uses your phone’s local time. Logs before the reset time count for the day before. Changes apply to new logs.'),
     h('div','field',h('span',null,'Off days'),week),
     first&&h('div','pair',field('Protein (g/day)',controls.proteinTarget=numberInput(s.proteinTarget,1,1000)),field('Gym visits/week',controls.gymTarget=numberInput(s.gymTarget,1,21))),
     btn(first?'Get started':'Save schedule',submit,'primary wide'),
@@ -1637,7 +1661,7 @@ function settingsView(){
     group(rowAction('export','Export backup',db.meta.lastBackupAt?'Last export · '+prettyDate(logicalDay(db.meta.lastBackupAt)):'Save a private copy to your phone',exportData),
       rowAction('file','Import backup','Review the contents before replacing data',pickBackup)),
     muted('Keep backups private. Clearing browser storage or changing the app address can remove access to your logs.'),
-    group(rowAction('info','About','Yoroku · 1.1.0',about)),
+    group(rowAction('info','About','Yoroku · 1.1.2',about)),
     muted(h('span',{id:'offlineStatus'},offlineStatus))
   ];
 }
@@ -1645,7 +1669,7 @@ function about(){
   sheet('About Yoroku',
     h('h2','row','Yoroku',h('span',{lang:'ja',class:'muted'},'夜録')),
     h('p',null,'Yoroku combines yoru (night) and kiroku (record).'),
-    muted('Phase 1 · Version 1.1.0'),
+    muted('Phase 1 · Version 1.1.2'),
     btn('Done',closeSheet,'primary wide'));
 }
 async function exportData(){
@@ -1839,6 +1863,9 @@ function todayView(){
   const remind=Date.now()-Date.parse(db.meta.lastBackupAt||db.meta.createdAt)>14*86400000;
   const windDown=after && bedAt()-Date.now()<=45*60000 && Date.now()<bedAt();
   return [
+    // The header always shows the real date. Say so when logs belong to last night.
+    key!==localDayKey(new Date())&&h('p',{id:'shiftNote',class:'row small shift-note'},ic('clock',16),
+      h('span',null,'Logs count for '+prettyDate(key)+' until '+db.settings.dayResetsAt)),
     h('div','between day-controls',
       btn([ic(work?'work':'sun',18),work?'Work day':'Off day',ic('swap',16)],switchDay,'soft',{'aria-label':work?'Work day, switch to off day':'Off day, switch to work day'}),
       work&&btn([partNames[part],ic('down',17)],choosePart,'plain',{'aria-label':'Change part of day, '+partNames[part]})),
@@ -1934,13 +1961,15 @@ let offlineStatus='Checking offline access…', waitingWorker=null, activationRe
 let settingsOrigin='today';
 function openSettings(){settingsOrigin=page;go('settings');}
 function header(){
+  const stamp=h('span',{id:'headerDate'},nowLabel());
   if(page==='workout')return h('header','row live-bar',ib('back','Back to training',()=>go('train')),
-    h('div','grow',h('h1',null,db.activeWorkout.name),h('div',{id:'leaveNow',class:'small accent'},untilLeave())),
+    h('div','grow',h('div','dateline',stamp),h('h1',null,db.activeWorkout.name),h('div',{id:'leaveNow',class:'small accent'},untilLeave())),
     h('strong',{id:'elapsed',class:'live-time'},duration((Date.now()-Date.parse(db.activeWorkout.startedAt))/1000)));
-  if(page==='settings'||page==='review')return h('header','row bar',ib('back','Back',()=>go(settingsOrigin)),
-    h('h1',null,page==='settings'?'Settings':'Weekly Review'));
-  return h('header','bar',
-    h('div',null,h('div','dateline',h('strong',null,'Yoroku'),' · ',h('span',{id:'headerDate'},prettyDate(logicalDay()))),h('h1',null,pages[page][0])),
+  const dateline=h('div','dateline',h('strong',null,'Yoroku'),' · ',stamp);
+  if(page==='settings'||page==='review')return h('header','bar',ib('back','Back',()=>go(settingsOrigin)),
+    h('div','grow',dateline,h('h1',null,page==='settings'?'Settings':'Weekly Review')));
+  return h('header','bar tab-bar',
+    dateline,h('h1',null,pages[page][0]),
     h('div','bar-tools',
       ib(db.settings.privacy?'hide':'eye','Privacy mode',()=>{
         if(change(()=>{db.settings.privacy=!db.settings.privacy;}))toast(db.settings.privacy?'Privacy on for Jobs and Money':'Privacy off');
@@ -1958,7 +1987,8 @@ function coming(){
     page==='review'?btn('See this week’s score',scoreDetails):btn('Back to Today',()=>go('today'),'plain'));
 }
 function clockKey(){
-  return logicalDay()+'|'+dayPart()+'|'+Math.floor(Date.now()/60000);
+  const now=new Date();
+  return logicalDay(now)+'|'+dayPart(now)+'|'+Math.floor(now.getTime()/60000)+'|'+now.getTimezoneOffset();
 }
 function setHeaderLine(){
   document.documentElement.dataset.part=isWorkDay()?dayPart():'off';
@@ -1987,7 +2017,7 @@ function pulse(){
   else {
     lastClock=key;
     if($('#leaveNow'))$('#leaveNow').textContent=untilLeave();
-    const label=$('#headerDate');if(label)label.textContent=prettyDate(logicalDay());
+    const label=$('#headerDate');if(label)label.textContent=nowLabel();
   }
 }
 function showUpdate(){
