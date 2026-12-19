@@ -297,6 +297,97 @@ button.tr-check.tr-done svg {color:var(--good);border-color:var(--good);backgrou
  .energy h2 svg{display:none}
  .energy-levels{min-width:240px}
 }
+/* Grow overview */
+.gr-overview{padding-block:7px 17px}
+.gr-week .plain,.gr-heading .plain{font-size:.88rem;gap:6px;margin-right:-7px}
+.gr-week h2{font-size:1rem}
+.gr-totals{margin:1px 0 14px}
+.gr-totals strong{font-size:clamp(1.42rem,6.3vw,1.75rem);line-height:1.2;letter-spacing:-.035em}
+.gr-totals .accent{font-size:1.14rem;gap:5px;letter-spacing:-.02em}
+.gr-chart{padding-top:12px;border-top:1px solid var(--line)}
+.gr-chart>.between{gap:4px;flex-wrap:wrap}
+.gr-key{font-size:.72rem;gap:3px}
+.gr-key .gr-cell{width:10px;height:10px;border-radius:2px}
+.gr-key i:first-child{margin-left:3px}
+.gr-key i:last-child{margin-right:3px}
+.gr-map{display:grid;grid-template-columns:2rem repeat(12,minmax(0,1fr));grid-template-rows:18px repeat(7,clamp(14px,3.9vw,17px));gap:4px;align-items:center;margin-top:8px;color:var(--muted);font-size:.7rem;line-height:1}
+.gr-month{align-self:center}
+.gr-cell{display:block;height:100%;background:var(--line);border-radius:3px}
+.gr-cell[hidden]{display:none}
+.gr-level-1{background:color-mix(in srgb,var(--good) 28%,var(--line))}
+.gr-level-2{background:color-mix(in srgb,var(--good) 52%,var(--line))}
+.gr-level-3{background:color-mix(in srgb,var(--good) 76%,var(--line))}
+.gr-level-4{background:var(--good)}
+.gr-today{outline:1.5px solid var(--accent);outline-offset:1px}
+.gr-heading{margin:-4px 0 -9px 2px;min-height:44px}
+.gr-skills{padding-block:3px}
+.gr-skill{padding-block:3px 15px}
+.gr-skill+.gr-skill{border-top:1px solid var(--line)}
+.gr-edit{background:none;width:100%;padding:6px 0;text-align:left;border-radius:0;gap:12px;font-size:1rem}
+.gr-edit svg{color:var(--muted)}
+.gr-progress{margin-bottom:11px}
+.gr-progress .track{flex:1}
+.gr-progress .small{font-weight:500}
+.gr-actions>button{flex:1.55;padding-inline:5px;gap:5px}
+.gr-minutes{display:flex;flex:3;align-items:center;background:var(--raised);border-radius:14px}
+.gr-minutes button{flex:1;position:relative;min-width:48px;background:none;padding:0;font-size:.86rem;font-weight:580}
+.gr-minutes button+button:before{content:'';position:absolute;left:0;height:20px;border-left:1px solid var(--line)}
+.gr-empty{display:grid;gap:12px}
+.gr-notes{padding-bottom:5px}
+.gr-search{display:flex;align-items:center;position:relative}
+.gr-search svg{position:absolute;left:13px;color:var(--muted)}
+.gr-search input{padding-left:39px}
+.gr-search input::placeholder{color:var(--muted);opacity:1}
+.gr-wins article,.gr-wins>p{padding-block:13px}
+.gr-wins article+article{border-top:1px solid var(--line)}
+.gr-wins article .small{display:block;margin-top:3px}
+/* Study and time menus */
+.menu-study h3{font-size:1.15rem;letter-spacing:-.02em}
+.menu-card{display:flex;flex-direction:column;gap:10px;padding-top:10px}
+.menu-head{margin-right:-6px}
+.menu-head p{margin:2px 0 0 30px}
+.menu-head .plain{font-size:.875rem;flex-shrink:0}
+.menu-line,.menu-manage{gap:0;margin-right:-10px}
+.menu-line>.iconbtn,.menu-manage>.iconbtn{color:var(--muted)}
+.menu-line>.iconbtn{color:var(--accent)}
+.menu-start{padding:11px 0;text-align:left;color:var(--text);background:none;gap:12px;min-height:60px}
+.menu-start>svg{color:var(--muted)}
+.menu-start strong,.menu-manage strong{font-size:1rem;font-weight:600}
+.menu-start .sub{margin-top:2px}
+.menu-start .track{display:block;height:4px;margin:7px 0 3px}
+.menu-play{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;min-width:76px;border-radius:12px;font-size:.875rem;flex-shrink:0}
+.menu-manage>.plain{padding:12px 0;justify-content:flex-start;text-align:left;color:var(--text)}
+.menu-manage>.plain svg{color:var(--accent)}
+@media(max-width:379px){
+ .menu-start{gap:8px}
+ .menu-play{padding:8px;min-width:68px;gap:4px}
+ .menu-manage>.plain svg{display:none}
+}
+/* Time tracking sits above the navigation, apart from the workout rest bar. */
+#activityBar{
+  position:fixed;z-index:4;left:50%;transform:translateX(-50%);
+  width:min(100%,604px);bottom:calc(74px + var(--safe));min-height:56px;
+  padding:4px var(--pad);background:var(--raised);border-top:1px solid var(--line);
+}
+#activityBar>svg{color:var(--accent)}
+.activity-name{display:block;font-size:.93rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#activityLimit:not(:empty){display:block}
+#activityElapsed,.activity-amount{white-space:nowrap;font-variant-numeric:tabular-nums}
+#activityBar button{padding:6px 12px;gap:6px;flex-shrink:0}
+.frame:has(#activityBar){padding-bottom:calc(160px + var(--safe))}
+body:not(.modal):has(#activityBar) #messages{bottom:calc(142px + var(--safe))}
+.activity-record{gap:10px}
+.activity-record>svg{color:var(--muted)}
+.activity-amount{font-size:.9rem}
+@media(min-width:700px){
+  #activityBar{bottom:calc(96px + var(--safe));border:1px solid var(--line);border-radius:18px}
+  .frame:has(#activityBar){padding-bottom:calc(180px + var(--safe))}
+  body:not(.modal):has(#activityBar) #messages{bottom:calc(164px + var(--safe))}
+}
+@media(max-width:359px){
+  #activityBar{gap:7px}
+  #activityBar>svg{display:none}
+}
 </style>
 </head>
 <body>
@@ -437,6 +528,9 @@ const StorageDB = (() => {
     items: list(x => item(x) && validMode(x) && (x.timed ? timedSets : repSets)(x.sets), 1)
   });
   const timer = record({kind: either('rest'), startedAt: iso, endsAt: iso, workoutId: id});
+  const skill = record({kind:name, name, targetHours:positive});
+  const block = record({kind:name, menu:either('after','weekend'), name, targetHours:nullable(positive), pillarId:nullable(id), hidden:bool});
+  const activity = record({name, day, startedAt:iso, endedAt:nullable(iso), pillarId:nullable(id), blockId:nullable(id)});
   // Later collections remain part of every backup.
   const fields = {
     settings,
@@ -448,8 +542,10 @@ const StorageDB = (() => {
       x.items.some(i => !i.skipped && i.sets.some(s => s.done))),
     activeWorkout: nullable(x => workout(x) && x.endedAt === null),
     activeTimer: nullable(x => timer(x) && x.endsAt >= x.startedAt),
-    pillars: many(record({kind: name, name, targetHours: positive})),
-    blocks: many(record({kind: name, menu: either('after', 'weekend'), name, targetHours: nullable(positive), pillarId: nullable(id), hidden: bool})),
+    pillars: many(skill),
+    removedSkills: many(skill),
+    blocks: many(x => block(x) && (x.lastUsedAt == null || iso(x.lastUsedAt))),
+    activeActivity: nullable(x => activity(x) && x.endedAt === null && !!(x.pillarId || x.blockId)),
     timeEntries: many(record({day, startedAt: iso, endedAt: iso, pillarId: nullable(id), blockId: nullable(id)})),
     wins: many(record({day, text: name, pillarId: nullable(id)})),
     chessGames: many(record({day, result: name, control: name, reason: name, rating: nullable(count), opening: string, colour: string, link, note: string})),
@@ -468,7 +564,7 @@ const StorageDB = (() => {
   };
 
   function migrate(source) {
-    if (!object(source) || ![1, 2, 3, 4].includes(source.schemaVersion)) throw new Error('Unsupported Yoroku data version.');
+    if (!object(source) || ![1, 2, 3, 4, 5].includes(source.schemaVersion)) throw new Error('Unsupported Yoroku data version.');
     let data = source;
     if (source.schemaVersion === 1) {
       requireValid(object(source.settings), 'settings');
@@ -481,6 +577,13 @@ const StorageDB = (() => {
       requireValid(validShift(data.settings), 'reset, leave and home times');
       data = {...data, schemaVersion: 4, settings: alignReset(data.settings)};
     }
+    // Schema 5 keeps the existing arrays and the independent workout rest timer.
+    if (data.schemaVersion === 4) {
+      requireValid(fields.settings(data.settings) && fields.pillars(data.pillars), 'schedule and skills');
+      const study = data.pillars.find(p => p.kind === 'study')?.id ?? null;
+      data = {...data, schemaVersion:5, activeActivity:null, removedSkills:[],
+        settings:{studyPillarId:study, ...data.settings}};
+    }
     for (const [field, rule] of Object.entries(fields)) requireValid(rule(data[field]), field);
     const {dayResetsAt, leaveTime, homeTime} = data.settings;
     const order = time => (time < dayResetsAt ? '1' : '0') + time;
@@ -490,8 +593,18 @@ const StorageDB = (() => {
     requireValid(!data.activeTimer || data.activeTimer.workoutId === data.activeWorkout?.id, 'rest timer');
     requireValid(!data.activeWorkout || !data.workouts.some(x => x.id === data.activeWorkout.id), 'duplicate workout');
     requireValid(data.timeEntries.every(t => t.endedAt >= t.startedAt), 'time range');
+    const skills = new Map(data.pillars.map(p => [p.id,p]));
+    const study = data.settings.studyPillarId;
+    requireValid(study === null || (skills.has(study) && skills.get(study).kind !== 'fitness'), 'Study skill');
+    requireValid(data.removedSkills.every(p => !skills.has(p.id)), 'deleted skills');
+    const running = data.activeActivity;
+    if (running) {
+      requireValid(!data.activeWorkout && !data.timeEntries.some(t => t.id === running.id), 'overlapping timers');
+      requireValid(!running.pillarId || (skills.has(running.pillarId) && skills.get(running.pillarId).kind !== 'fitness'), 'running skill');
+      requireValid(!running.blockId || data.blocks.some(b => b.id === running.blockId), 'running block');
+    }
     // Only promote a valid document. On load the next ordinary save persists the upgrade.
-    if (data !== source) Object.assign(source, {schemaVersion: 4, settings: data.settings});
+    if (data !== source) Object.assign(source, data);
     return source;
   }
 
@@ -509,7 +622,7 @@ const StorageDB = (() => {
   }
 
   function commit(data, nextGroup) {
-    if (data.schemaVersion !== 4) migrate(data);
+    if (data.schemaVersion !== 5) migrate(data);
     const raw = JSON.stringify({...data, meta: {...data.meta, coverGroup: nextGroup}});
     const current = localStorage.getItem(key);
     if (lastValue !== undefined && current !== null && current !== lastValue)
@@ -630,7 +743,7 @@ const blankDay = () => rec({
 const RESET_TIME = '09:00';
 function defaults() {
   return {
-    schemaVersion:4,
+    schemaVersion:5,
     settings:{
       unit:'kg', currency:'USD', timeZone:'local', wakeTime:RESET_TIME, leaveTime:'10:30',
       homeTime:'18:00', bedtime:'22:30', dayResetsAt:RESET_TIME, caffeineGap:8,
@@ -639,12 +752,12 @@ function defaults() {
       supplements:[rec({name:'Creatine',part:'before'}),rec({name:'Multivitamin',part:'before'}),rec({name:'Magnesium',part:'after'})],
       chess:{start:null,current:null,target:null}, jobTarget:0, locationTags:[],
       libraryTags:['Regression','Murim','Thriller','Action','Comedy'], display:'grid',
-      income:null, reelsLimit:null,
+      income:null, reelsLimit:null, studyPillarId:null,
       practiceSteps:[{name:'Puzzles',minutes:15},{name:'Play a 15+10 game',minutes:30},{name:'Review the game',minutes:10}]
     },
     days:{}, ...trainDefaults(), workouts:[], activeWorkout:null, activeTimer:null,
     pillars:[rec({id:'fitness',kind:'fitness',name:'Fitness',targetHours:2})],
-    blocks:[], timeEntries:[], wins:[], chessGames:[], exploreItems:[], jobs:[],
+    blocks:[], timeEntries:[], wins:[], activeActivity:null, removedSkills:[], chessGames:[], exploreItems:[], jobs:[],
     categories:['Active','Up Next','On Hold','Completed'].map((name,i)=>rec({name,kind:['active','next','hold','completed'][i]})),
     titles:[], progressLog:[], goals:[], contributions:[], bills:[], billPayments:[], impulses:[],
     meta:{createdAt:iso(),lastBackupAt:null,onboarded:false}
@@ -701,10 +814,13 @@ function fromStarter(input){
   for(const k of ['unit','currency','wakeTime','leaveTime','homeTime','bedtime','dayResetsAt','caffeineGap','offDays','sleepTarget','proteinTarget','waterTarget','gymTarget','chess','jobTarget','locationTags','reelsLimit'])
     data.settings[k]=input.settings[k];
   data.settings.bodyWeightKg=input.settings.bodyWeightKg??null;
-  for(const k of ['pillars','blocks','goals']){
+  for(const k of ['goals']){
     if(!Array.isArray(input[k]))throw Error('Missing starter list ('+k+').');
-    data[k]=input[k].map(item=>rec({...(k==='blocks'?{hidden:false}:{}),...item}));
+    data[k]=input[k].map(item=>rec(item));
   }
+  // Fresh setup uses the same validated links as the non-destructive Settings import.
+  const plan=planGrowthImport(data,input);
+  applyGrowthImport(data,plan);
   if(input.training!==undefined){
     data.exercises=[];data.templates=[];
     installTraining(data,input.training);
@@ -712,10 +828,94 @@ function fromStarter(input){
   data.meta.onboarded=true;
   // Starter files predate the corrected reset time, so upgrade them too.
   if(!validShift(data.settings))throw Error('Check the order of your reset, leave and home times.');
-  data.schemaVersion=3;
+  data.settings=alignReset(data.settings);
   StorageDB.migrate(data);
   if(!validShift(data.settings))throw Error('Check the order of your reset, leave and home times.');
   return data;
+}
+
+// Build a preview without touching the live document. Stable IDs survive renames,
+// and matching an item added by hand preserves the ID already used by its logs.
+function planGrowthImport(data,input){
+  const check=(ok,what)=>{if(!ok)throw Error('Check the '+what+' in your starter file.');};
+  check(['baseline-starter','yoroku-starter'].includes(input?.format)&&input.version===1,'file format');
+  check(Array.isArray(input.pillars)&&Array.isArray(input.blocks),'skill and menu lists');
+  const clean=(s,field)=>{
+    check(typeof s==='string'&&s.trim()&&s.trim().length<=120&&!/[\r\n]/.test(s),field);
+    return s.trim();
+  };
+  const norm=s=>s.trim().toLowerCase();
+  const validId=s=>typeof s==='string'&&!!s.trim()&&!['__proto__','constructor','prototype'].includes(s);
+  const validTarget=n=>Number.isFinite(n)&&n>0;
+  const changes=[], remap=new Map(), seen=new Set();
+  const merge=(existing,fields,group,revive=false)=>{
+    if(!existing){
+      changes.push({group,action:'Add',next:fields});
+      return rec(fields);
+    }
+    const changed=Object.keys(fields).some(k=>fields[k]!==existing[k]);
+    if(!changed&&!revive)return existing;
+    const next={...existing,...fields,updatedAt:iso()};
+    changes.push({group,action:revive?'Restore':'Update',old:existing,next});
+    return next;
+  };
+  const skills=[];
+  for(const x of input.pillars){
+    check(x&&validId(x.id)&&!remap.has(x.id)&&validTarget(x.targetHours),'skill IDs and targets');
+    const name=clean(x.name,'skill name'),kind=clean(x.kind,'skill type');
+    check(!seen.has(norm(name)),'duplicate skill names');
+    seen.add(norm(name));
+    const match=data.pillars.find(p=>p.id===x.id) ||
+      data.pillars.find(p=>kind==='fitness'?p.kind==='fitness':norm(p.name)===norm(name));
+    const old=match||data.removedSkills.find(p=>p.id===x.id);
+    const id=old?.id||x.id;
+    check(!skills.some(p=>p.id===id)&&(!old||(old.kind==='fitness')===(kind==='fitness')),'skill links');
+    remap.set(x.id,id);
+    skills.push(merge(old,{id,name,kind,targetHours:x.targetHours},'Skills',!!old&&!match));
+  }
+  const inFile=(list,p)=>list.some(i=>i.id===p.id);
+  const pillars=[...skills,...data.pillars.filter(p=>!inFile(skills,p))];
+  check(pillars.filter(p=>p.kind==='fitness').length<=1&&new Set(pillars.map(p=>norm(p.name))).size===pillars.length,'duplicate skills');
+  const removedSkills=data.removedSkills.filter(p=>!inFile(skills,p));
+  const mappedSkill=id=>{
+    if(id===null)return null;
+    const linked=remap.get(id);
+    check(linked&&pillars.some(p=>p.id===linked&&p.kind!=='fitness'),'linked skill');
+    return linked;
+  };
+  const studyPillarId=mappedSkill(Object.hasOwn(input.settings||{},'studyPillarId')
+    ?input.settings.studyPillarId:input.pillars.find(p=>p.kind==='study')?.id??null);
+  const incoming=[],ids=new Set();
+  seen.clear();
+  for(const x of input.blocks){
+    check(x&&validId(x.id)&&!ids.has(x.id)&&['after','weekend'].includes(x.menu),'menu block IDs');
+    const name=clean(x.name,'block name'),kind=clean(x.kind,'block type'),menu=x.menu;
+    const key=menu+'|'+norm(name);
+    check(!seen.has(key),'duplicate block names');
+    seen.add(key);ids.add(x.id);
+    const pillarId=mappedSkill(x.pillarId);
+    check(!pillarId||!['youtube','mihon','reels'].includes(kind),'leisure links');
+    const targetHours=x.targetHours;
+    check(menu==='after'?targetHours===null:validTarget(targetHours),'block hours');
+    const old=data.blocks.find(b=>b.id===x.id)||data.blocks.find(b=>b.menu===menu&&norm(b.name)===norm(name));
+    const id=old?.id||x.id;
+    check((!old||old.menu===menu)&&!incoming.some(b=>b.id===id),'menu links');
+    incoming.push(merge(old,{id,kind,menu,name,pillarId,targetHours,hidden:old?.hidden??false},menu==='after'?'After work':'Weekend'));
+  }
+  const blocks=[...incoming,...data.blocks.filter(b=>!inFile(incoming,b))];
+  check(new Set(blocks.map(b=>b.menu+'|'+norm(b.name))).size===blocks.length,'duplicate menu blocks');
+  const reordered=(a,b)=>a.map(x=>x.id).join('\n')!==b.filter(x=>inFile(a,x)).map(x=>x.id).join('\n');
+  const orderChanged=reordered(data.pillars,pillars)||['after','weekend'].some(m=>
+    reordered(data.blocks.filter(b=>b.menu===m),blocks.filter(b=>b.menu===m)));
+  const studyChanged=data.settings.studyPillarId!==studyPillarId;
+  return {pillars,blocks,removedSkills,studyPillarId,changes,studyChanged,orderChanged,
+    changed:!!(changes.length||studyChanged||orderChanged)};
+}
+function applyGrowthImport(data,plan){
+  data.pillars=plan.pillars;
+  data.blocks=plan.blocks;
+  data.removedSkills=plan.removedSkills;
+  data.settings.studyPillarId=plan.studyPillarId;
 }
 // Day keys describe local calendar labels. A session keeps the label from its
 // start, even when the clock passes midnight or a schedule is later edited.
@@ -786,6 +986,45 @@ function hasCheckIn(record) {
     record.coffees.length > 0 || record.supplements.length > 0);
 }
 
+function skillName(id) {
+  return db.pillars.find(p=>p.id===id)?.name || db.removedSkills.find(p=>p.id===id)?.name || 'Deleted skill';
+}
+
+function formatMinutes(value) {
+  const minutes=Math.max(0,Math.floor(value)), hours=Math.floor(minutes/60), rest=minutes%60;
+  return hours ? hours+' h'+(rest?' '+rest+' min':'') : rest+' min';
+}
+
+// Each row contributes once. Blocks are an extra view on the same time, and
+// only completed workout records can supply Fitness minutes.
+function growthStats(day=logicalDay()) {
+  const start=weekStart(day), end=shiftDay(start,7), first=shiftDay(start,-77);
+  const skills=db.pillars||[], fit=skills.find(p=>p.kind==='fitness');
+  const byBlock=new Map(), bySkill=new Map(), days=new Map(), winDays=new Set();
+  const add=(map,id,ms)=>map.set(id,(map.get(id)||0)+ms);
+  let total=0;
+  function count(entry,skillId,blockId){
+    if(entry.day<first||entry.day>=end||!entry.endedAt)return;
+    const ms=Date.parse(entry.endedAt)-Date.parse(entry.startedAt);
+    if(!(ms>0))return;
+    if(skillId)add(days,entry.day,ms);
+    if(entry.day<start)return;
+    if(blockId)add(byBlock,blockId,ms);
+    if(skillId){add(bySkill,skillId,ms);total+=ms;}
+  }
+  for(const t of db.timeEntries||[]){
+    count(t,t.pillarId===fit?.id?null:t.pillarId,t.blockId);
+  }
+  for(const w of db.workouts)count(w,fit?.id||'fitness',null);
+  for(const w of db.wins||[])if(w.day>=start&&w.day<end)winDays.add(w.day);
+  const targets=skills.filter(p=>p.kind!=='fitness');
+  const sum=targets.reduce((n,p)=>n+Math.min(1,(bySkill.get(p.id)||0)/(p.targetHours*3600000)),0);
+  for(const map of [bySkill,byBlock,days])for(const [key,ms] of map)map.set(key,ms/60000);
+  const minutes=Math.floor(total/60000);
+  return {minutes,byBlock,bySkill,days,xp:minutes+10*winDays.size,
+    growth:targets.length?sum*100/targets.length:null};
+}
+
 function weeklyScore(day = logicalDay()) {
   const start = weekStart(day), end = shiftDay(start, 7);
   const settings = db.settings;
@@ -811,9 +1050,12 @@ function weeklyScore(day = logicalDay()) {
   }
   const basics = days ? met * 100 / (5 * days) : null;
   const training = Math.min(100, sessions * 100 / settings.gymTarget);
-  // Phase 1 uses the available components. Round only the final display values.
+  const {growth}=growthStats(day);
+  const scores=[basics,training,growth].filter(x=>x!==null);
+  // Keep full precision across all components until the final display.
   return {
-    score: Math.round(days ? (basics + training) / 2 : training),
+    score: Math.round(scores.reduce((sum,v)=>sum+v,0)/scores.length),
+    growth:growth==null?null:Math.round(growth),
     basics: days ? Math.round(basics) : null,
     training: Math.round(training), days, sessions,
     fitnessMinutes: Math.round(elapsed / 60000)
@@ -1067,6 +1309,7 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
 
   let position = 0;
   function startWorkout(templateId) {
+    if (db.activeActivity) return Activity.beforeWorkout(() => startWorkout(templateId));
     if (!db.activeWorkout) {
       const template = itemById(db.templates,templateId);
       if (!template) return;
@@ -1655,13 +1898,16 @@ function settingsView(){
     group(rowAction('clock','Schedule',s.wakeTime+' wake · '+s.bedtime+' bed · '+s.dayResetsAt+' reset',()=>scheduleForm()),
       rowAction('target','Targets & training',s.sleepTarget+' h sleep · '+s.proteinTarget+' g protein · '+s.gymTarget+' workouts',targetsForm),
       rowAction('palette','Appearance',s.theme==='black'?'Pure black':s.theme==='light'?'Light':'Dark',appearance)),
+    h('h2',null,'Skills & menus'),
+    group(...menuSettings(),
+      rowAction('file','Load skills and menus from starter file','Preview the changes before applying them',pickGrowthStarter)),
     h('div','between',h('h2',null,'Supplements'),btn([ic('plus',18),'Add'],()=>editSupplement(),'plain')),
     s.supplements.length?group(s.supplements.map(x=>rowAction('pill',x.name,partNames[x.part],()=>editSupplement(x)))):btn('Add your first supplement',()=>editSupplement()),
     h('h2',null,'Data & backup'),
     group(rowAction('export','Export backup',db.meta.lastBackupAt?'Last export · '+prettyDate(logicalDay(db.meta.lastBackupAt)):'Save a private copy to your phone',exportData),
       rowAction('file','Import backup','Review the contents before replacing data',pickBackup)),
     muted('Keep backups private. Clearing browser storage or changing the app address can remove access to your logs.'),
-    group(rowAction('info','About','Yoroku · 1.1.2',about)),
+    group(rowAction('info','About','Yoroku · 1.2.0',about)),
     muted(h('span',{id:'offlineStatus'},offlineStatus))
   ];
 }
@@ -1669,7 +1915,7 @@ function about(){
   sheet('About Yoroku',
     h('h2','row','Yoroku',h('span',{lang:'ja',class:'muted'},'夜録')),
     h('p',null,'Yoroku combines yoru (night) and kiroku (record).'),
-    muted('Phase 1 · Version 1.1.2'),
+    muted('Phase 2 · Version 1.2.0'),
     btn('Done',closeSheet,'primary wide'));
 }
 async function exportData(){
@@ -1689,7 +1935,7 @@ function pickBackup(){
     const summary=[
       ['Days with check-ins',Object.values(incoming.days).filter(hasCheckIn).length],
       ['Workout templates',incoming.templates.length],['Saved workouts',incoming.workouts.length],
-      ['Unfinished workout',incoming.activeWorkout?'Yes':'No'],['Pillars',incoming.pillars.length],['Goals',incoming.goals.length],['Covers',file.covers.length]
+      ['Unfinished workout',incoming.activeWorkout?'Yes':'No'],['Skills',incoming.pillars.length],['Time entries',incoming.timeEntries.length],['Quick Wins',incoming.wins.length],['Running activity',incoming.activeActivity?.name||'None'],['Goals',incoming.goals.length],['Covers',file.covers.length]
     ];
     const restore=btn('Replace my data',async()=>{
       if(restoring)return;
@@ -1706,6 +1952,39 @@ function pickBackup(){
       h('p',null,'This replaces all current settings, logs, covers and any workout in progress on this device.'),
       restore,btn('Cancel',closeSheet,'plain wide'));
   });
+}
+
+function pickGrowthStarter(){
+  pickJSON(input=>previewGrowthStarter(input));
+}
+function previewGrowthStarter(input){
+  const plan=planGrowthImport(db,input);
+  const linked=(list,id)=>list.find(p=>p.id===id)?.name||'Leisure';
+  const describe=(item,list)=>[item.name,item.targetHours!=null?item.targetHours+' h/week':null,
+    item.menu?linked(list,item.pillarId):null].filter(Boolean).join(' · ');
+  const parts=['Skills','After work','Weekend'].map(group=>{
+    const changes=plan.changes.filter(c=>c.group===group);
+    return changes.length&&h('div','stack',h('h3',null,group),changes.map(c=>
+      h('div',null,h('span','small accent',c.action),h('p',null,describe(c.next,plan.pillars)),
+        c.old&&muted('Was '+describe(c.old,db.pillars)))));
+  }).filter(Boolean);
+  const study=plan.studyPillarId?linked(plan.pillars,plan.studyPillarId):'Off';
+  const summary=plan.pillars.length+' skills · '+plan.blocks.filter(b=>b.menu==='after').length+
+     ' after work · '+plan.blocks.filter(b=>b.menu==='weekend').length+' weekend';
+  sheet('Review skills & menus',
+    h('strong',null,plan.changed?'After applying this file':'Already up to date'),
+    muted(summary),...parts,
+    h('div',null,h('h3',null,'Study card'),h('p',null,study),
+      plan.studyChanged&&muted('Was '+(db.settings.studyPillarId?skillName(db.settings.studyPillarId):'Off'))),
+    plan.orderChanged&&muted('Skills and menu blocks will follow the order in the file. Your other items stay at the end.'),
+    muted('Your logs, workouts, timers, schedule and hidden blocks stay intact.'),
+    plan.changed&&btn('Apply skills and menus',()=>{
+      if(change(()=>{
+        applyGrowthImport(db,plan);
+        StorageDB.migrate(db);
+      },'Skills and menus updated'))closeSheets();
+    },'primary wide'),
+    btn(plan.changed?'Cancel':'Done',closeSheet,plan.changed?'plain wide':'primary wide'));
 }
 // Check-ins are written to the logical date at the time of the action.
 function logDay(mutate,label){
@@ -1743,7 +2022,10 @@ function scoreDetails(){
   sheet('Weekly score so far',h('div','between',h('strong','large-score',w.score,h('span','muted',' / 100')),muted('Based on '+w.days+' of 7 days')),
     stat('Daily basics',w.basics,'Your share of five goals met on days you checked in. Sleep, protein, water, supplements and coffee before cutoff. No coffee counts as met.'),
     stat('Training',w.training,w.sessions+' of '+db.settings.gymTarget+' sessions this week. Extra sessions count toward your history.'),
-    muted('The score averages daily basics and training, each capped at 100%. Days without a check-in are left out. Until your first check-in, only training counts.'),
+    w.growth!=null&&stat('Growth',w.growth,'Average progress on weekly skill targets. Each skill counts up to 100%. Fitness counts under Training and leisure is excluded.'),
+    muted('Each included category has equal weight. The final score is rounded to the nearest point.'),
+    w.basics==null&&muted('Daily basics joins after the first check-in of the week.'),
+    w.growth==null&&muted('Growth joins when you add a skill besides Fitness.'),
     btn('Done',closeSheet,'primary wide'));
 }
 function statusStrip(work,part){
@@ -1872,11 +2154,13 @@ function todayView(){
     statusStrip(work,part),
     remind&&h('div','card stack',h('h2',null,'Needs attention'),rowAction('export','Back up your data','Keep a fresh copy on your phone',exportData)),
     windDown&&h('div','card between',heading('bed','Wind down'),muted('Bed in '+remaining(bedAt()))),
+    !work&&menuCard('weekend'),
+    after&&menuCard('after'),
+    work&&part==='work'&&studyCard(),
     pre&&sleepCard(d),
     (pre||db.activeWorkout)&&gymCard(d,workouts),
     (all||!after)&&nutritionCard(d),
     supplementCard(d,all,part),
-    after&&!expanded&&!windDown&&!db.settings.supplements.some(s=>!d.supplements.includes(s.id))&&h('div','card between',heading('bed','After work'),muted('All caught up')),
     work&&btn([expanded?'Show less':'Show all',ic(expanded?'up':'down',18)],()=>{expanded=!expanded;render();},'plain wide')
   ];
 }
@@ -1957,6 +2241,571 @@ const Timers=(()=>{
   return {start,tick,bar,syncLock,enableAudio};
 })();
 function startRest(){Timers.start(db.settings.restSeconds);}
+// A win is a note. Time and XP are always derived from the underlying records.
+function quickWinForm(pillarId=null,day=logicalDay(),prompt='Quick Win'){
+  const fromBlock=prompt!=='Quick Win';
+  const dateProvided=arguments.length>1 && arguments[1]!=null;
+  const note=h('input',{type:'text',required:true,maxLength:240,autocomplete:'off',enterkeyhint:'done'});
+  const skill=optionList([['','No skill'],...db.pillars.map(p=>[p.id,p.name])],pillarId||'');
+  const save=()=>{
+    const text=note.value.trim();
+    if(!text){note.value='';note.reportValidity();return;}
+    const entry=rec({text,pillarId:skill.value||null,day:dateProvided?day:logicalDay()});
+    if(change(()=>db.wins.push(entry),'Quick Win saved'))closeSheet();
+  };
+  note.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&!e.isComposing){e.preventDefault();save();}
+  });
+  sheet(prompt,field('One line',note),field('Skill (optional)',skill),
+    muted('The first Quick Win each day earns 10 XP.'),
+    btn('Save Quick Win',save,'primary wide'),fromBlock&&btn('Skip',closeSheet,'plain wide'));
+  if(!fromBlock)note.focus();
+}
+
+const growView=(()=>{
+  paths.growSearch='M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6';
+  const small=(...items)=>h('span','small muted',items);
+  const sectionTitle=(title,action)=>h('div','between gr-heading',h('h2',null,title),action);
+
+  function deleteSkill(skill){
+    if(db.activeActivity?.pillarId===skill.id)return toast('Stop this timer before deleting the skill.');
+    const linked=db.blocks.filter(b=>b.pillarId===skill.id);
+    const study=db.settings.studyPillarId===skill.id;
+    sheet('Delete skill?',h('strong',null,skill.name),
+      h('p',null,'Logged time and Quick Wins will stay in your history.'),
+      linked.length>0&&muted('These blocks will track leisure time until you link a new skill. ',linked.map(b=>b.name).join(', '),'.'),
+      study&&muted('Choose another Study skill in Settings to show the Study card again.'),
+      btn('Delete skill',()=>{
+        if(change(()=>{
+          db.removedSkills.push({...skill,updatedAt:iso()});
+          db.pillars=db.pillars.filter(p=>p.id!==skill.id);
+          for(const block of linked)Object.assign(block,{pillarId:null,updatedAt:iso()});
+          if(study)db.settings.studyPillarId=null;
+        },'Skill deleted'))closeSheets();
+      },'danger wide'),btn('Cancel',closeSheet,'plain wide'));
+  }
+
+  function editSkill(old){
+    const fitness=old?.kind==='fitness';
+    const name=h('input',{type:'text',value:old?.name||'',required:true,maxLength:80,autocomplete:'off'});
+    const target=numberInput(old?.targetHours??'',0.01,168,'any');
+    const position=optionList(Array.from({length:db.pillars.length+(old?0:1)},
+      (_,i)=>[String(i),String(i+1)]),String(old?db.pillars.indexOf(old):db.pillars.length));
+    const save=()=>{
+      const label=fitness?old.name:name.value.trim();
+      if(!label){name.value='';name.reportValidity();return;}
+      if(db.pillars.some(p=>p!==old&&p.name.trim().toLowerCase()===label.toLowerCase())){
+        name.focus();return toast('You already have a skill with that name.');
+      }
+      if(!target.reportValidity())return;
+      const draft={...old||rec({kind:'custom'}),name:label,targetHours:+target.value,updatedAt:iso()};
+      if(change(()=>{
+        if(old)db.pillars=db.pillars.filter(p=>p.id!==old.id);
+        db.pillars.splice(+position.value,0,draft);
+        if(db.activeActivity?.pillarId===draft.id&&!db.activeActivity.blockId)db.activeActivity.name=label;
+      },old?'Skill updated':'Skill added'))closeSheet();
+    };
+    sheet(old?'Edit skill':'Add skill',
+      fitness?h('strong','row',ic('dumbbell',19),old.name):field('Skill name',name),
+      field('Weekly target (hours)',target),field('Position',position),
+      fitness&&muted('Finished workouts in Train supply your Fitness time.'),
+      btn('Save skill',save,'primary wide'),
+      old&&!fitness&&btn([ic('trash',18),'Delete skill'],()=>deleteSkill(old),'plain danger wide'));
+  }
+
+  function skillRow(p,stats){
+    const mins=stats.bySkill.get(p.id)||0,fitness=p.kind==='fitness';
+    const running=db.activeActivity?.pillarId===p.id&&!db.activeActivity.blockId;
+    const label=running?'Stop':'Start';
+    return h('div','gr-skill',
+      btn([h('strong','grow',p.name),ic('edit',17)],()=>editSkill(p),'gr-edit',{'aria-label':'Edit '+p.name}),
+      h('div','row gr-progress',progress(mins,p.targetHours*60),
+        h('span','small',h('strong',mins>=p.targetHours*60?'good':null,formatMinutes(mins)),small(' / ',p.targetHours,' h'))),
+      fitness?h('p','small muted row',ic('dumbbell',16),'From completed workouts'):
+        h('div','row gr-actions',
+          btn([ic(running?'stop':'play',16),label],()=>running?Activity.stop():Activity.start(p.id,null),
+            running?'primary':'soft',{'aria-label':label+' '+p.name}),
+          h('div','grow gr-minutes',[15,30,60].map(n=>btn('+'+n+'m',
+            ()=>Activity.add(p.id,null,n),'',{'aria-label':'Add '+n+' minutes to '+p.name})))));
+  }
+
+  // Each column represents a local Monday–Sunday week. Future days stay blank.
+  function heatmap(days,today){
+    const monday=shiftDay(weekStart(today),-77);
+    const months=[],cells=[];
+    let previous;
+    for(let week=0;week<12;week++){
+      const start=shiftDay(monday,week*7);
+      const month=new Date(start+'T12:00:00').toLocaleDateString('en-GB',{month:'short'});
+      if(previous!==month)months.push({week,month});
+      previous=month;
+      for(let n=0;n<7;n++){
+        const key=shiftDay(start,n),value=days.get(key)||0;
+        const level=value>=120?4:value>=60?3:value>=30?2:value>0?1:0;
+        const title=prettyDate(key)+' · '+formatMinutes(value);
+        cells.push(h('i',{class:'gr-cell gr-level-'+level+(key===today?' gr-today':''),
+          role:'img',title,'aria-label':title,hidden:key>today,style:{gridRow:n+2,gridColumn:week+2}}));
+      }
+    }
+    // Keep the edge month names clear of adjacent labels on small screens.
+    if(months[1]?.week<2)months.shift();
+    const labels=months.map(({week,month})=>h('span',{class:'gr-month',
+      style:{gridRow:1,gridColumn:(Math.min(week,10)+2)+' / span 2'}},month));
+    const weekdays=['Mon','Wed','Fri','Sun'].map((name,i)=>h('span',
+      {style:{gridColumn:1,gridRow:2+i*2}},name));
+    return h('div','gr-chart',
+      h('div','between small muted',h('span',null,'Skill time · 12 weeks'),
+        h('span','row gr-key','Less',[0,1,2,3,4].map(n=>h('i','gr-cell gr-level-'+n)),'More')),
+      h('div',{class:'gr-map',role:'group','aria-label':'Daily skill time over twelve weeks'},labels,weekdays,cells));
+  }
+
+  function winsList(){
+    const wins=db.wins.slice().sort((a,b)=>b.day.localeCompare(a.day)||b.createdAt.localeCompare(a.createdAt));
+    if(!wins.length)return h('div','card gr-empty',muted('Save a line about something you learned or finished.'),
+      btn([ic('plus',17),'Add Quick Win'],()=>quickWinForm(),'soft wide'));
+    const query=h('input',{type:'search',placeholder:'Search Quick Wins',id:'growWinSearch',
+      'aria-label':'Search Quick Wins',value:$('#growWinSearch')?.value||''});
+    const list=h('div','gr-wins');
+    function filter(){
+      const q=query.value.trim().toLowerCase();
+      const matches=wins.filter(w=>!q||[w.text,w.day,w.pillarId&&skillName(w.pillarId)].join(' ').toLowerCase().includes(q));
+      let count=0;
+      const more=btn('Show more',show,'plain wide');
+      function show(){
+        more.remove();
+        for(const w of matches.slice(count,count+30)){
+          const date=new Date(w.day+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+          list.append(h('article',null,h('p',null,w.text),small(date,w.pillarId?' · '+skillName(w.pillarId):'')));
+          count++;
+        }
+        if(count<matches.length)list.append(more);
+      }
+      list.replaceChildren();
+      if(!matches.length)list.append(muted('No matching wins. Try another word or skill.'));
+      else show();
+    }
+    query.addEventListener('input',filter);
+    filter();
+    return h('div','card gr-notes',h('label','gr-search',ic('growSearch',19),query),list);
+  }
+
+  return function growView(){
+    const day=logicalDay(),stats=growthStats(day);
+    return [
+      h('section','card gr-overview',
+        h('div','between gr-week',heading('grow','This week'),
+          btn([ic('history',18),'Time log'],()=>Activity.history(),'plain')),
+        h('div','between gr-totals',h('strong',null,formatMinutes(stats.minutes)),
+          h('strong','row accent',ic('bolt',19),stats.xp+' XP')),
+        heatmap(stats.days,day)),
+      sectionTitle('Skills',btn([ic('plus',18),'Add skill'],()=>editSkill(),'plain')),
+      db.pillars.length?h('section','card gr-skills',db.pillars.map(p=>skillRow(p,stats))):
+        muted('Add a skill to start logging time.'),
+      sectionTitle('Quick Wins',db.wins.length>0&&btn([ic('plus',18),'Add Quick Win'],()=>quickWinForm(),'plain')),
+      winsList()
+    ];
+  };
+})();
+// Menu choices are configuration. A block points to one skill or to leisure,
+// and logging a block always writes just one activity.
+const {studyCard,menuCard,menuSettings}=(()=>{
+  Object.assign(paths,{
+    menuBlocks:'M3 4h7v7H3ZM14 4h7v7h-7ZM3 15h7v5H3ZM14 15h7v5h-7Z',
+    menuRook:'M4 21h16M6 18h12l-1-7 2-3V3h-3v3h-3V3h-2v3H8V3H5v5l2 3Zm1-7h10',
+    menuVideo:'M5 5h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Zm5 4 5 3-5 3Z',
+    menuClip:'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4ZM3 9h18M7 3l4 6m2-6 4 6m-7 3 5 3-5 3Z',
+    menuCompass:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM16.5 7.5l-3 6-6 3 3-6Z',
+    menuTry:'M9 3h6m-5 0v6L4 18q-1.6 3 2 3h12q3.6 0 2-3l-6-9V3M7 14h10',
+    menuPick:'M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-3m4-6c1-2 2-3 4-3h3m-3-3 3 3-3 3'
+  });
+  const glyphs=new Map(Object.entries({chess:'menuRook',practice:'menuRook',mihon:'book',youtube:'menuVideo',reels:'menuClip',explore:'menuCompass',try:'menuTry',jobs:'work'}));
+  const skills=()=>db.pillars.filter(p=>p.kind!=='fitness');
+  const studySkill=()=>skills().find(p=>p.id===db.settings.studyPillarId);
+  const leisure=b=>['youtube','mihon','reels'].includes(b.kind);
+  const linked=b=>!leisure(b)&&skills().find(p=>p.id===b.pillarId);
+  const title=menu=>menu==='after'?'After-work menu':'Weekend menu';
+  const list=menu=>db.blocks.filter(b=>b.menu===menu);
+  const active=b=>db.activeActivity?.blockId===b.id;
+  const minutes=(stats,b)=>stats.byBlock.get(b.id)||0;
+  const amount=(stats,b)=>formatMinutes(minutes(stats,b))+(b.targetHours?' / '+b.targetHours+' h':'');
+  const choice=(label,icon,doIt)=>btn([ic(icon,17),label],doIt,'soft wide');
+  function studyCard(){
+    const p=studySkill();
+    if(!p)return null;
+    const running=db.activeActivity?.pillarId===p.id&&!db.activeActivity.blockId;
+    const done=growthStats().bySkill.get(p.id)||0;
+    return h('section','card stack menu-study',
+      h('div','between',heading('book','Study'),h('span','small muted',formatMinutes(done)+' this week')),
+      h('h3',null,p.name),
+      h('div','pair',btn([ic(running?'stop':'play',16),running?'Stop':'Start'],
+        ()=>running?Activity.stop():Activity.start(p.id),'primary',{'aria-label':(running?'Stop ':'Start ')+p.name}),
+        btn('+30 min',()=>Activity.add(p.id,null,30),'soft')));
+  }
+  function editStudy(){
+    const options=skills(),select=optionList([['','Off'],...options.map(p=>[p.id,p.name])],studySkill()?.id||'');
+    sheet('Study skill',field('Show at work',select),
+      muted(options.length?'The Study card adds time to this skill.':'Add a skill in Grow to show it while you’re at work.'),
+      btn('Save study skill',()=>{
+        if(change(()=>{db.settings.studyPillarId=select.value||null;},'Study skill saved'))closeSheet();
+      },'primary wide'));
+  }
+  function editLimit(){
+    const limit=numberInput(db.settings.reelsLimit||'',1,1440);
+    limit.required=false;limit.placeholder='Off';
+    sheet('Reels limit',field('Minutes per session',limit),
+      muted('Yoroku shows a reminder while the app is open. Leave this blank for no limit.'),
+      btn('Save limit',()=>{
+        if(!limit.reportValidity())return;
+        const value=limit.value?+limit.value:null;
+        if(change(()=>{db.settings.reelsLimit=value;},value?'Reels limit saved':'Reels limit off'))closeSheet();
+      },'primary wide'),
+      db.settings.reelsLimit&&btn('Turn off limit',()=>{
+        if(change(()=>{db.settings.reelsLimit=null;},'Reels limit off'))closeSheet();
+      },'plain wide'));
+  }
+  function menuSettings(){
+    const limit=db.settings.reelsLimit;
+    return [
+      rowAction('book','Study skill',studySkill()?.name||'Off',editStudy),
+      ...['after','weekend'].map(menu=>{
+        const blocks=list(menu),shown=blocks.filter(b=>!b.hidden).length;
+        return rowAction(menu==='after'?'menuBlocks':'calendar',title(menu),
+          blocks.length?shown+' of '+blocks.length+' shown':'Add a block',()=>manage(menu));
+      }),
+      rowAction('timer','Reels limit',limit?limit+' min per session':'Off',editLimit)
+    ];
+  }
+
+  function editBlock(menu,old,refresh){
+    const name=h('input',{type:'text',required:true,autocomplete:'off',maxLength:60,value:old?.name||''});
+    const target=numberInput(old?.targetHours??'',0.01,168,'any');
+    target.inputMode='decimal';
+    const fixed=old&&leisure(old)&&!(old.kind==='reels'&&old.custom===true);
+    const options=[['','Leisure'],['limit','Leisure with Reels limit'],...skills().map(p=>['skill-'+p.id,p.name])];
+    const initial=old&&linked(old)?'skill-'+old.pillarId:old?.kind==='reels'?'limit':'';
+    const link=optionList(options,initial);
+    const locked=old&&active(old);
+    link.disabled=!!locked;
+    const submit=()=>{
+      const label=name.value.trim();
+      if(!label){name.value='';name.reportValidity();return;}
+      if(!name.reportValidity()||(menu==='weekend'&&!target.reportValidity()))return;
+      if(list(menu).some(b=>b!==old&&b.name.toLowerCase()===label.toLowerCase()))return toast('Choose a different name for this block.');
+      const pillarId=link.value.startsWith('skill-')?link.value.slice(6):null;
+      const kind=fixed?old.kind:link.value==='limit'?'reels':old?.kind==='reels'?'custom':old?.kind||'custom';
+      const update={menu,name:label,kind,pillarId,targetHours:menu==='weekend'?+target.value:null};
+      if(change(()=>{
+        if(old){
+          if(!fixed&&kind==='reels')update.custom=true;
+          Object.assign(old,update,{updatedAt:iso()});
+          if(active(old))db.activeActivity.name=label;
+        }else db.blocks.push(rec({...update,custom:true,hidden:false}));
+      })){
+        closeSheet();
+        refresh?.();
+      }
+    };
+    sheet(old?'Edit block':'Add block',field('Block name',name),
+      fixed?muted(old.kind==='reels'?'Leisure · Reels limit applies':'Leisure · Time only'):field('Count time toward',link),
+      !fixed&&locked&&muted('Stop the timer to change the linked skill.'),
+      menu==='weekend'&&field('Weekly target (hours)',target),
+      btn('Save block',submit,'primary wide'));
+  }
+
+  function manage(menu){
+    const rows=h('div','lined');
+    function draw(){
+      const all=list(menu);
+      const move=(i,step)=>{
+        const a=all[i],b=all[i+step];
+        if(!b)return;
+        if(change(()=>{
+          // A deliberate reorder supersedes the automatic last-used pin.
+          const x=db.blocks.indexOf(a),y=db.blocks.indexOf(b);
+          [db.blocks[x],db.blocks[y]]=[db.blocks[y],db.blocks[x]];
+          if(menu==='after')for(const item of all)delete item.lastUsedAt;
+        }))draw();
+      };
+      rows.replaceChildren(...all.map((b,i)=>{
+        const up=ib('up','Move '+b.name+' up',()=>move(i,-1)),down=ib('down','Move '+b.name+' down',()=>move(i,1));
+        up.disabled=i===0;down.disabled=i===all.length-1;
+        const visibility=ib(b.hidden?'hide':'eye',(b.hidden?'Show ':'Hide ')+b.name,()=>{
+          if(change(()=>{b.hidden=!b.hidden;b.updatedAt=iso();}))draw();
+        });
+        const note=[b.hidden?'Hidden':'',linked(b)?.name||'Leisure',b.targetHours?b.targetHours+' h':''].filter(Boolean).join(' · ');
+        return h('div','row menu-manage',
+          btn([ic('edit',16),h('span','grow',h('strong',null,b.name),h('span','sub muted small',note))],
+            ()=>editBlock(menu,b,draw),'plain grow',{'aria-label':'Edit '+b.name}),visibility,up,down);
+      }));
+    }
+    draw();
+    sheet(title(menu),rows,choice('Add block','plus',()=>editBlock(menu,null,draw)),btn('Done',closeSheet,'primary wide'));
+  }
+
+  // The last after-work selection is pinned. The rest retain their manual order.
+  function visibleBlocks(menu){
+    const blocks=list(menu).filter(b=>!b.hidden);
+    if(menu==='after'){
+      const latest=blocks.reduce((a,b)=>(b.lastUsedAt||'')>(a?.lastUsedAt||'')?b:a,null);
+      if(latest)blocks.unshift(...blocks.splice(blocks.indexOf(latest),1));
+    }
+    return blocks;
+  }
+  function begin(b){
+    if(active(b))Activity.stop();
+    else Activity.start(linked(b)?.id||null,b.id);
+  }
+  function suggestion(blocks,stats){
+    const choices=blocks.filter(b=>linked(b)&&b.targetHours&&!active(b));
+    const goal=b=>b.targetHours*60, fraction=b=>minutes(stats,b)/goal(b);
+    return choices.sort((a,b)=>fraction(a)-fraction(b)||goal(b)-goal(a))[0];
+  }
+  function showPick(b,stats){
+    sheet('Pick for me',h('h2','row',ic(glyphs.get(b.kind)||'grow'),b.name),
+      h('div','between',muted('This week'),h('strong',null,amount(stats,b))),progress(minutes(stats,b),60*b.targetHours),
+      muted('This block has the lowest share of its weekly target so far.'),
+      btn([ic('play',16),'Start '+b.name],()=>{closeSheet();begin(b);},'primary wide'),
+      btn('Back to menu',closeSheet,'plain wide'));
+  }
+  function blockRow(b,stats){
+    const running=active(b),p=linked(b),isWeekend=b.menu==='weekend';
+    const icon=glyphs.get(b.kind)||(p?'grow':'clock');
+    const detail=isWeekend?amount(stats,b)+(p?'':' · Leisure'):p?'Skill time':
+      b.kind==='reels'&&db.settings.reelsLimit?'Leisure · '+db.settings.reelsLimit+' min limit':'Leisure';
+    const label=running?'Stop':'Start';
+    return h('div','row menu-line',
+      btn([ic(icon,21),
+        h('span','grow',h('strong',null,b.name),h('span','sub small muted',detail),
+          isWeekend&&b.targetHours&&h('span','track',h('i',{style:{width:Math.min(100,minutes(stats,b)*100/(b.targetHours*60))+'%'}}))),
+        h('span','menu-play '+(running?'primary':'soft'),ic(running?'stop':'play',14),label)],
+        ()=>begin(b),'menu-start grow',{'aria-label':label+' '+b.name}),
+      ib('plus','Add time for '+b.name,()=>Activity.manual(p?.id||null,b.id)));
+  }
+  function menuCard(menu){
+    const weekend=menu==='weekend',blocks=visibleBlocks(menu),stats=weekend?growthStats():null;
+    const pick=weekend&&suggestion(blocks,stats);
+    return h('section','card menu-card',
+      h('div','between menu-head',
+        h('div',null,heading(weekend?'calendar':'menuBlocks',weekend?'Weekend menu':'After work'),
+          weekend&&blocks.length>0&&muted('This week')),
+        btn([ic('edit',16),'Edit'],()=>manage(menu),'plain',{'aria-label':'Edit '+title(menu).toLowerCase()})),
+      blocks.length?h('div','lined',blocks.map(b=>blockRow(b,stats))):
+        choice(list(menu).length?'Show blocks':'Add block',list(menu).length?'eye':'plus',
+          ()=>list(menu).length?manage(menu):editBlock(menu)),
+      pick&&choice('Pick for me','menuPick',()=>showPick(pick,stats)),
+      !weekend&&choice('Quick Win','bolt',()=>quickWinForm()));
+  }
+  return {studyCard,menuCard,menuSettings};
+})();
+// One activity is saved at start, separately from the workout and its rest timer.
+// Elapsed time is always computed from wall-clock timestamps, never interval ticks.
+const Activity=(()=>{
+  const minute=60000, longSession=4*60*minute;
+  let asked=null, announced=null;
+  const blockById=id=>db.blocks.find(b=>b.id===id);
+  const elapsed=(entry,now=Date.now())=>Math.max(0,now-Date.parse(entry.startedAt));
+  function target(pillarId,blockId=null){
+    const block=blockId && blockById(blockId);
+    if(blockId && !block)return null;
+    // A block snapshots its link at the start. Relinking it later cannot move old time.
+    if(block)pillarId=['youtube','mihon','reels'].includes(block.kind)?null:block.pillarId;
+    const skill=pillarId && db.pillars.find(p=>p.id===pillarId);
+    if((pillarId && !skill) || (!skill && !block) || skill?.kind==='fitness')return null;
+    return {name:(block||skill).name,pillarId:pillarId||null,blockId:blockId||null};
+  }
+  function markUsed(item){
+    const block=item.blockId && blockById(item.blockId);
+    if(!block)return;
+    const stamp=iso();
+    // Make two consecutive choices deterministic even if their timestamps tie.
+    if(block.menu==='after'){
+      for(const b of db.blocks)if(b.menu===block.menu && b.lastUsedAt>=stamp)delete b.lastUsedAt;
+    }
+    block.lastUsedAt=stamp;
+  }
+  function start(pillarId,blockId=null){
+    if(db.activeWorkout){
+      sheet('Workout in progress',muted('Finish or discard your workout before starting a timer.'),
+        btn('Return to workout',()=>go('workout'),'primary wide'));
+      return false;
+    }
+    const next=target(pillarId,blockId);
+    if(!next)return false;
+    const a=db.activeActivity;
+    if(a && (blockId ? a.blockId===blockId : !a.blockId && a.pillarId===pillarId))return false;
+    return transition(next);
+  }
+  const stop=()=>db.activeActivity ? transition() : false;
+  const beforeWorkout=begin=>db.activeActivity ? transition(null,begin) : begin();
+
+  // When switching, commit the stopped entry and the new timer together. A failed
+  // write leaves the previous timer running and never launches a workout.
+  function transition(next=null,beginWorkout=null){
+    const a=db.activeActivity,at=Date.now();
+    if(a && elapsed(a,at)>longSession){
+      if($('#activityReview'))return false;
+      asked=a.id;
+      const total=Math.floor(elapsed(a,at)/minute);
+      const keep=numberInput(total,1,total);
+      keep.id='activityReview';
+      sheet('How much time to keep?',
+        h('strong',null,a.name),
+        muted('This timer ran for '+formatMinutes(total)+'. Choose how many minutes to save.'),
+        field('Minutes to keep',keep),
+        btn('Save time',()=>{
+          if(keep.reportValidity())finish(+keep.value*minute);
+        },'primary wide'),
+        h('div','pair',btn('Keep timing',closeSheet,'plain'),btn('Discard',()=>finish(0),'plain danger')));
+      return false;
+    }
+    return finish(a?elapsed(a,at):0);
+
+    function finish(ms){
+      if(db.activeActivity?.id!==a?.id)return false;
+      const saved=a && ms>=minute;
+      const switching=next||beginWorkout;
+      if(!change(()=>{
+        if(saved)db.timeEntries.push({...a,endedAt:iso(Date.parse(a.startedAt)+ms),updatedAt:iso()});
+        if(next){
+          const now=Date.now();
+          db.activeActivity=rec({...next,day:logicalDay(now),startedAt:iso(now),endedAt:null});
+          markUsed(next);
+        }else db.activeActivity=null;
+      },a && !saved && !switching && elapsed(a,at)>longSession ? 'Session discarded' : null))return false;
+      closeSheets();
+      if(beginWorkout)beginWorkout();
+      if(!a || messages.childElementCount)return true;
+      if(!saved){
+        toast(elapsed(a,at)<minute?'Session under 1 minute. No time added.':'Session discarded');
+      }else if(a.blockId){
+        const prompt='What came out of it?';
+        const win=()=>quickWinForm(a.pillarId,a.day,prompt);
+        // Switching starts the requested activity immediately. The optional
+        // follow-up stays out of the way of the new timer or workout.
+        if(switching)toast(btn(prompt,()=>{messages.replaceChildren();win();},'plain'),null,8000);
+        else win();
+      }else toast(formatMinutes(Math.floor(ms/minute))+' saved');
+      return true;
+    }
+  }
+
+  function limitMessage(a,ms){
+    const limit=db.settings.reelsLimit;
+    return limit>0 && ms>=limit*minute && a.blockId && blockById(a.blockId)?.kind==='reels'
+      ? limit+' min done' : '';
+  }
+  function bar(){
+    const a=db.activeActivity;
+    if(!a)return null;
+    const ms=elapsed(a);
+    return h('aside',{id:'activityBar',class:'row','aria-label':'Activity timer'},
+      ic('timer',20),
+      h('div','grow',h('strong',{class:'activity-name',title:a.name},a.name),
+        h('span',{id:'activityLimit',class:'small accent',role:'status'},limitMessage(a,ms))),
+      h('strong',{id:'activityElapsed',role:'timer'},duration(ms/1000)),
+      btn([ic('stop',16),'Stop'],stop,'soft'));
+  }
+  function tick(){
+    const a=db.activeActivity;
+    if(!a||restoring||document.hidden)return;
+    const ms=elapsed(a),time=$('#activityElapsed'),note=$('#activityLimit');
+    const label=duration(ms/1000),message=limitMessage(a,ms);
+    if(time && time.textContent!==label)time.textContent=label;
+    if(note && note.textContent!==message)note.textContent=message;
+    if(messages.childElementCount || layers.childElementCount)return;
+    if(ms>longSession && asked!==a.id){stop();return;}
+    if(message && announced!==a.id+'|'+message){
+      announced=a.id+'|'+message;
+      toast(message);
+    }
+  }
+
+  // Hand-entered minutes have a chosen log day. Anchor the interval to that
+  // day even when the user adds more minutes than have passed since reset.
+  function add(pillarId,blockId,minutes,day=logicalDay()){
+    const item=target(pillarId,blockId);
+    if(!item || !Number.isInteger(minutes) || minutes<1 || minutes>1440 || day>logicalDay())return false;
+    const ms=minutes*minute;
+    const end=Math.min(Date.now(),clockAt(db.settings.dayResetsAt,shiftDay(day,1)));
+    const start=Math.max(clockAt(db.settings.dayResetsAt,day),end-ms);
+    return change(()=>{
+      db.timeEntries.push(rec({...item,day,startedAt:iso(start),endedAt:iso(start+ms),manual:true}));
+      markUsed(item);
+    },formatMinutes(minutes)+' added');
+  }
+  const dateInput=day=>h('input',{type:'date',value:day,required:true,max:logicalDay()});
+  function manual(pillarId,blockId=null){
+    const item=target(pillarId,blockId);
+    if(!item)return;
+    const day=dateInput(logicalDay()),minutes=numberInput(30,1,1440);
+    sheet('Add time',h('strong',null,item.name),field('Log date',day),field('Minutes',minutes),
+      btn('Save time',()=>{
+        if(day.reportValidity() && minutes.reportValidity() && add(pillarId,blockId,+minutes.value,day.value))closeSheets();
+      },'primary wide'));
+  }
+
+  const nameOf=e=>e.name || (e.blockId && blockById(e.blockId)?.name) || (e.pillarId?skillName(e.pillarId):'Leisure');
+  const minutesOf=e=>Math.floor(elapsed(e,Date.parse(e.endedAt))/minute);
+  function edit(entry){
+    const day=dateInput(entry.day),total=minutesOf(entry);
+    const minutes=numberInput(Math.max(1,total),1,Math.max(total,1440));
+    const options=[['',nameOf(entry)]],targets=new Map();
+    for(const p of db.pillars){
+      if(p.kind==='fitness'||(!entry.blockId && p.id===entry.pillarId))continue;
+      options.push(['p:'+p.id,p.name+' · Skill']);
+      targets.set('p:'+p.id,target(p.id));
+    }
+    for(const b of db.blocks){
+      if(b.hidden || b.id===entry.blockId)continue;
+      const item=target(b.pillarId,b.id);
+      if(!item)continue;
+      options.push(['b:'+b.id,b.name+(b.menu==='after'?' · After work':' · Weekend')]);
+      targets.set('b:'+b.id,item);
+    }
+    const activity=optionList(options,'');
+    function save(){
+      if(!day.reportValidity() || !minutes.reportValidity())return;
+      let start=Date.parse(entry.startedAt);
+      if(day.value!==entry.day){
+        // Keep the original time of day, placing post-midnight starts on the
+        // correct calendar date for the selected logical day.
+        const original=new Date(start);
+        start=clockAt(original.toTimeString().slice(0,5),day.value)+original.getSeconds()*1000+original.getMilliseconds();
+      }
+      const ms=+minutes.value===total?elapsed(entry,Date.parse(entry.endedAt)):+minutes.value*minute;
+      const revised={...entry,...targets.get(activity.value),day:day.value,startedAt:iso(start),endedAt:iso(start+ms),updatedAt:iso()};
+      if(change(()=>{db.timeEntries=db.timeEntries.map(e=>e.id===entry.id?revised:e);},'Time updated'))closeSheets();
+    }
+    sheet('Edit time',field('Activity',activity),field('Log date',day),field('Minutes',minutes),
+      btn('Save changes',save,'primary wide'),
+      btn([ic('trash',18),'Delete entry'],()=>{
+        if(change(()=>{db.timeEntries=db.timeEntries.filter(e=>e.id!==entry.id);},'Time deleted'))closeSheets();
+      },'plain wide danger'));
+  }
+
+  function history(){
+    const entries=[...db.timeEntries].sort((a,b)=>b.day.localeCompare(a.day)||b.startedAt.localeCompare(a.startedAt));
+    const list=h('div','lined');
+    let i=0;
+    function more(){
+      const end=Math.min(entries.length,i+25);
+      while(i<end){
+        const e=entries[i++],mins=minutesOf(e);
+        const date=new Date(e.day+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+        const tag=e.blockId ? (e.pillarId?skillName(e.pillarId):'Leisure') : '';
+        list.append(btn([
+          h('span','grow',h('strong',null,nameOf(e)),h('span','small muted sub',date,tag?' · '+tag:'')),
+          h('span','activity-amount',mins?formatMinutes(mins):'<1 min'),ic('edit',17)
+        ],()=>edit(e),'row-action activity-record'));
+      }
+      if(i<entries.length)list.append(btn('Show more',event=>{event.currentTarget.remove();more();},'plain wide'));
+    }
+    more();
+    sheet('Time log',entries.length?list:muted('Saved skill and menu time will appear here.'),
+      muted('Edit finished workouts in Train.'));
+  }
+  return {start,stop,beforeWorkout,add,manual,history,bar,tick};
+})();
 let offlineStatus='Checking offline access…', waitingWorker=null, activationRequested=false;
 let settingsOrigin='today';
 function openSettings(){settingsOrigin=page;go('settings');}
@@ -1982,7 +2831,7 @@ function navigation(){
     btn([h('span',null,ic(icon,22)),title],()=>go(k),'navitem'+(page===k?' active':''),{'aria-current':page===k?'page':null})));
 }
 function coming(){
-  const number=({grow:2,library:3,money:4,review:4})[page];
+  const number=({library:4,money:5,review:5})[page];
   return h('section','empty',ic(pages[page]?.[1]||'chart',40),h('h2',null,'Coming in Phase '+number),
     page==='review'?btn('See this week’s score',scoreDetails):btn('Back to Today',()=>go('today'),'plain'));
 }
@@ -1998,8 +2847,8 @@ function render(){
   if(page==='workout'&&!db.activeWorkout)page='train';
   if(!db.meta.onboarded)app.replaceChildren(welcome());
   else{
-    const view=({today:todayView,train:trainView,workout:workoutView,settings:settingsView})[page]||coming;
-    app.replaceChildren(h('div','frame',header(),h('div','stack main',view()),page==='workout'?Timers.bar():navigation()));
+    const view=({today:todayView,train:trainView,grow:growView,workout:workoutView,settings:settingsView})[page]||coming;
+    app.replaceChildren(h('div','frame',header(),h('div','stack main',view()),page==='workout'?Timers.bar():[Activity.bar(),navigation()]));
   }
   Timers.syncLock();showUpdate();
 }
@@ -2007,24 +2856,26 @@ function pulse(){
   if(!db||restoring||!db.meta.onboarded)return;
   Timers.tick();
   const key=clockKey();
-  if(key===lastClock)return;
+  if(key===lastClock)return Activity.tick();
   setHeaderLine();
-  if(!key.startsWith(lastClock.split('|')[0]+'|')){
+  const newDay=!key.startsWith(lastClock.split('|')[0]+'|');
+  if(newDay){
     expanded=false;
-    if(page==='today')closeSheets();
+    if(page==='today'&&!$('#activityReview'))closeSheets();
   }
-  if(page==='today'||page==='train')render();
+  if(page==='today'||page==='train'||(page==='grow'&&newDay))render();
   else {
     lastClock=key;
     if($('#leaveNow'))$('#leaveNow').textContent=untilLeave();
     const label=$('#headerDate');if(label)label.textContent=nowLabel();
   }
+  Activity.tick();
 }
 function showUpdate(){
   const el=$('#updates');
-  if(!db||!waitingWorker||db.activeWorkout||db.activeTimer||restoring){el.replaceChildren();return;}
+  if(!db||!waitingWorker||db.activeWorkout||db.activeTimer||db.activeActivity||restoring){el.replaceChildren();return;}
   el.replaceChildren(btn('Update ready. Tap to reload',()=>{
-    if(db.activeWorkout||db.activeTimer||restoring)return;
+    if(db.activeWorkout||db.activeTimer||db.activeActivity||restoring)return;
     activationRequested=true;
     if(waitingWorker.state==='activated')location.reload();
     else waitingWorker.postMessage('ACTIVATE');
@@ -2050,7 +2901,7 @@ async function registerOffline(){
     watch(reg.waiting||reg.installing);
     reg.addEventListener('updatefound',()=>watch(reg.installing));
     sw.addEventListener('controllerchange',()=>{
-      if(activationRequested&&!db.activeWorkout&&!db.activeTimer&&!restoring)location.reload();
+      if(activationRequested&&!db.activeWorkout&&!db.activeTimer&&!db.activeActivity&&!restoring)location.reload();
     });
     sw.ready.then(ready=>{if(ready.scope===reg.scope)cacheStatus('Ready offline');});
     sw.addEventListener('controllerchange',()=>{if(sw.controller?.scriptURL===new URL('./sw.js',location.href).href)cacheStatus('Ready offline');});
@@ -2067,6 +2918,7 @@ function boot(){
   }
   guard=!!history.state?.baseline;
   render();
+  if(db.meta.onboarded)Activity.tick();
   StorageDB.persist().catch(()=>{});
   registerOffline();
 }
