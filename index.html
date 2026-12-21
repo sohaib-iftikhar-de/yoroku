@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LjJqbSIRHyqBSZuhL+bpQ9hZ1MrBAMjFu7q9qy7Jkto='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E1014">
 <meta name="description" content="Your private check-in and training log. Works offline after setup.">
@@ -164,6 +166,7 @@ body.modal #messages{bottom:calc(14px + var(--safe))}
  .energy{flex-wrap:wrap;justify-content:center}
  .week{display:flex;flex-wrap:wrap;justify-content:center;margin-inline:0}
 }
+.external{display:inline-flex;align-items:center;gap:4px;color:var(--accent);font-size:.93rem;text-underline-offset:4px;min-height:44px;padding:6px 0}
 /* Training log */
 .tr-home, .tr-live {font-variant-numeric:tabular-nums}
 .tr-home strong,.tr-live strong,.tr-open,.tr-history-grid,.tr-choice,.tr-editor-row {overflow-wrap:anywhere}
@@ -338,7 +341,9 @@ button.tr-check.tr-done svg {color:var(--good);border-color:var(--good);backgrou
 .gr-search svg{position:absolute;left:13px;color:var(--muted)}
 .gr-search input{padding-left:39px}
 .gr-search input::placeholder{color:var(--muted);opacity:1}
-.gr-wins article,.gr-wins>p{padding-block:13px}
+.gr-wins article{padding-block:9px}
+.gr-wins article .iconbtn{margin-right:-8px;color:var(--muted)}
+.gr-wins>p{padding-block:13px}
 .gr-wins article+article{border-top:1px solid var(--line)}
 .gr-wins article .small{display:block;margin-top:3px}
 /* Study and time menus */
@@ -388,6 +393,104 @@ body:not(.modal):has(#activityBar) #messages{bottom:calc(142px + var(--safe))}
   #activityBar{gap:7px}
   #activityBar>svg{display:none}
 }
+.pin-page{display:grid;place-items:center;min-height:100dvh;padding:calc(22px + env(safe-area-inset-top)) var(--pad) calc(22px + var(--safe))}
+.pin-page>.card{width:min(100%,370px);padding:clamp(16px,5vw,26px)}
+.pin-page h1{font-size:1.55rem;margin:8px 0 4px}
+.pin-field{font-size:1.2rem;letter-spacing:.4em;text-align:center}
+#pinMessage:empty{display:none}
+.grow-sections{display:grid;grid-template-columns:1.25fr .95fr 1.05fr .78fr;padding:4px;border-radius:16px;gap:2px;background:var(--card);border:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.grow-sections button{padding:6px 1px;background:none;color:var(--muted);border-radius:12px;min-height:42px;font-size:clamp(.82rem,3.75vw,.94rem);letter-spacing:-.01em}
+.grow-sections button[aria-pressed=true]{background:var(--tint);color:var(--accent)}
+#practiceCard{scroll-margin-top:12px}
+.card,.sheet,.stack,.main,.stack>*{min-width:0}
+@media(max-width:359px){
+  .card{padding-inline:12px}
+  .stack.main{gap:13px}
+  .sheet{padding-inline:14px}
+  .gr-progress{gap:5px}
+  .gr-progress .small{font-size:.76rem}
+  .navitem{font-size:.73rem}
+  .menu-line .menu-start{gap:6px}
+}
+.ch-ratings .between:first-child{margin-block:-7px -2px}
+.ch-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:baseline}
+.ch-values strong{display:block;font-size:1.32rem;letter-spacing:-.04em;line-height:1.3}
+.ch-values>div:nth-child(2){text-align:center}
+.ch-values>div:nth-child(2) strong{font-size:1.65rem}
+.ch-values>div:last-child{text-align:right}
+.ch-trend{display:block;width:100%;max-height:128px;color:var(--good)}
+.ch-plot .small{font-size:.76rem}
+.ch-openings{table-layout:fixed;width:100%;text-align:right;border-collapse:collapse;font-size:.9rem}
+.ch-openings th,.ch-openings td{padding:10px 0;border-top:1px solid var(--line)}
+.ch-openings th:first-child{text-align:left;width:50%;padding-right:8px}
+.ch-openings thead th{color:var(--muted);font-size:.8rem;font-weight:500;border:0;padding:0 0 8px}
+.ch-results,.ch-reasons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.ch-reasons{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ch-results button,.ch-reasons button{padding:6px 5px;font-size:.88rem;border:1px solid transparent;border-radius:12px}
+.ch-reasons button:last-child:nth-child(odd){grid-column:1/-1}
+.ch-results [aria-pressed=true],.ch-reasons [aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--tint)}
+.ch-details summary{min-height:44px;padding:10px 2px;color:var(--accent);font-weight:550;font-size:.92rem;cursor:pointer}
+.ch-details[open] summary{margin-bottom:5px}
+.ch-game .row-action{padding-block:14px}
+.ch-game .external{margin-top:-10px}
+@media(max-width:350px){.ch-openings thead th{font-size:.75rem}.ch-reasons button{font-size:.84rem}}
+#practiceCard{scroll-margin-top:12px;gap:8px}
+#practiceCard>.between:first-child{margin:-6px -8px 0 0}
+#practiceCard .practice-step{min-height:50px;padding-block:7px;gap:12px}
+#practiceCard .practice-step input{flex:none;min-height:22px}
+#practiceCard .practice-step input:checked+span{color:var(--muted);text-decoration:line-through}
+#practiceCard .practice-step .small{max-width:34%;text-align:right}
+#practiceCard .between:last-child button{max-width:65%;padding-inline:12px}
+.practice-edit{display:grid;grid-template-columns:minmax(0,1fr) 78px 48px;align-items:end;gap:6px}
+.practice-edit input{padding-inline:9px}
+.ex-filters,.ex-filters .pair{gap:8px}
+.ex-filters select{font-size:.89rem;padding-left:10px;text-overflow:ellipsis}
+.ex-item{padding-top:5px}
+.ex-head .iconbtn{color:var(--muted);margin-right:-11px}
+.ex-status{font-weight:600;gap:7px;color:var(--accent)}
+.ex-status i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.ex-watch,.ex-dropped{color:var(--muted)}
+.ex-watch i{background:none;border:1.5px solid}
+.ex-tried{color:var(--good)}
+.ex-item h3{font-size:1.08rem;line-height:1.35;letter-spacing:-.015em}
+.ex-item p{margin-top:6px;font-size:.93rem}
+.ex-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+.ex-tags span{max-width:100%;padding:3px 9px;background:var(--raised);color:var(--muted);border-radius:9px;font-size:.78rem}
+.ex-item .external{max-width:100%;font-size:.85rem}
+.ex-actions{gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.ex-item .external+.ex-actions{margin-top:0}
+.ex-actions button{min-height:44px;font-size:.89rem;padding-inline:10px}
+.ex-actions .ex-back{min-width:44px}
+.ex-actions .plain{margin-left:auto}
+.job-summary{padding-block:5px 16px}
+.job-summary h2{font-size:1rem}
+.job-summary .iconbtn{color:var(--accent);margin-right:-10px}
+.job-total{align-items:baseline;gap:7px;margin-bottom:12px;font-size:.93rem}
+.job-total strong{font-size:1.8rem;line-height:1.15;letter-spacing:-.04em}
+.job-stages{display:grid;grid-template-columns:1fr 1.16fr 1.35fr .9fr 1fr;gap:3px;margin:16px -7px 0;padding-top:12px;border-top:1px solid var(--line);text-align:center}
+.job-stages span{color:var(--muted);font-size:clamp(.68rem,3.25vw,.82rem)}
+.job-stages strong{display:block;font-size:1.04rem;color:var(--text)}
+.job-heading button{margin-right:-7px}
+.job-filters{margin-top:-5px}
+.job-filters select{padding-left:9px;padding-right:24px;background-position:right 5px center;text-overflow:ellipsis;font-size:.88rem}
+.job-list{gap:10px}
+.job-open{width:100%;padding:0;text-align:left;background:none;color:var(--text);border-radius:0}
+.job-open svg{color:var(--muted)}
+.job-open .sub{font-weight:400}
+.job-open strong.sub{font-weight:650;font-size:1.04rem}
+.job-stage{font-size:.8rem;color:var(--accent)}
+.job-step,.job-links{margin-top:10px;color:var(--muted)}
+.job-step{border-top:1px solid var(--line);padding-top:12px}
+.job-links{margin-bottom:-8px}
+.job-links button{margin-left:auto;min-height:44px}
+.job-notes{font:inherit;resize:vertical;border:1px solid var(--line);background:var(--raised);color:var(--text);padding:10px 12px;border-radius:14px;width:100%;min-width:0}
+.job-tag-row{align-items:end}
+.job-tags{display:flex;flex-wrap:wrap;gap:6px}
+.job-tags button{font-size:.85rem;padding:7px 10px;min-height:42px;max-width:100%}
+.job-due+.job-due{border-top:1px solid var(--line)}
+.job-due .row-action{gap:8px}
+.job-due .row-action>svg:last-child{display:none}
+.job-due .soft{padding-inline:11px}
 </style>
 </head>
 <body>
@@ -475,6 +578,35 @@ body:not(.modal):has(#activityBar) #messages{bottom:calc(142px + var(--safe))}
 <noscript>Yoroku needs JavaScript enabled to save your check-ins on this device.</noscript>
 <script>
 'use strict';
+// Keep meaningful shaping for joined emoji and Arabic-script words. Unpaired
+// formatting marks, bidi overrides, fillers and controls have no visible label.
+function stripControls(value){
+  return value.replace(/[\u0009-\u000d\u0085\u2028\u2029]/gu,' ')
+    .replace(/[\p{Cc}\p{Cs}\u2800]|(?![\u200c\u200d\ufe0e\ufe0f])[\p{Cf}\p{Default_Ignorable_Code_Point}]/gu,'')
+    .replace(/(?<![\p{Extended_Pictographic}\p{Emoji_Modifier}\ufe0f])\u200d(?=\p{Extended_Pictographic})/gu,'')
+    .replace(/[\u200c\u200d]/gu,(mark,i,s)=>{
+      const a=s.slice(Math.max(0,i-6),i),b=s.slice(i+1,i+5);
+      if(mark==='\u200d'&&/(?:\p{Extended_Pictographic}\ufe0f?|\p{Emoji_Modifier})$/u.test(a)&&/^\p{Extended_Pictographic}/u.test(b))return mark;
+      return /\p{Script=Arabic}\p{M}*$/u.test(a)&&/^\p{Script=Arabic}/u.test(b)?mark:'';
+    }).replace(/(?<!\p{Emoji})[\ufe0e\ufe0f]/gu,'');
+}
+function cleanText(value,limit=240){
+  if(typeof value!=='string')return '';
+  const s=stripControls(value).trim().slice(0,limit).replace(/[\ud800-\udbff]$/u,'').trim();
+  return /[\p{L}\p{N}\p{P}\p{S}]/u.test(s)?s:'';
+}
+function cleanRecords(value,depth=0){
+  if(!value||typeof value!=='object')return;
+  if(depth>32)throw Error('This file is too deeply nested.');
+  for(const [key,v] of Object.entries(value)){
+    if(typeof v==='string'){
+      if(key==='dataURL')continue;
+      if(key==='link'&&v&&!safeLink(v))throw Error('Invalid link. Use HTTP or HTTPS without a username or password.');
+      if(v.length>8192)throw Error('This file contains text longer than 8,192 characters.');
+      value[key]=stripControls(v);
+    }else cleanRecords(v,depth+1);
+  }
+}
 // A scoped localStorage document is the commit point. Cover blobs live in IndexedDB.
 const StorageDB = (() => {
   // Keep both original storage names across the rename, including existing cover groups.
@@ -482,7 +614,7 @@ const StorageDB = (() => {
   const requireValid = (ok, field) => { if (!ok) throw new Error('Invalid Yoroku data (' + field + ').'); };
   const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
   const string = x => typeof x === 'string';
-  const name = x => string(x) && x.trim().length > 0;
+  const name = x => string(x) && !!cleanText(x,x.length);
   const id = x => name(x) && !['__proto__', 'constructor', 'prototype'].includes(x);
   const bool = x => typeof x === 'boolean';
   const either = (...choices) => x => choices.includes(x);
@@ -493,7 +625,7 @@ const StorageDB = (() => {
   const clock = x => string(x) && /^([01]\d|2[0-3]):[0-5]\d$/.test(x);
   const iso = x => string(x) && Number.isFinite(Date.parse(x)) && new Date(x).toISOString() === x;
   const day = x => string(x) && /^\d{4}-\d\d-\d\d$/.test(x) && iso(x + 'T00:00:00.000Z');
-  const link = x => string(x) && (!x || (/^https?:\/\//i.test(x) && URL.canParse(x)));
+  const link = x => string(x) && (x===''||!!safeLink(x));
   const list = (rule, min = 0) => x => Array.isArray(x) && x.length >= min && x.every(rule);
   const unique = xs => new Set(xs).size === xs.length;
   const shape = fields => {
@@ -564,7 +696,9 @@ const StorageDB = (() => {
   };
 
   function migrate(source) {
-    if (!object(source) || ![1, 2, 3, 4, 5].includes(source.schemaVersion)) throw new Error('Unsupported Yoroku data version.');
+    if (!object(source) || ![1, 2, 3, 4, 5, 6].includes(source.schemaVersion)) throw new Error('Unsupported Yoroku data version.');
+    cleanRecords(source);
+    if(object(source.meta)&&(!iso(source.meta.lastBackupAt)||Date.parse(source.meta.lastBackupAt)>Date.now()))source.meta.lastBackupAt=null;
     let data = source;
     if (source.schemaVersion === 1) {
       requireValid(object(source.settings), 'settings');
@@ -584,7 +718,23 @@ const StorageDB = (() => {
       data = {...data, schemaVersion:5, activeActivity:null, removedSkills:[],
         settings:{studyPillarId:study, ...data.settings}};
     }
+    // The first application belongs to the locally labelled day on which it
+    // happened. Keep the original instant and freeze the day for later edits.
+    if(data.schemaVersion===5){
+      requireValid(settings(data.settings)&&fields.jobs(data.jobs),'schedule and jobs');
+      const jobs=data.jobs.map(job=>{
+        if(!job.appliedAt||job.appliedDay)return job;
+        const t=new Date(job.appliedAt),date=localDayKey(t);
+        const appliedDay=t.toTimeString().slice(0,5)<data.settings.dayResetsAt?shiftDay(date,-1):date;
+        return {...job,appliedDay};
+      });
+      data={...data,jobs,schemaVersion:6,settings:{growSection:'overview',lastControl:'15+10',...data.settings}};
+    }
     for (const [field, rule] of Object.entries(fields)) requireValid(rule(data[field]), field);
+    requireValid(either('overview','chess','explore','jobs')(data.settings.growSection)&&name(data.settings.lastControl),'Grow preferences');
+    requireValid(data.jobs.every(j=>j.appliedDay==null||day(j.appliedDay)),'application date');
+    requireValid(data.exploreItems.every(x=>x.winId==null||id(x.winId)),'linked Quick Win');
+    requireValid(data.activeActivity?.practiceDone==null||list(bool)(data.activeActivity.practiceDone),'practice checklist');
     const {dayResetsAt, leaveTime, homeTime} = data.settings;
     const order = time => (time < dayResetsAt ? '1' : '0') + time;
     requireValid(leaveTime !== dayResetsAt && order(leaveTime) < order(homeTime), 'reset, leave and home times');
@@ -622,10 +772,10 @@ const StorageDB = (() => {
   }
 
   function commit(data, nextGroup) {
-    if (data.schemaVersion !== 5) migrate(data);
+    if (data.schemaVersion !== 6) migrate(data);
     const raw = JSON.stringify({...data, meta: {...data.meta, coverGroup: nextGroup}});
     const current = localStorage.getItem(key);
-    if (lastValue !== undefined && current !== null && current !== lastValue)
+    if (lastValue !== undefined && current !== lastValue)
       throw new Error('Yoroku changed in another window. Reopen before editing.');
     localStorage.setItem(key, raw);
     group = nextGroup;
@@ -725,11 +875,117 @@ const StorageDB = (() => {
   }
   return {
     load, save: data => commit(data, group), migrate, export: exportBackup,
+    changed:event=>event.storageArea===localStorage&&event.key===key&&event.newValue!==lastValue,
+    erase:async()=>{
+      await transaction('readwrite',store=>store.clear());
+      localStorage.removeItem(key);lastValue=null;group='original';
+    },
     check: async file => (await unpack(file)).data, import: importBackup,
     putCover, getCover, deleteCover,
     persist: async () => navigator.storage?.persist ? navigator.storage.persist() : false
   };
 })();
+// Links are inert until an explicit tap. Never load remote resources for a preview.
+function safeLink(value){
+  if(typeof value!=='string'||value.length>2048||stripControls(value)!==value)return '';
+  const s=value.trim();
+  if(!/^https?:\/\/[^/\\\s?#]+/i.test(s)||/[\s\\]/u.test(s)||s.split('/')[2].includes('@'))return '';
+  try{
+    const u=new URL(s);
+    return u.hostname&&!u.username&&!u.password&&['http:','https:'].includes(u.protocol)&&u.href.length<=2048?u.href:'';
+  }catch{return '';}
+}
+// A GET share is consumed once. Only a bounded draft is kept in memory while
+// the user unlocks Yoroku, finishes setup or answers an outstanding question.
+const Share=(()=>{
+  let pending=null;
+  const keys=['url','text','title'];
+  function extract(params){
+    const labels={};
+    let link='';
+    for(const key of keys){
+      const raw=params.get(key)||'';
+      if(raw.length>8192)return null;
+      const text=stripControls(raw);
+      if(/(?:^|[\s<("'“])(?:javascript|data|vbscript|file|blob)\s*:/iu.test(text))return null;
+      if(!raw.trim())continue;
+      const direct=safeLink(raw.trim());
+      if(direct){link||=direct;continue;}
+      // A sender can put prose before or after a URL, including in the title.
+      // Validate the original token before cleaning its surrounding text.
+      let invalid=false,found=false;
+      const label=raw.replace(/(?:^|[\s<("'“])((?:https?):\/\/[^\s<>"“”]+)/giu,(_,token)=>{
+        const candidate=token.replace(/[.,!;،。'’]+$/gu,'').replace(/\)$/,end=>token.includes('(')?end:'');
+        const href=safeLink(candidate);
+        if(!href)invalid=true;
+        else {found=true;link||=href;}
+        return ' ';
+      });
+      if(invalid||(key==='url'&&!found))return null;
+      labels[key]=cleanText(label,120);
+    }
+    return link?{link,title:labels.title||labels.text||labels.url||''}:null;
+  }
+  function capture(){
+    const params=new URLSearchParams(location.search);
+    if(!keys.some(key=>params.has(key)))return;
+    // Wipe the entire payload before creating UI, adding a history guard or
+    // waiting for the lock. Neither history.state nor local storage gets a copy.
+    history.replaceState(history.state,'',location.pathname);
+    pending=extract(params)||{invalid:true};
+  }
+  function show(){
+    if(!pending||AppLock.locked||!db?.meta.onboarded||restoring||layers.childElementCount)return;
+    const seed=pending;
+    pending=null;
+    if(seed.invalid){
+      sheet('Link not accepted',muted('Share a short HTTP or HTTPS link without a username or password.'),btn('Done',closeSheet,'primary wide'));
+      return;
+    }
+    if(guardDuplicate(seed.link))return;
+    function choose(job){
+      if(AppLock.locked)return;
+      if(job&&db.settings.privacy){
+        sheet('Privacy mode is on',muted('Turn off privacy mode to see and edit job details.'),
+          btn('Turn off privacy and continue',()=>{
+            if(change(()=>{db.settings.privacy=false;})){closeSheet();choose(true);}
+          },'primary wide'),btn('Cancel',closeSheet,'plain wide'));
+        return;
+      }
+      closeSheet();
+      (job?Jobs:Explore).form(null,seed);
+    }
+    sheet('Save shared link',
+      db.settings.privacy?muted('Preview hidden in privacy mode.'):h('div',null,
+        seed.title&&h('strong',{dir:'auto'},seed.title),
+        h('p',{class:'small muted sub',dir:'ltr'},seed.link)),
+      h('div','pair',btn([ic('menuCompass',17),'Explore'],()=>choose(false),'soft'),
+        btn([ic('work',17),'Job'],()=>choose(true),'soft')),
+      btn('Cancel',closeSheet,'plain wide'));
+  }
+  return {capture,show};
+})();
+
+function guardDuplicate(link,oldId){
+  const href=safeLink(link);
+  if(!href)return false;
+  const match=item=>item.id!==oldId&&safeLink(item.link)===href;
+  const job=db.jobs.find(match);
+  const existing=job||db.exploreItems.find(match);
+  if(!existing)return false;
+  const hidden=job&&db.settings.privacy;
+  sheet('Already saved',
+    hidden?muted('This link is in Jobs. Privacy mode is on.'):
+      h('p',{dir:'auto'},job?job.company+' · '+job.role:existing.title),
+    btn(hidden?'Turn off privacy and open job':job?'Open job':'Open item',()=>{
+      if(AppLock.locked)return;
+      if(hidden&&!change(()=>{db.settings.privacy=false;}))return;
+      openGrow(job?'jobs':'explore');
+      (job?Jobs:Explore).form(existing);
+    },'primary wide'),btn('Cancel',closeSheet,'plain wide'));
+  return true;
+}
+Share.capture();
 const uid = () => crypto.randomUUID();
 const iso = (t = Date.now()) => new Date(t).toISOString();
 function rec(fields = {}) {
@@ -743,7 +999,7 @@ const blankDay = () => rec({
 const RESET_TIME = '09:00';
 function defaults() {
   return {
-    schemaVersion:5,
+    schemaVersion:6,
     settings:{
       unit:'kg', currency:'USD', timeZone:'local', wakeTime:RESET_TIME, leaveTime:'10:30',
       homeTime:'18:00', bedtime:'22:30', dayResetsAt:RESET_TIME, caffeineGap:8,
@@ -752,7 +1008,7 @@ function defaults() {
       supplements:[rec({name:'Creatine',part:'before'}),rec({name:'Multivitamin',part:'before'}),rec({name:'Magnesium',part:'after'})],
       chess:{start:null,current:null,target:null}, jobTarget:0, locationTags:[],
       libraryTags:['Regression','Murim','Thriller','Action','Comedy'], display:'grid',
-      income:null, reelsLimit:null, studyPillarId:null,
+      income:null, reelsLimit:null, studyPillarId:null, growSection:'overview', lastControl:'15+10',
       practiceSteps:[{name:'Puzzles',minutes:15},{name:'Play a 15+10 game',minutes:30},{name:'Review the game',minutes:10}]
     },
     days:{}, ...trainDefaults(), workouts:[], activeWorkout:null, activeTimer:null,
@@ -782,8 +1038,9 @@ function validShift(s) {
 function installTraining(data,training){
   const invalid=()=>{throw Error('Check the workout names, exercise types and sets in your starter file.');};
   const clean=value=>{
-    if(typeof value!=='string'||!value.trim()||value.trim().length>50)invalid();
-    return value.trim();
+    const text=cleanText(value,51);
+    if(!text||text.length>50)invalid();
+    return text;
   };
   const key=name=>name.trim().toLowerCase();
   if(!Array.isArray(training)||!training.length||training.length>100)invalid();
@@ -808,6 +1065,7 @@ function installTraining(data,training){
   data.templates=incoming;
 }
 function fromStarter(input){
+  input=structuredClone(input);cleanRecords(input);
   if(!['baseline-starter','yoroku-starter'].includes(input?.format)||input.version!==1||!input.settings)
     throw Error('Choose a Yoroku starter file. Backups can be opened in Settings.');
   const data=defaults();
@@ -837,15 +1095,16 @@ function fromStarter(input){
 // Build a preview without touching the live document. Stable IDs survive renames,
 // and matching an item added by hand preserves the ID already used by its logs.
 function planGrowthImport(data,input){
+  input=structuredClone(input);cleanRecords(input);
   const check=(ok,what)=>{if(!ok)throw Error('Check the '+what+' in your starter file.');};
   check(['baseline-starter','yoroku-starter'].includes(input?.format)&&input.version===1,'file format');
   check(Array.isArray(input.pillars)&&Array.isArray(input.blocks),'skill and menu lists');
   const clean=(s,field)=>{
-    check(typeof s==='string'&&s.trim()&&s.trim().length<=120&&!/[\r\n]/.test(s),field);
+    check(cleanText(s,120)&&s.trim().length<=120&&!/[\r\n]/.test(s),field);
     return s.trim();
   };
   const norm=s=>s.trim().toLowerCase();
-  const validId=s=>typeof s==='string'&&!!s.trim()&&!['__proto__','constructor','prototype'].includes(s);
+  const validId=s=>!!cleanText(s,120)&&s.length<=120&&!['__proto__','constructor','prototype'].includes(s);
   const validTarget=n=>Number.isFinite(n)&&n>0;
   const changes=[], remap=new Map(), seen=new Set();
   const merge=(existing,fields,group,revive=false)=>{
@@ -1125,6 +1384,20 @@ function h(tag,attrs,...children){
     else if(key==='style' && typeof val==='object')Object.assign(el.style,val);
     else el.setAttribute(key,String(val));
   }
+  if((tag==='input'&&['text','search','url'].includes(el.type))||tag==='textarea'){
+    if(el.maxLength<0)el.maxLength=240;
+    const tidy=e=>{
+      if(e.isComposing)return;
+      const clean=stripControls(el.value);
+      if(clean!==el.value){
+        const pos=stripControls(el.value.slice(0,el.selectionStart)).length;
+        el.value=clean;
+        if(el.selectionStart!==null)el.setSelectionRange(pos,pos);
+      }
+    };
+    el.addEventListener('input',tidy);
+    el.addEventListener('compositionend',tidy);
+  }
   return el;
 }
 const btn=(content,handler,classes='soft',attrs={})=>h('button',{type:'button',class:classes,onClick:handler,...attrs},content);
@@ -1169,11 +1442,13 @@ function guardBack(){
   try {history.pushState({baseline:true},'');guard=true;} catch {}
 }
 function go(to){
+  if(AppLock.locked)return false;
   closeSheets(); page=to; expanded=false;
   if(page!=='today')guardBack();
   render();window.scrollTo(0,0);
 }
 function back(){
+  if(AppLock.locked)return false;
   if(restoring)return;
   if(layers.childElementCount)closeSheet();
   else if(page==='workout')go('train');
@@ -1183,11 +1458,13 @@ function back(){
 }
 window.addEventListener('popstate',()=>{
   guard=false;
+  if(AppLock.locked)return;
   back();
   if(page!=='today'||layers.childElementCount)guardBack();
 });
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&(layers.childElementCount||page!=='today')){e.preventDefault();back();}});
 function sheet(title,...content){
+  if(AppLock.locked)return false;
   guardBack();
   previousFocus.push(document.activeElement);
   const id='sheet-'+uid();
@@ -1208,6 +1485,7 @@ function closeSheet(){
 }
 function closeSheets(){if(!restoring)while(layers.lastChild)closeSheet();}
 function toast(text,undo=null,ms=5000){
+  if(AppLock.locked)return false;
   clearTimeout(toastId);
   const clear=()=>messages.replaceChildren();
   messages.replaceChildren(h('div','toast between',h('span',null,text),
@@ -1216,6 +1494,7 @@ function toast(text,undo=null,ms=5000){
 }
 function failure(msg,e){toast(msg+' '+(e?.message||'Please try again.'),null,12000);}
 function change(fn,label,refresh=true){
+  if(AppLock.locked)return false;
   if(restoring)return false;
   const prior=structuredClone(db);
   try {fn();StorageDB.save(db);}
@@ -1234,6 +1513,39 @@ function change(fn,label,refresh=true){
   } else messages.replaceChildren();
   if(refresh)render();
   return true;
+}
+
+function isLogDate(value,max=logicalDay()){
+  return typeof value==='string'&&value>='2020-01-01'&&value<=max&&/^\d{4}-\d\d-\d\d$/.test(value)&&shiftDay(value,0)===value;
+}
+function followUpMax(){
+  const d=logicalDay(),year=Number(d.slice(0,4))+2;
+  return String(year)+(d.endsWith('-02-29')?'-02-28':d.slice(4));
+}
+function logDateInput(initial=logicalDay(),followUp=false){
+  const el=h('input',{type:'date',value:initial||'',required:!followUp});
+  function bounds(){
+    const max=followUp?followUpMax():logicalDay();
+    const legacy=initial===el.value&&initial&&!isLogDate(initial,max);
+    el.min=legacy&&initial<'2020-01-01'?initial:'2020-01-01';
+    el.max=legacy&&initial>max?initial:max;
+  }
+  for(const e of ['input','change','focus'])el.addEventListener(e,bounds);
+  bounds();return el;
+}
+function externalLink(value,label='Open link'){
+  const href=safeLink(value);
+  return href?h('a',{href,target:'_blank',rel:'noopener noreferrer',class:'external'},label,ic('chevron',15)):null;
+}
+function linkField(value=''){
+  const box=h('input',{type:'url',value,dir:'ltr',maxLength:2048,autocomplete:'off',placeholder:'https://'});
+  box.addEventListener('input',()=>box.setCustomValidity(''));
+  return box;
+}
+function readLink(box){
+  const raw=box.value.trim(),link=safeLink(raw);
+  box.setCustomValidity(raw&&!link?'Use an HTTP or HTTPS link without a username or password.':'');
+  return box.reportValidity()?link:null;
 }
 // Train. Workouts are the sole source of training credit and Fitness time.
 const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estimatedMinutes, workoutSummary} = (() => {
@@ -1255,8 +1567,25 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
   const trackingLabel = x => x.timed ? 'Seconds' : x.bodyweight ? 'Bodyweight' : 'Weight × reps';
   const newSet = (x,seed) => x.timed ? {seconds:seed?.seconds ?? 30,done:false}
     : {weight:x.bodyweight ? 0 : seed?.weight ?? 0,reps:seed?.reps ?? 8,done:false};
+  const kg = (value,unit) => unit === 'lb' ? value * 0.45359237 : value;
   const convert = (value, from, to) => from === to ? value
-    : Math.round(value * (to === 'lb' ? 2.20462262 : 1/2.20462262) * 100)/100;
+    : Math.round(kg(value,from) / kg(1,to) * 100)/100;
+
+  // Compare actual loads before rounding for display. Earlier checked sets in
+  // this workout count toward the best, but unfinished and skipped sets don't.
+  function checkWeight(w,item,set) {
+    const load = kg(set.weight,w.unit);
+    if (load > 500) return true;
+    let best = 0;
+    for (const session of [...db.workouts,w]) {
+      for (const move of session.items) {
+        if (move.exerciseId !== item.exerciseId || move.skipped || !weighted(move)) continue;
+        for (const s of move.sets) if (s.done) best = Math.max(best,kg(s.weight,session.unit));
+      }
+    }
+    // Tolerate floating-point noise at an exact 50% increase in pounds.
+    return best > 0 && load + 1e-9 >= Math.max(best*1.5,best+20);
+  }
 
   function trainDefaults() {
     const exercises = [];
@@ -1395,7 +1724,7 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
     const addNew = h('div','stack',h('label','row tr-option',body,'Bodyweight · reps only'),
       h('label','row tr-option',timed,'Timed · seconds only'),
       action('plus','Create exercise',() => {
-        const name = search.value.trim();
+        const name = cleanText(search.value,50);
         if (!name || db.exercises.some(x => x.name.toLowerCase() === name.toLowerCase())) {
           search.focus(); return;
         }
@@ -1443,7 +1772,7 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
       });
     },'soft wide');
     const save = btn('Save template',() => {
-      draft.name = name.value.trim();
+      draft.name = cleanText(name.value,50);
       if (!draft.name) { name.focus(); name.reportValidity(); return; }
       if (!draft.items.length) return toast('Add at least one exercise');
       draft.updatedAt = iso();
@@ -1596,6 +1925,7 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
   function setRow(w,i,s,n,last) {
     const label = 'Set '+(n+1);
     const badge = h('span','tr-chip tr-best');
+    let weightInput;
     function compare() {
       const beat = last && score(s,i) > score(last,i);
       badge.hidden = !s.done || !!last && !beat;
@@ -1607,6 +1937,7 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
       const isWeight = key === 'weight', delta = isWeight ? 2.5 : i.timed ? 5 : 1;
       const min = isWeight ? 0 : 1, cap = isWeight ? 9999.99 : i.timed ? 86400 : 999;
       const input = numberField(label+' '+key,s[key],min,cap,isWeight ? .01 : 1);
+      if (isWeight) weightInput = input;
       const minus = ib('minus',label+' decrease '+key,() => bump(-delta));
       const plus = ib('plus',label+' increase '+key,() => bump(delta));
       function size() {
@@ -1638,15 +1969,25 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
       size();
       return h('div','tr-step',minus,h('label','tr-amount',small(isWeight ? w.unit : key),input),plus);
     }
-    const toggle = () => {
-      if (i.timed && !(Number.isSafeInteger(s.seconds) && s.seconds > 0 && s.seconds <= 86400))
-        return toast('Use 1 to 86,400 whole seconds');
-      if (!i.timed && s.reps < 1) return toast('Enter at least one rep');
+    const commitSet = () => {
+      if (db.activeWorkout !== w) return;
       updateWorkout(() => {
         s.done = !s.done;
         if (s.done) startRest();
         else if (!doneCount(w)) db.activeTimer = null;
       },s.done ? 'Set unchecked' : 'Set logged');
+    };
+    const toggle = () => {
+      if (i.timed && !(Number.isSafeInteger(s.seconds) && s.seconds > 0 && s.seconds <= 86400))
+        return toast('Use 1 to 86,400 whole seconds');
+      if (!i.timed && s.reps < 1) return toast('Enter at least one rep');
+      if (!s.done && weighted(i) && checkWeight(w,i,s)) {
+        return sheet('Is '+s.weight+' '+w.unit+' right?',small(i.name+' · '+label),
+          h('div','pair',
+            btn('Fix it',() => {closeSheet();weightInput.focus();},'soft'),
+            btn('Yes',() => {closeSheet();commitSet();},'primary')));
+      }
+      commitSet();
     };
     return h('div','tr-set',
       h('div','tr-set-title',
@@ -1749,13 +2090,17 @@ function welcome(){
     ))
   );
 }
+const MAX_FILE_BYTES=100*1024*1024;
 function pickJSON(read){
   const picker=h('input',{type:'file',accept:'.json,application/json',hidden:true});
   picker.onchange=async()=>{
     const file=picker.files[0];picker.remove();
     if(!file)return;
-    try {await read(JSON.parse(await file.text()));}
-    catch(e){failure('File not loaded.',e);}
+    try {
+      if(file.size>MAX_FILE_BYTES)throw Error('Choose a file up to 100 MB.');
+      const data=JSON.parse(await file.text());
+      if(!AppLock.locked)await read(data);
+    }catch(e){failure('File not loaded.',e instanceof SyntaxError?Error('Choose a valid JSON file.'):e);}
   };
   picker.oncancel=()=>picker.remove();
   document.body.append(picker);picker.click();
@@ -1864,8 +2209,8 @@ function editSupplement(old){
     part=optionList(Object.entries(partNames),old?.part||'before');
   sheet(old?'Edit supplement':'New supplement',field('Name',name),field('Show during',part),
     btn('Save supplement',()=>{
-      if(!name.value.trim())return name.focus();
-      const entry={name:name.value.trim(),part:part.value};
+      if(!cleanText(name.value,60))return name.focus();
+      const entry={name:cleanText(name.value,60),part:part.value};
       if(change(()=>{
         if(old)Object.assign(old,entry,{updatedAt:iso()});
         else db.settings.supplements.push(rec(entry));
@@ -1891,8 +2236,16 @@ function appearance(){
   function set(key,v){if(change(()=>{db.settings[key]=v;}))content.replaceChildren(...show());}
   sheet('Appearance',content,btn('Done',closeSheet,'primary wide'));
 }
+// Ignore malformed and future timestamps in both the label and the reminder.
+function lastBackupTime(){
+  const stamp=db.meta.lastBackupAt;
+  if(typeof stamp!=='string'||!/^\d{4}-/.test(stamp))return null;
+  const ms=Date.parse(stamp);
+  return ms<=Date.now()&&iso(ms)===stamp?ms:null;
+}
 function settingsView(){
   const s=db.settings;
+  const backup=lastBackupTime();
   const group=(...rows)=>h('section','card settings-list',rows);
   return [
     group(rowAction('clock','Schedule',s.wakeTime+' wake · '+s.bedtime+' bed · '+s.dayResetsAt+' reset',()=>scheduleForm()),
@@ -1904,10 +2257,10 @@ function settingsView(){
     h('div','between',h('h2',null,'Supplements'),btn([ic('plus',18),'Add'],()=>editSupplement(),'plain')),
     s.supplements.length?group(s.supplements.map(x=>rowAction('pill',x.name,partNames[x.part],()=>editSupplement(x)))):btn('Add your first supplement',()=>editSupplement()),
     h('h2',null,'Data & backup'),
-    group(rowAction('export','Export backup',db.meta.lastBackupAt?'Last export · '+prettyDate(logicalDay(db.meta.lastBackupAt)):'Save a private copy to your phone',exportData),
+    group(AppLock.row(),rowAction('export','Export backup',backup===null?'No backup yet':'Last export · '+prettyDate(logicalDay(backup)),exportData),
       rowAction('file','Import backup','Review the contents before replacing data',pickBackup)),
     muted('Keep backups private. Clearing browser storage or changing the app address can remove access to your logs.'),
-    group(rowAction('info','About','Yoroku · 1.2.0',about)),
+    group(rowAction('info','About','Yoroku · 1.3.0',about)),
     muted(h('span',{id:'offlineStatus'},offlineStatus))
   ];
 }
@@ -1915,45 +2268,9 @@ function about(){
   sheet('About Yoroku',
     h('h2','row','Yoroku',h('span',{lang:'ja',class:'muted'},'夜録')),
     h('p',null,'Yoroku combines yoru (night) and kiroku (record).'),
-    muted('Phase 2 · Version 1.2.0'),
+    muted('Phase 3 · Version 1.3.0'),
     btn('Done',closeSheet,'primary wide'));
 }
-async function exportData(){
-  try {
-    const snapshot=structuredClone(db);
-    const now=iso();snapshot.meta.lastBackupAt=now;
-    const backup=await StorageDB.export(snapshot);
-    const url=URL.createObjectURL(new Blob([JSON.stringify(backup)],{type:'application/json'}));
-    const link=h('a',{href:url,download:'yoroku-backup-'+logicalDay()+'.json'});
-    document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-    if(change(()=>{db.meta.lastBackupAt=now;}))toast('Backup prepared. Check your downloads.');
-  } catch(e){failure('Export failed.',e);}
-}
-function pickBackup(){
-  pickJSON(async file=>{
-    const incoming=await StorageDB.check(file);
-    const summary=[
-      ['Days with check-ins',Object.values(incoming.days).filter(hasCheckIn).length],
-      ['Workout templates',incoming.templates.length],['Saved workouts',incoming.workouts.length],
-      ['Unfinished workout',incoming.activeWorkout?'Yes':'No'],['Skills',incoming.pillars.length],['Time entries',incoming.timeEntries.length],['Quick Wins',incoming.wins.length],['Running activity',incoming.activeActivity?.name||'None'],['Goals',incoming.goals.length],['Covers',file.covers.length]
-    ];
-    const restore=btn('Replace my data',async()=>{
-      if(restoring)return;
-      restoring=true;restore.disabled=true;restore.textContent='Restoring…';
-      try{
-        db=await StorageDB.import(file);
-        restoring=false;go('today');toast('Backup restored');
-      }catch(e){
-        restoring=false;restore.disabled=false;restore.textContent='Replace my data';failure('Restore failed.',e);
-      }
-    },'primary wide');
-    sheet('Review backup',muted('Exported '+new Date(file.exportedAt).toLocaleString()),
-      h('div','stack',summary.map(([label,v])=>h('div','between',label,h('strong',null,v)))),
-      h('p',null,'This replaces all current settings, logs, covers and any workout in progress on this device.'),
-      restore,btn('Cancel',closeSheet,'plain wide'));
-  });
-}
-
 function pickGrowthStarter(){
   pickJSON(input=>previewGrowthStarter(input));
 }
@@ -2142,7 +2459,8 @@ function todayView(){
   const key=logicalDay(), d=db.days[key]||blankDay(),work=isWorkDay(),part=dayPart();
   const all=!work||expanded,pre=all||part==='before',after=work&&part==='after';
   const workouts=db.workouts.filter(w=>w.day===key);
-  const remind=Date.now()-Date.parse(db.meta.lastBackupAt||db.meta.createdAt)>14*86400000;
+  const remind=Date.now()-(lastBackupTime()??Date.parse(db.meta.createdAt))>14*86400000;
+  const reminders=Jobs.reminders();
   const windDown=after && bedAt()-Date.now()<=45*60000 && Date.now()<bedAt();
   return [
     // The header always shows the real date. Say so when logs belong to last night.
@@ -2152,11 +2470,11 @@ function todayView(){
       btn([ic(work?'work':'sun',18),work?'Work day':'Off day',ic('swap',16)],switchDay,'soft',{'aria-label':work?'Work day, switch to off day':'Off day, switch to work day'}),
       work&&btn([partNames[part],ic('down',17)],choosePart,'plain',{'aria-label':'Change part of day, '+partNames[part]})),
     statusStrip(work,part),
-    remind&&h('div','card stack',h('h2',null,'Needs attention'),rowAction('export','Back up your data','Keep a fresh copy on your phone',exportData)),
+    (!!reminders.length||remind)&&h('div','card stack',h('h2',null,'Needs attention'),reminders,remind&&rowAction('export','Back up your data','Keep a fresh copy on your phone',exportData)),
     windDown&&h('div','card between',heading('bed','Wind down'),muted('Bed in '+remaining(bedAt()))),
     !work&&menuCard('weekend'),
-    after&&menuCard('after'),
-    work&&part==='work'&&studyCard(),
+    work&&(expanded||after)&&menuCard('after'),
+    work&&(expanded||part==='work')&&studyCard(),
     pre&&sleepCard(d),
     (pre||db.activeWorkout)&&gymCard(d,workouts),
     (all||!after)&&nutritionCard(d),
@@ -2196,7 +2514,7 @@ const Timers=(()=>{
     try{navigator.vibrate?.([160,80,140]);}catch{}
   }
   async function syncLock(){
-    const wanted=!!db.activeWorkout && document.visibilityState==='visible';
+    const wanted=!AppLock.locked&&!!db?.activeWorkout && document.visibilityState==='visible';
     if(!wanted){
       if(lock){const old=lock;lock=null;await old.release().catch(()=>{});}
       return;
@@ -2207,7 +2525,7 @@ const Timers=(()=>{
       const current=await navigator.wakeLock.request('screen');
       lock=current;
       current.addEventListener('release',()=>{if(lock===current)lock=null;});
-      if(!db.activeWorkout||document.hidden)await current.release();
+      if(AppLock.locked||!db?.activeWorkout||document.hidden)await current.release();
     }catch{}finally{acquiring=false;}
   }
   function tick(){
@@ -2242,24 +2560,34 @@ const Timers=(()=>{
 })();
 function startRest(){Timers.start(db.settings.restSeconds);}
 // A win is a note. Time and XP are always derived from the underlying records.
-function quickWinForm(pillarId=null,day=logicalDay(),prompt='Quick Win'){
-  const fromBlock=prompt!=='Quick Win';
-  const dateProvided=arguments.length>1 && arguments[1]!=null;
-  const note=h('input',{type:'text',required:true,maxLength:240,autocomplete:'off',enterkeyhint:'done'});
-  const skill=optionList([['','No skill'],...db.pillars.map(p=>[p.id,p.name])],pillarId||'');
+function quickWinForm(pillarId=null,day=logicalDay(),prompt='Quick Win',old=null,game=null){
+  const fromBlock=!old&&prompt!=='Quick Win';
+  const note=h('input',{type:'text',value:old?.text||'',dir:'auto',required:true,maxLength:240,autocomplete:'off',enterkeyhint:'done'});
+  const options=[['','No skill'],...db.pillars.map(p=>[p.id,p.name])];
+  // Editing a note after its skill was deleted should not sever its history.
+  if(old&&pillarId&&!db.pillars.some(p=>p.id===pillarId))options.push([pillarId,skillName(pillarId)+' (deleted)']);
+  const skill=optionList(options,pillarId||'');
+  const date=logDateInput(day);
   const save=()=>{
-    const text=note.value.trim();
+    const text=cleanText(note.value,240);
     if(!text){note.value='';note.reportValidity();return;}
-    const entry=rec({text,pillarId:skill.value||null,day:dateProvided?day:logicalDay()});
-    if(change(()=>db.wins.push(entry),'Quick Win saved'))closeSheet();
+    if(!date.reportValidity())return;
+    const fields={text,pillarId:skill.value||null,day:date.value};
+    if(change(()=>{
+      if(old)db.wins=db.wins.map(w=>w.id===old.id?{...w,...fields,updatedAt:iso()}:w);
+      else db.wins.push(rec(fields));
+    },old?'Quick Win updated':'Quick Win saved'))closeSheet();
   };
   note.addEventListener('keydown',e=>{
     if(e.key==='Enter'&&!e.isComposing){e.preventDefault();save();}
   });
-  sheet(prompt,field('One line',note),field('Skill (optional)',skill),
+  sheet(prompt,game&&btn([ic('menuRook',18),'Log a game'],game,'soft wide'),field('One line',note),field('Skill (optional)',skill),field('Log date',date),
     muted('The first Quick Win each day earns 10 XP.'),
-    btn('Save Quick Win',save,'primary wide'),fromBlock&&btn('Skip',closeSheet,'plain wide'));
-  if(!fromBlock)note.focus();
+    btn(old?'Save changes':'Save Quick Win',save,'primary wide'),fromBlock&&btn('Skip',closeSheet,'plain wide'),
+    old&&btn([ic('trash',18),'Delete Quick Win'],()=>{
+      if(change(()=>{db.wins=db.wins.filter(w=>w.id!==old.id);},'Quick Win deleted'))closeSheet();
+    },'plain danger wide'));
+  if(!old&&!fromBlock)note.focus();
 }
 
 const growView=(()=>{
@@ -2292,7 +2620,7 @@ const growView=(()=>{
     const position=optionList(Array.from({length:db.pillars.length+(old?0:1)},
       (_,i)=>[String(i),String(i+1)]),String(old?db.pillars.indexOf(old):db.pillars.length));
     const save=()=>{
-      const label=fitness?old.name:name.value.trim();
+      const label=fitness?old.name:cleanText(name.value,80);
       if(!label){name.value='';name.reportValidity();return;}
       if(db.pillars.some(p=>p!==old&&p.name.trim().toLowerCase()===label.toLowerCase())){
         name.focus();return toast('You already have a skill with that name.');
@@ -2375,13 +2703,15 @@ const growView=(()=>{
         more.remove();
         for(const w of matches.slice(count,count+30)){
           const date=new Date(w.day+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-          list.append(h('article',null,h('p',null,w.text),small(date,w.pillarId?' · '+skillName(w.pillarId):'')));
+          list.append(h('article','row',
+            h('div','grow',h('p',{dir:'auto'},w.text),small(date,w.pillarId?' · '+skillName(w.pillarId):'')),
+            ib('edit','Edit Quick Win · '+date+' · '+w.text,()=>quickWinForm(w.pillarId,w.day,'Edit Quick Win',w))));
           count++;
         }
         if(count<matches.length)list.append(more);
       }
       list.replaceChildren();
-      if(!matches.length)list.append(muted('No matching wins. Try another word or skill.'));
+      if(!matches.length)list.append(muted('No matching wins. Try another word or skill.'),btn('Clear search',()=>{query.value='';filter();query.focus();},'plain wide'));
       else show();
     }
     query.addEventListener('input',filter);
@@ -2487,7 +2817,7 @@ const {studyCard,menuCard,menuSettings}=(()=>{
     const locked=old&&active(old);
     link.disabled=!!locked;
     const submit=()=>{
-      const label=name.value.trim();
+      const label=cleanText(name.value,60);
       if(!label){name.value='';name.reportValidity();return;}
       if(!name.reportValidity()||(menu==='weekend'&&!target.reportValidity()))return;
       if(list(menu).some(b=>b!==old&&b.name.toLowerCase()===label.toLowerCase()))return toast('Choose a different name for this block.');
@@ -2553,7 +2883,7 @@ const {studyCard,menuCard,menuSettings}=(()=>{
   }
   function begin(b){
     if(active(b))Activity.stop();
-    else Activity.start(linked(b)?.id||null,b.id);
+    else Activity.start(linked(b)?.id||null,b.id,()=>openBlock(b));
   }
   function suggestion(blocks,stats){
     const choices=blocks.filter(b=>linked(b)&&b.targetHours&&!active(b));
@@ -2623,7 +2953,7 @@ const Activity=(()=>{
     }
     block.lastUsedAt=stamp;
   }
-  function start(pillarId,blockId=null){
+  function start(pillarId,blockId=null,afterStart=null){
     if(db.activeWorkout){
       sheet('Workout in progress',muted('Finish or discard your workout before starting a timer.'),
         btn('Return to workout',()=>go('workout'),'primary wide'));
@@ -2633,14 +2963,14 @@ const Activity=(()=>{
     if(!next)return false;
     const a=db.activeActivity;
     if(a && (blockId ? a.blockId===blockId : !a.blockId && a.pillarId===pillarId))return false;
-    return transition(next);
+    return transition(next,null,afterStart);
   }
   const stop=()=>db.activeActivity ? transition() : false;
   const beforeWorkout=begin=>db.activeActivity ? transition(null,begin) : begin();
 
   // When switching, commit the stopped entry and the new timer together. A failed
   // write leaves the previous timer running and never launches a workout.
-  function transition(next=null,beginWorkout=null){
+  function transition(next=null,beginWorkout=null,afterStart=null){
     const a=db.activeActivity,at=Date.now();
     if(a && elapsed(a,at)>longSession){
       if($('#activityReview'))return false;
@@ -2674,15 +3004,21 @@ const Activity=(()=>{
       },a && !saved && !switching && elapsed(a,at)>longSession ? 'Session discarded' : null))return false;
       closeSheets();
       if(beginWorkout)beginWorkout();
+      if(next&&afterStart)afterStart();
+      const block=a?.blockId&&blockById(a.blockId);
+      const offer=block?.menu==='after'&&block.kind==='chess';
+      const game=()=>{messages.replaceChildren();closeSheets();Chess.form();};
       if(!a || messages.childElementCount)return true;
       if(!saved){
-        toast(elapsed(a,at)<minute?'Session under 1 minute. No time added.':'Session discarded');
+        const msg=elapsed(a,at)<minute?'Session under 1 minute. No time added.':'Session discarded';
+        toast(offer?[msg,btn('Log a game',game,'plain')]:msg);
       }else if(a.blockId){
         const prompt='What came out of it?';
-        const win=()=>quickWinForm(a.pillarId,a.day,prompt);
+        const win=()=>quickWinForm(a.pillarId,a.day,prompt,null,offer?game:null);
         // Switching starts the requested activity immediately. The optional
         // follow-up stays out of the way of the new timer or workout.
-        if(switching)toast(btn(prompt,()=>{messages.replaceChildren();win();},'plain'),null,8000);
+        if(switching)toast([btn(prompt,()=>{messages.replaceChildren();win();},'plain'),
+          offer&&btn('Log a game',game,'plain')],null,8000);
         else win();
       }else toast(formatMinutes(Math.floor(ms/minute))+' saved');
       return true;
@@ -2724,7 +3060,7 @@ const Activity=(()=>{
   // day even when the user adds more minutes than have passed since reset.
   function add(pillarId,blockId,minutes,day=logicalDay()){
     const item=target(pillarId,blockId);
-    if(!item || !Number.isInteger(minutes) || minutes<1 || minutes>1440 || day>logicalDay())return false;
+    if(!item || !Number.isInteger(minutes) || minutes<1 || minutes>1440 || !isLogDate(day))return false;
     const ms=minutes*minute;
     const end=Math.min(Date.now(),clockAt(db.settings.dayResetsAt,shiftDay(day,1)));
     const start=Math.max(clockAt(db.settings.dayResetsAt,day),end-ms);
@@ -2733,7 +3069,7 @@ const Activity=(()=>{
       markUsed(item);
     },formatMinutes(minutes)+' added');
   }
-  const dateInput=day=>h('input',{type:'date',value:day,required:true,max:logicalDay()});
+  const dateInput=logDateInput;
   function manual(pillarId,blockId=null){
     const item=target(pillarId,blockId);
     if(!item)return;
@@ -2801,11 +3137,996 @@ const Activity=(()=>{
       if(i<entries.length)list.append(btn('Show more',event=>{event.currentTarget.remove();more();},'plain wide'));
     }
     more();
-    sheet('Time log',entries.length?list:muted('Saved skill and menu time will appear here.'),
+    sheet('Time log',entries.length?list:[muted('Start a timer or add minutes to a skill to see it here.'),
+      btn('Go to skills',()=>{openGrow('overview');$('.gr-heading')?.scrollIntoView();},'soft wide')],
       muted('Edit finished workouts in Train.'));
   }
   return {start,stop,beforeWorkout,add,manual,history,bar,tick};
 })();
+// The lock is a device-local screen gate. Its verifier and retry state never
+// enter the app document or the export and restore pipeline.
+const AppLock=(()=>{
+  const key='yoroku:lock:'+new URL('./',location.href).pathname;
+  let locked=false,hiddenAt=null,alarm,waiting=false;
+  const hex=bytes=>Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
+  const salt=()=>hex(crypto.getRandomValues(new Uint8Array(16)));
+  function read(){
+    try{
+      const raw=localStorage.getItem(key);
+      if(raw===null)return null;
+      const s=JSON.parse(raw);
+      if(/^[a-f0-9]{32}$/.test(s.salt)&&/^[a-f0-9]{64}$/.test(s.hash)&&[1,5,15].includes(s.minutes)
+        &&Number.isSafeInteger(s.failures)&&s.failures>=0&&Number.isSafeInteger(s.until)&&s.until>=0)return s;
+    }catch{}
+    return {broken:true};
+  }
+  async function verifier(value,seed){
+    const bytes=new TextEncoder().encode(value);
+    const material=await crypto.subtle.importKey('raw',bytes,'PBKDF2',false,['deriveBits']);
+    bytes.fill(0);
+    const bits=await crypto.subtle.deriveBits({name:'PBKDF2',iterations:600000,hash:'SHA-256',
+      salt:Uint8Array.from(seed.match(/../g),v=>parseInt(v,16))},material,256);
+    return hex(new Uint8Array(bits));
+  }
+  const pin=id=>h('input',{id,type:'password',inputmode:'numeric',autocomplete:'off',required:true,
+    pattern:'[0-9]{6}',minLength:6,maxLength:6,class:'pin-field'});
+  const feedback=()=>h('p',{id:'pinMessage',role:'status',class:'small danger'});
+  const choices=value=>optionList([1,5,15].map(n=>[String(n),n+' min']),String(value));
+  const seconds=s=>Math.max(0,Math.ceil((s.until-Date.now())/1000));
+  function countdown(){
+    const msg=$('#pinMessage'),btn=$('#pinSubmit'),input=$('#pinUnlock')||$('#pinCurrent');
+    if(!msg||!input||!btn||waiting)return;
+    const s=read();
+    if(!s)return;
+    const left=seconds(s);
+    if(s.broken||left){
+      input.disabled=btn.disabled=true;
+      const label=s.broken?'Lock data unavailable. Reopen with site storage enabled.':'Try again in '+duration(left)+'.';
+      if(msg.textContent!==label)msg.textContent=label;
+    }else if(input.disabled){
+      input.disabled=btn.disabled=false;
+      msg.textContent='';
+    }
+  }
+  // Serialize attempts from different tabs where available. Always compare
+  // against the current record again before writing an asynchronous result.
+  async function submit(action,button){
+    if(waiting||button.disabled||!button.isConnected)return;
+    const current=$('#pinCurrent')||$('#pinUnlock'),next=$('#pinNew'),repeat=$('#pinRepeat'),msg=$('#pinMessage');
+    for(const el of [current,next,repeat])if(el&&!el.reportValidity())return;
+    if(next&&next.value!==repeat.value){msg.textContent='The PINs do not match.';repeat.value='';repeat.focus();return;}
+    const value=current?.value,newValue=next?.value,minutes=Number($('#pinMinutes')?.value);
+    for(const el of [current,next,repeat])if(el)el.value='';
+    const work=async()=>{
+      const raw=localStorage.getItem(key),s=read();
+      if(s?.broken||!!s!==!!current)throw Error();
+      if(s&&seconds(s))return;
+      const unchanged=()=>raw===localStorage.getItem(key);
+      if(s){
+        const answer=await verifier(value,s.salt);
+        if(!unchanged())return;
+        let diff=0;
+        for(let i=0;i<s.hash.length;i++)diff|=answer.charCodeAt(i)^s.hash.charCodeAt(i);
+        if(diff){
+          s.failures++;
+          if(s.failures>=5)s.until=Date.now()+Math.min(900000,30000*2**(s.failures-5));
+          localStorage.setItem(key,JSON.stringify(s));
+          msg.textContent='Incorrect PIN. Try again.';
+          if(!seconds(s))current.focus();
+          return;
+        }
+      }
+      const seed=next?salt():s.salt;
+      const hash=next?await verifier(newValue,seed):s.hash;
+      if(!button.isConnected||!unchanged())return;
+      if(action==='off')localStorage.removeItem(key);
+      else localStorage.setItem(key,JSON.stringify({salt:seed,hash,minutes:minutes||s.minutes,failures:0,until:0}));
+      if(action==='unlock'){
+        locked=false;
+        // PBKDF2 can finish after the user has already switched apps.
+        hiddenAt=document.hidden?(hiddenAt??Date.now()):null;
+        if(!tick())resumeYoroku();
+      }else{
+        closeSheets();render();
+        toast(action==='off'?'App lock off':action==='setup'?'App lock on':'App lock updated');
+      }
+    };
+    waiting=true;button.disabled=true;msg.textContent='Checking…';
+    try{
+      if(navigator.locks?.request)await navigator.locks.request(key,work);
+      else await work();
+    }catch{msg.textContent='Could not check the lock. Check device storage and try again.';}
+    finally{waiting=false;button.disabled=false;countdown();}
+  }
+  function confirm(label,action){
+    const b=btn(label,()=>submit(action,b),action==='off'?'soft danger wide':'primary wide',{id:'pinSubmit'});
+    return b;
+  }
+  function setup(action,minutes=5){
+    const first=action==='setup',edit=action==='change',off=action==='off';
+    const interval=choices(minutes);interval.id='pinMinutes';
+    const panel=sheet(first?'Set up app lock':edit?'Change PIN':off?'Turn off app lock?':'Lock delay',
+      first&&h('p',null,'The lock keeps someone holding your phone out of Yoroku. It does not encrypt stored data.'),
+      first&&muted('If you forget your PIN, you must erase Yoroku data on this phone and restore a backup. Export a backup first.'),
+      first&&btn([ic('export',18),'Export backup'],exportData,'soft wide'),
+      !first&&field('Current PIN',pin('pinCurrent')),
+      (first||edit)&&field('New 6-digit PIN',pin('pinNew')),
+      (first||edit)&&field('Repeat new PIN',pin('pinRepeat')),
+      (first||action==='delay')&&field('Lock after time in background',interval),
+      feedback(),confirm(first?'Turn on lock':edit?'Save PIN':off?'Turn off lock':'Save delay',action));
+    panel.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.type==='password'){e.preventDefault();$('#pinSubmit').click();}});
+    countdown();
+  }
+  function manage(){
+    const s=read();
+    if(!s)return setup('setup');
+    if(s.broken)return lock();
+    sheet('App lock',muted('Your PIN is required on launch and after time in the background. This setting stays on this device.'),
+      h('div','lined',rowAction('clock','Lock delay',s.minutes+' min',()=>setup('delay',s.minutes)),
+        rowAction('lock','Change PIN','6 digits',()=>setup('change'))),
+      btn('Turn off lock',()=>setup('off'),'plain danger wide'));
+  }
+  function row(){
+    const s=read();
+    return rowAction('lock','App lock',s?.broken?'Unavailable':s?'On · '+s.minutes+' min':'Off',manage);
+  }
+  function frame(...items){
+    app.replaceChildren(h('div','pin-page',h('section','card stack',h('div','row accent',ic('lock',25),h('strong',null,'Yoroku')),
+      h('div',{id:'pinClock',class:'dateline'},nowLabel()),items)));
+  }
+  function forget(){
+    const typed=h('input',{type:'text',autocomplete:'off',maxLength:5,spellcheck:'false'});
+    const error=feedback();
+    const erase=btn('Erase data on this phone',async()=>{
+      if(!locked||typed.value!=='ERASE'||erase.disabled||restoring||waiting)return;
+      erase.disabled=true;
+      try{
+        await StorageDB.erase();
+        localStorage.removeItem(key);
+        location.reload();
+      }catch{error.textContent='Erase failed. Check device storage and close other Yoroku tabs before retrying.';erase.disabled=false;}
+    },'soft danger wide',{disabled:true});
+    typed.addEventListener('input',()=>{erase.disabled=typed.value!=='ERASE';});
+    frame(h('h1',null,'Forgot your PIN?'),h('p',null,'Erase all Yoroku data on this phone, including logs and running timers. This cannot be undone.'),
+      muted('After erasing, set up the app and import your backup in Settings. Without a backup, your records are lost.'),
+      field('Type ERASE to confirm',typed),error,erase,btn('Cancel',lock,'plain wide'));
+  }
+  function lock(){
+    locked=true;
+    clearTimeout(toastId);clearTimeout(alarm);
+    layers.replaceChildren();messages.replaceChildren();$('#updates').replaceChildren();
+    previousFocus.length=0;app.inert=false;document.body.classList.remove('modal');
+    document.documentElement.removeAttribute('data-part');
+    const input=pin('pinUnlock'),submit=confirm('Unlock','unlock');
+    input.addEventListener('keydown',e=>{if(e.key==='Enter')submit.click();});
+    frame(h('h1',null,'App locked'),field('6-digit PIN',input),feedback(),submit,btn('Forgot PIN?',forget,'plain wide'));
+    countdown();
+  }
+  function boot(){
+    if(!read())return false;
+    lock();return true;
+  }
+  function visibility(event){
+    if(document.hidden||event?.type==='pagehide'){
+      if(hiddenAt!=null)return;
+      hiddenAt=Date.now();
+      const s=read();
+      if(s&&!s.broken)alarm=setTimeout(tick,s.minutes*60000);
+      return;
+    }
+    tick();hiddenAt=null;clearTimeout(alarm);
+  }
+  function tick(){
+    if(!locked&&hiddenAt!=null){
+      const s=read();
+      if(s&&(s.broken||Date.now()-hiddenAt>=s.minutes*60000))lock();
+    }
+    if(locked){
+      const clock=$('#pinClock'),label=nowLabel();
+      if(clock&&clock.textContent!==label)clock.textContent=label;
+      countdown();
+    }
+    return locked;
+  }
+  window.addEventListener('storage',e=>{
+    if(e.key!==key&&e.key!==null)return;
+    if(!read()){location.reload();return;}
+    if(!locked)lock();else countdown();
+  });
+  return {boot,row,visibility,tick,lock,get locked(){return locked;}};
+})();
+// The entire plain backup, including its covers and export date, is encrypted.
+// Version 1 fixes the algorithms and cost. Never use a work factor from a file.
+const BackupCrypto=(()=>{
+  const encoder=new TextEncoder();
+  const header={format:'yoroku-encrypted-backup',version:1,cipher:'AES-256-GCM',kdf:'PBKDF2-SHA-256',iterations:600000};
+  const bad='Wrong password or damaged backup. Your data is unchanged.';
+  function encode(bytes){
+    let raw='';
+    for(let i=0;i<bytes.length;i+=16384)raw+=String.fromCharCode(...bytes.subarray(i,i+16384));
+    return btoa(raw);
+  }
+  function decode(text,size){
+    if(typeof text!=='string'||text.length>MAX_FILE_BYTES||size&&text.length!==4*Math.ceil(size/3))throw Error(bad);
+    const raw=atob(text);
+    if((size&&raw.length!==size)||btoa(raw)!==text)throw Error(bad);
+    const bytes=new Uint8Array(raw.length);
+    for(let i=0;i<bytes.length;i++)bytes[i]=raw.charCodeAt(i);
+    return bytes;
+  }
+  function validate(secret){
+    if(typeof secret!=='string'||secret.length>1024||Array.from(secret).length<10)
+      throw Error('Use a password of at least 10 characters and at most 1,024.');
+    if(!crypto.subtle)throw Error('Open Yoroku over HTTPS to use encrypted backups.');
+  }
+  async function derive(secret,salt,usage){
+    validate(secret);
+    const bytes=encoder.encode(secret);
+    let material;
+    try{material=await crypto.subtle.importKey('raw',bytes,'PBKDF2',false,['deriveKey']);}
+    finally{bytes.fill(0);}
+    return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:header.iterations},
+      material,{name:'AES-GCM',length:256},false,[usage]);
+  }
+  function algorithm(iv,metadata){
+    return {name:'AES-GCM',iv,tagLength:128,additionalData:encoder.encode(JSON.stringify(metadata))};
+  }
+  async function encrypt(plain,secret){
+    const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    const meta={...header,salt:encode(salt),iv:encode(iv)};
+    const key=await derive(secret,salt,'encrypt');
+    const bytes=encoder.encode(JSON.stringify(plain));
+    try{
+      if(4*Math.ceil((bytes.length+16)/3)+512>MAX_FILE_BYTES)throw Error('This backup is too large to encrypt.');
+      const sealed=await crypto.subtle.encrypt(algorithm(iv,meta),key,bytes);
+      return {...meta,ciphertext:encode(new Uint8Array(sealed))};
+    }finally{bytes.fill(0);}
+  }
+  async function decrypt(file,secret){
+    validate(secret);
+    try{
+      if(Object.keys(file).length!==Object.keys(header).length+3||
+        !Object.entries(header).every(([k,v])=>file[k]===v))throw Error(bad);
+      const salt=decode(file.salt,16),iv=decode(file.iv,12),body=decode(file.ciphertext);
+      if(body.length<=16)throw Error(bad);
+      const key=await derive(secret,salt,'decrypt');
+      const bytes=new Uint8Array(await crypto.subtle.decrypt(
+        algorithm(iv,{...header,salt:file.salt,iv:file.iv}),key,body));
+      try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}
+      finally{bytes.fill(0);}
+    }catch{throw Error(bad);}
+  }
+  return {encrypt,decrypt,validate,encrypted:file=>file?.format===header.format};
+})();
+
+function backupPassword(creating){
+  return h('input',{type:'password',required:true,autocomplete:creating?'new-password':'off',
+    spellcheck:'false',autocapitalize:'none',autocorrect:'off',minlength:10,maxLength:1024});
+}
+function exportData(){
+  if(AppLock.locked||restoring)return;
+  const plain=btn('Plain',()=>download(plain,null),'soft wide');
+  const panel=sheet('Export backup',
+    btn([ic('lock',18),'Encrypted (recommended)'],protect,'primary wide'),
+    muted('You’ll need your password to restore the file.'),
+    plain,muted('Anyone with a plain backup can read all your data.'));
+  function protect(){
+    const first=backupPassword(true),second=backupPassword(true);
+    const save=btn('Export encrypted backup',()=>{
+      if(!first.reportValidity()||!second.reportValidity())return;
+      try{BackupCrypto.validate(first.value);}
+      catch(e){toast(e.message);first.focus();return;}
+      if(first.value!==second.value){
+        second.value='';second.focus();return toast('The passwords don’t match. Please repeat your password.');
+      }
+      const secret=first.value;first.value=second.value='';
+      download(save,secret);
+    },'primary wide');
+    sheet('Encrypt backup',
+      h('p',null,'A forgotten backup password cannot be recovered. Keep it somewhere safe.'),
+      field('Password (at least 10 characters)',first),field('Repeat password',second),save);
+    first.focus();
+  }
+  async function download(button,secret){
+    if(button.disabled||AppLock.locked||restoring)return;
+    const active=()=>button.isConnected&&!button.closest('[inert]')&&!AppLock.locked;
+    const label=button.textContent;
+    button.disabled=true;button.textContent='Preparing…';
+    try{
+      const snapshot=structuredClone(db);
+      const now=iso();snapshot.meta.lastBackupAt=now;
+      const backup=await StorageDB.export(snapshot);
+      if(!active())return;
+      const payload=secret?await BackupCrypto.encrypt(backup,secret):backup;
+      if(!active())return;
+      const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
+      if(blob.size>MAX_FILE_BYTES)throw Error('This backup exceeds the import size limit.');
+      const url=URL.createObjectURL(blob);
+      const filename='yoroku-backup-'+logicalDay()+(secret?'-encrypted':'')+'.json';
+      const link=h('a',{href:url,download:filename});
+      document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+      if(secret)closeSheet();
+      if(panel.isConnected)closeSheet();
+      if(change(()=>{db.meta.lastBackupAt=now;}))toast('Backup prepared. Check your downloads.');
+    }catch(e){if(active())failure('Export failed.',e);}
+    finally{button.disabled=false;button.textContent=label;}
+  }
+}
+
+function pickBackup(){
+  if(!AppLock.locked)pickJSON(reviewBackup);
+}
+async function reviewBackup(file){
+  if(AppLock.locked||restoring)return;
+  if(!BackupCrypto.encrypted(file))return previewBackup(file);
+  const pass=backupPassword(false);
+  const submit=btn('Review backup',async()=>{
+    if(submit.disabled||AppLock.locked||!pass.reportValidity())return;
+    const secret=pass.value;pass.value='';
+    submit.disabled=true;submit.textContent='Opening…';
+    try{
+      const plain=await BackupCrypto.decrypt(file,secret);
+      if(!submit.isConnected||AppLock.locked)return;
+      await previewBackup(plain,submit);
+    }catch(e){
+      if(submit.isConnected&&!AppLock.locked){toast(e.message);pass.focus();}
+    }finally{submit.disabled=false;submit.textContent='Review backup';}
+  },'primary wide');
+  sheet('Encrypted backup',field('Backup password',pass),
+    muted('Review the backup before replacing anything on this device.'),submit);
+  pass.focus();
+}
+async function previewBackup(file,opener){
+  const incoming=await StorageDB.check(file);
+  if(AppLock.locked||restoring||opener&&!opener.isConnected)return;
+  if(opener)closeSheet();
+  const privateView=db?.settings?.privacy||incoming.settings.privacy;
+  const summary=[
+    ['Days with check-ins',Object.values(incoming.days).filter(hasCheckIn).length],
+    ['Workout templates',incoming.templates.length],['Saved workouts',incoming.workouts.length],
+    ['Unfinished workout',incoming.activeWorkout?'Yes':'No'],['Skills',incoming.pillars.length],
+    ['Time entries',incoming.timeEntries.length],['Quick Wins',incoming.wins.length],
+    ['Running activity',incoming.activeActivity?(privateView?'Yes':incoming.activeActivity.name):'None'],
+    ['Games',incoming.chessGames.length],['Saved items',incoming.exploreItems.length],
+    ...privateView?[]:[['Applications and saved jobs',incoming.jobs.length]],
+    ['Goals',incoming.goals.length],['Covers',file.covers.length]
+  ];
+  const restore=btn('Replace my data',async()=>{
+    if(restoring||AppLock.locked)return;
+    restoring=true;restore.disabled=true;restore.textContent='Restoring…';
+    try{
+      const restored=await StorageDB.import(file);
+      restoring=false;
+      if(AppLock.locked)return;
+      db=restored;go('today');toast('Backup restored');
+    }catch(e){
+      restoring=false;
+      if(AppLock.locked)return;
+      restore.disabled=false;restore.textContent='Replace my data';failure('Restore failed.',e);
+    }
+  },'primary wide');
+  sheet('Review backup',muted('Exported '+new Date(file.exportedAt).toLocaleString()),
+    h('div','stack',summary.map(([label,v])=>h('div','between',label,h('strong',null,v)))),
+    h('p',null,'This replaces settings, logs, covers and any workout in progress on this device. The device lock stays unchanged.'),
+    restore,btn('Cancel',closeSheet,'plain wide'));
+}
+// Planned minutes only label the checklist. Activity owns the single elapsed interval.
+const ChessPractice=(()=>{
+  function active(){
+    const a=db.activeActivity;
+    if(!a)return null;
+    if(a.blockId)return db.blocks.some(b=>b.id===a.blockId&&b.kind==='practice')?a:null;
+    return db.pillars.some(p=>p.id===a.pillarId&&isChess(p))?a:null;
+  }
+  const isChess=p=>p.kind==='chess'||(p.kind!=='fitness'&&p.name.trim().toLowerCase()==='chess');
+  function start(){
+    const block=db.blocks.find(b=>b.kind==='practice'&&!b.hidden&&b.pillarId);
+    const skill=db.pillars.find(p=>p.kind==='chess')||db.pillars.find(isChess);
+    if(block)return Activity.start(block.pillarId,block.id);
+    if(skill)return Activity.start(skill.id);
+    const target=numberInput('',0.01,168,'any');
+    sheet('Add a Chess skill',muted('Choose a weekly target to track practice in Grow.'),
+      field('Weekly target (hours)',target),
+      btn('Add skill and start',()=>{
+        if(!target.reportValidity())return;
+        const item=rec({kind:'chess',name:'Chess',targetHours:+target.value});
+        if(change(()=>db.pillars.push(item))){closeSheet();Activity.start(item.id);}
+      },'primary wide'));
+  }
+  function edit(){
+    const current=active(),list=h('div','stack'),rows=[];
+    function add(step,index){
+      const name=h('input',{type:'text',dir:'auto',value:step?.name||'',maxLength:80,required:true,autocomplete:'off'});
+      const minutes=numberInput(step?.minutes??'',1,1440);
+      const row={name,minutes,done:current?.practiceDone?.[index]===true};
+      const remove=ib('trash','Remove step',()=>{
+        rows.splice(rows.indexOf(row),1);el.remove();refresh();
+      });
+      const el=h('div','practice-edit',field('Step',name),field('Minutes',minutes),remove);
+      row.remove=remove;rows.push(row);list.append(el);refresh();
+    }
+    function refresh(){
+      rows.forEach((r,i)=>{
+        r.remove.disabled=rows.length===1;
+        r.remove.setAttribute('aria-label','Remove step '+(i+1));
+      });
+    }
+    function save(){
+      const steps=[];
+      for(const row of rows){
+        const name=cleanText(row.name.value,80);
+        if(!name)row.name.value='';
+        if(!row.name.reportValidity()||!row.minutes.reportValidity())return;
+        steps.push({name,minutes:+row.minutes.value});
+      }
+      if(change(()=>{
+        db.settings.practiceSteps=steps;
+        if(current&&active()?.id===current.id)current.practiceDone=rows.map(r=>r.done);
+      },'Practice steps saved'))closeSheet();
+    }
+    db.settings.practiceSteps.forEach(add);
+    if(!rows.length)add();
+    sheet('Edit practice steps',list,
+      btn([ic('plus',17),'Add step'],()=>{add();rows.at(-1).name.focus();},'soft wide'),
+      btn('Save steps',save,'primary wide'));
+  }
+  function card(){
+    const a=active(),steps=db.settings.practiceSteps;
+    const marked=steps.map((_,i)=>a?.practiceDone?.[i]===true);
+    const count=marked.filter(Boolean).length;
+    return h('section',{id:'practiceCard',class:'card stack'},
+      h('div','between',heading('timer','Practice session'),ib('edit','Edit practice steps',edit)),
+      steps.length?h('div','lined',steps.map((step,i)=>{
+        const check=h('input',{type:'checkbox',disabled:!a,checked:marked[i],onChange:()=>{
+          if(!a||active()?.id!==a.id)return;
+          if(change(()=>{
+            marked[i]=check.checked;
+            a.practiceDone=marked;a.updatedAt=iso();
+          }))$('#practiceCard')?.querySelectorAll('input')[i]?.focus({preventScroll:true});
+        }});
+        return h('label','row practice-step',check,h('span',{class:'grow',dir:'auto'},step.name),
+          h('span','small muted',step.minutes+' min'));
+      })):muted('Add the steps you want to practise.'),
+      !steps.length?btn('Add a step',edit,'soft wide'):
+        h('div','between',muted(a?count+' of '+steps.length+' done':formatMinutes(steps.reduce((n,s)=>n+s.minutes,0))+' planned'),
+          btn([ic(a?'stop':'play',16),a?'Stop practice':'Start practice'],a?Activity.stop:start,a?'primary':'soft')));
+  }
+  return {card};
+})();
+// Game summaries are calculated from the journal, so backdating, editing and
+// deleting a game also changes the chart, focus and openings immediately.
+const Chess=(()=>{
+  const tips=new Map([
+    ['Hung a piece','Before moving, look for every piece your opponent can take.'],
+    ['Missed a tactic','Try a few puzzles and name the checks, captures and threats before you move.'],
+    ['Opening trouble','Replay the first ten moves. Find one way to develop a piece sooner.'],
+    ['Ran out of time','Pick two points in the game to check your clock. Save a few minutes for the endgame.'],
+    ['Endgame','Set up a simple king and pawn ending. Practise from both sides.'],
+    ["Opponent's mistake",'Replay the last few moves and spot the first chance to change the result.'],
+    ['Other','Choose one turning point and write down a different move to try.']
+  ]);
+  const results=['Win','Loss','Draw'];
+  const key=s=>s.trim().toLowerCase();
+  const isLoss=g=>key(g.result)==='loss';
+  const recent=()=>db.chessGames.slice().reverse().sort((a,b)=>b.day.localeCompare(a.day)||b.createdAt.localeCompare(a.createdAt));
+  const current=(games=recent())=>games.find(g=>g.rating!=null)?.rating??null;
+  const logButton=()=>btn([ic('plus',18),'Log a game'],()=>form(),'primary wide');
+  const small=s=>h('span','small muted',s);
+  function focus(games=recent()){
+    const missing=5-games.filter(isLoss).length;
+    if(missing>0)return {missing};
+    const losses=games.slice(0,20).filter(isLoss),counts=new Map();
+    // Newest first. Map preserves this order when counts are tied.
+    for(const g of losses)counts.set(g.reason,(counts.get(g.reason)||0)+1);
+    const [reason,count]=[...counts].sort((a,b)=>b[1]-a[1])[0]||[];
+    return {reason,count,total:losses.length,tip:tips.get(reason)||tips.get('Other')};
+  }
+  function focusCard(games){
+    const f=focus(games);
+    return h('section','card stack ch-focus',heading('target','My focus'),
+      f.missing?muted('Log '+f.missing+' more '+(f.missing===1?'loss':'losses')+' to see your most frequent reason and a practice tip.'):
+      !f.total?muted('No losses in your last 20 games.'):
+      [h('div',null,h('strong','accent',f.reason),
+        muted(f.count+' of '+f.total+' '+(f.total===1?'loss':'losses')+' in your last '+Math.min(games.length,20)+' games')),
+        h('p',null,f.tip)]);
+  }
+  function openings(games=recent()){
+    const groups=new Map();
+    for(const g of games){
+      const name=g.opening.trim(),colour=key(g.colour);
+      if(!name||!['white','black'].includes(colour))continue;
+      const id=colour+'|'+key(name);
+      if(!groups.has(id))groups.set(id,{name,colour:colour==='white'?'White':'Black',games:0,wins:0});
+      const row=groups.get(id);row.games++;
+      if(key(g.result)==='win')row.wins++;
+    }
+    return [...groups.values()].filter(g=>g.games>=5).sort((a,b)=>b.games-a.games);
+  }
+  function openingCard(games){
+    const rows=openings(games);
+    return h('section','card stack',heading('book','Openings'),
+      rows.length?h('table','ch-openings',
+        h('thead',null,h('tr',null,['Opening','Games','Win rate'].map(title=>h('th',{scope:'col'},title)))),
+        h('tbody',null,rows.map(row=>h('tr',null,
+          h('th',{scope:'row'},h('strong',{dir:'auto'},row.name),h('span','sub small muted',row.colour)),
+          h('td',null,row.games),h('td','good',Math.round(row.wins*100/row.games)+'%'))))):
+        [muted('Log five games with the same opening and colour to see its win rate.'),
+          btn('Log with opening',()=>form(null,true),'soft wide')]);
+  }
+
+  function chart(games){
+    const series=games.filter(g=>g.rating!=null).reverse();
+    if(!series.length)return muted('Enter a new rating when you log a game to start your chart.');
+    const low=series.reduce((v,g)=>Math.min(v,g.rating),Infinity);
+    const high=series.reduce((v,g)=>Math.max(v,g.rating),-Infinity);
+    const vector=(tag,attrs)=>{
+      const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+      for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+      return node;
+    };
+    const svg=vector('svg',{viewBox:'0 0 304 86',class:'ch-trend',role:'img',
+      'aria-label':'Rating over '+series.length+' rated '+(series.length===1?'game':'games')+', from '+series[0].rating+' to '+series.at(-1).rating+'. Low '+low+', high '+high+'.'});
+    const pts=series.map(({rating},i)=>[series.length===1?152:6+292*i/(series.length-1),high===low?43:75-64*(rating-low)/(high-low)]);
+    for(const y of [11,43,75])svg.append(vector('line',{x1:6,x2:298,y1:y,y2:y,stroke:'var(--line)','stroke-dasharray':'3 5'}));
+    svg.append(vector('polyline',{points:pts.map(([x,y])=>x.toFixed(2)+','+y.toFixed(2)).join(' '),
+      stroke:'currentColor','stroke-width':2.4,'stroke-linejoin':'round',fill:'none'}));
+    pts.forEach(([cx,cy],i)=>{
+      const last=i===pts.length-1;
+      if(last||!i||pts.length<=24)svg.append(vector('circle',{cx,cy,r:last?4.6:2.8,fill:'currentColor'}));
+    });
+    const date=g=>new Date(g.day+'T12:00:00').toLocaleDateString('en-GB',{month:'short',day:'numeric',year:'2-digit'});
+    return h('div','ch-plot',svg,h('div','between small muted',h('span',null,date(series[0])),
+      series.length>1&&h('span',null,date(series.at(-1)))));
+  }
+  function editGoal(){
+    const s=db.settings.chess,start=numberInput(s.start??'',100,4000),target=numberInput(s.target??'',100,4000);
+    sheet('Rating goal',h('div','pair',field('Start rating',start),field('Target rating',target)),
+      muted('Your most recent rated game sets your current rating.'),
+      btn('Save goal',()=>{
+        if(!start.reportValidity()||!target.reportValidity())return;
+        if(change(()=>Object.assign(s,{start:+start.value,target:+target.value}),'Rating goal saved'))closeSheet();
+      },'primary wide'));
+  }
+  function ratingCard(games){
+    const {start,target}=db.settings.chess,value=current(games);
+    const metric=(name,v)=>h('div',null,small(name),h('strong',name==='Current'?'accent':null,v??'—'));
+    const configured=start!=null&&target!=null;
+    const ratio=!configured||value==null?0:start===target?Number(value>=target):(value-start)/(target-start);
+    return h('section','card stack ch-ratings',
+      h('div','between',heading('menuRook','Rating'),btn([ic('edit',16),configured?'Edit goal':'Set goal'],editGoal,'plain')),
+      h('div','ch-values',metric('Start',start),metric('Current',value),metric('Target',target)),
+      configured&&progress(Math.max(0,ratio),1),chart(games),logButton());
+  }
+
+  // The remembered time control makes result, reason and Save the only
+  // required taps after opening a new game. Keep optional fields together.
+  function form(old=null,expanded=false){
+    const picker=(values,initial,label,cls)=>{
+      let selection=initial;
+      const buttons=values.map(value=>btn(value,()=>{
+        selection=value;draw();
+      },''));
+      function draw(){buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(values[i]===selection)))}
+      draw();
+      const group=h('div',{class:cls,role:'group','aria-label':label},buttons);
+      return {group,value:()=>selection};
+    };
+    const result=picker(results,results.find(x=>old&&key(old.result)===key(x)), 'Result','ch-results');
+    const reasons=[...tips.keys()];
+    if(old&&!tips.has(old.reason))reasons.push(old.reason);
+    const reason=picker(reasons,old?.reason,'Main reason','ch-reasons');
+    const control=h('input',{id:'gameControl',type:'text',maxLength:24,required:true,autocomplete:'off',
+      value:old?.control||db.settings.lastControl||'15+10',list:'gameControls',dir:'auto'});
+    const controls=['1+0','3+0','3+2','5+0','5+3','10+0','15+10','30+0'];
+    const suggestions=(id,values)=>h('datalist',{id},values.map(value=>h('option',{value})));
+    const colour=optionList([['','Unspecified'],['White','White'],['Black','Black']],
+      ['White','Black'].find(c=>old&&key(old.colour)===key(c))||'');
+    const day=logDateInput(old?.day);
+    const rating=numberInput(old?.rating??'',100,4000);rating.required=false;rating.id='gameRating';
+    const opening=h('input',{type:'text',id:'gameOpening',value:old?.opening||'',maxLength:100,list:'gameOpenings',autocomplete:'off',dir:'auto'});
+    const known=new Map();
+    for(const g of recent())if(g.opening.trim()&&!known.has(key(g.opening)))known.set(key(g.opening),g.opening.trim());
+    const link=linkField(old?.link||'');
+    const note=h('input',{type:'text',id:'gameNote',value:old?.note||'',maxLength:400,dir:'auto'});
+    const details=h('details','ch-details',h('summary',null,'Rating, opening and details'),
+      h('div','stack',h('div','pair',field('New rating',rating),field('Colour',colour)),
+        field('Opening',opening),suggestions('gameOpenings',[...known.values()]),field('Game link',link),
+        field('Note',note),field('Game date',day)));
+    details.open=!!old||expanded;
+    const save=()=>{
+      if(!result.value())return toast('Choose a result.');
+      const pace=cleanText(control.value,24);
+      if(!pace){control.value='';control.reportValidity();return;}
+      if(!reason.value())return toast('Choose the main reason.');
+      if(!day.checkValidity()||!rating.checkValidity()||(link.value.trim()&&!safeLink(link.value)))details.open=true;
+      if(!day.reportValidity()||!rating.reportValidity())return;
+      const href=readLink(link);if(href===null)return;
+      const data={day:day.value,result:result.value(),control:pace,reason:reason.value(),
+        rating:rating.value===''?null:+rating.value,colour:colour.value,
+        opening:cleanText(opening.value,100),link:href,note:cleanText(note.value,400)};
+      if(change(()=>{
+        if(old)Object.assign(old,data,{updatedAt:iso()});
+        else{db.chessGames.push(rec(data));db.settings.lastControl=pace;}
+      },old?'Game updated':'Game logged'))closeSheet();
+    };
+    sheet(old?'Edit game':'Log a game',result.group,field('Time control',control),suggestions('gameControls',controls),
+      small('Main reason'),reason.group,details,btn(old?'Save changes':'Save game',save,'primary wide'),
+      old&&btn([ic('trash',17),'Delete game'],()=>{
+        if(change(()=>{db.chessGames=db.chessGames.filter(g=>g.id!==old.id);},'Game deleted'))closeSheet();
+      },'plain danger wide'));
+  }
+  function history(games){
+    const list=h('div','lined');
+    let count=0;
+    function more(){
+      for(const g of games.slice(count,count+20)){
+        count++;
+        const description=[g.colour,g.opening].filter(Boolean).join(' · ');
+        list.append(h('article','ch-game',
+          btn([h('span','grow',h('strong',key(g.result)==='win'?'good':null,g.result),
+            ' · '+g.control,g.rating!=null&&h('span','accent',' · '+g.rating),
+            h('span','sub muted small',prettyDate(g.day)+' · '+g.reason),
+            description&&h('span',{class:'sub small',dir:'auto'},description),
+            g.note&&h('span',{class:'sub small muted',dir:'auto'},g.note)),ic('edit',16)],
+            ()=>form(g),'row-action',{'aria-label':'Edit game '+count+' · '+g.result+' · '+prettyDate(g.day)}),
+          g.link&&externalLink(g.link,'Open game')));
+      }
+      if(count<games.length)list.append(btn('Show more',e=>{e.currentTarget.remove();more();},'plain wide'));
+    }
+    more();
+    return h('section','card stack',heading('history','Game history'),
+      games.length?list:[muted('Save your first result to start a game history.'),btn('Log your first game',()=>form(),'soft wide')]);
+  }
+  function view(){
+    const games=recent();
+    return [ratingCard(games),focusCard(games),ChessPractice.card(),openingCard(games),history(games)];
+  }
+  return {view,form,current,focus,openings};
+})();
+// A change of status never writes activity time. The optional reflection and
+// its link to the item are committed together, independently of the timer.
+const Explore=(()=>{
+  const stages=[['watch','To watch'],['worth','Worth trying'],['tried','Tried'],['dropped','Dropped']];
+  const labels=new Map(stages);
+  const key=s=>s.trim().toLowerCase();
+  let status='',tag='',query='';
+  function filter(value=''){
+    status=labels.has(value)?value:'';
+    tag='';query='';
+  }
+  function stage(item){
+    const value=key(item.status);
+    return stages.find(([id,label])=>id===value||key(label)===value)?.[0]||'watch';
+  }
+  function input(id,value,maxLength){
+    return h('input',{id,type:'text',value,maxLength,dir:'auto',autocomplete:'off'});
+  }
+  function visible(el){
+    const text=cleanText(el.value,el.maxLength);
+    if(!text){el.value='';el.reportValidity();}
+    return text;
+  }
+  function tagsOf(text){
+    const tags=new Map();
+    for(const word of cleanText(text,480).split(/[,،]/)){
+      const name=cleanText(word,40);
+      if(name&&!tags.has(key(name)))tags.set(key(name),name);
+      if(tags.size===12)break;
+    }
+    return [...tags.values()];
+  }
+  function reflection(item){
+    const line=input('exploreLesson','',240);
+    line.required=true;
+    const skills=db.pillars.filter(p=>p.kind!=='fitness');
+    const linked=db.blocks.find(b=>b.kind==='explore'&&b.pillarId)?.pillarId;
+    const skill=skills.find(p=>p.kind==='explore')||skills.find(p=>p.id===linked||p.id==='explore');
+    const choice=!skill&&skills.length?optionList([['','No skill'],...skills.map(p=>[p.id,p.name])],''):null;
+    function save(){
+      const text=visible(line);
+      if(!text||item.winId||!line.isConnected)return;
+      const win=rec({text,day:logicalDay(),pillarId:skill?.id||choice?.value||null});
+      if(change(()=>{
+        db.wins.push(win);
+        item.winId=win.id;item.updatedAt=iso();
+      },'Quick Win saved'))closeSheet();
+    }
+    sheet('What did I learn?',h('strong',{dir:'auto'},item.title),field('One line',line),
+      skill&&muted('Quick Win · ',skill.name),choice&&field('Skill (optional)',choice),
+      btn('Save Quick Win',save,'primary wide'),btn('Skip',closeSheet,'plain wide'));
+    line.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)save();});
+  }
+  function update(item,fields,isNew=false,editing=false){
+    const ask=fields.status==='tried'&&!item.winId&&(isNew||stage(item)!=='tried');
+    const message=isNew?'Saved to Explore':editing?'Item updated':'Moved to '+labels.get(fields.status);
+    if(!change(()=>{
+      if(fields.status==='dropped'&&stage(item)!=='dropped')item.previousStatus=stage(item);
+      Object.assign(item,fields,{updatedAt:iso()});
+      if(isNew)db.exploreItems.unshift(item);
+    },ask?null:message))return;
+    if(editing)closeSheet();
+    if(ask)reflection(item);
+  }
+  function form(old=null,seed={}){
+    const title=input('exploreTitle',old?.title??cleanText(seed.title,180),180);
+    title.required=true;
+    const link=linkField(old?.link??seed.link??'');
+    const tags=input('exploreTags',old?.tags.join(', ')||'',480);
+    const why=input('exploreWhy',old?.why||'',240);
+    const state=optionList(stages,old?stage(old):status==='worth'?'worth':'watch');
+    function save(){
+      const name=visible(title);
+      if(!name)return;
+      const url=readLink(link);
+      if(url===null||url&&guardDuplicate(url,old?.id))return;
+      const fields={title:name,link:url,tags:tagsOf(tags.value),why:cleanText(why.value),status:state.value};
+      update(old||rec({status:'watch'}),fields,!old,true);
+    }
+    sheet(old?'Edit item':'Add to Explore',field('Title',title),field('Link (optional)',link),
+      field('Why it’s interesting',why),field('Tags (separate with commas)',tags),field('Status',state),
+      btn(old?'Save changes':'Save item',save,'primary wide'));
+  }
+  function card(item){
+    const state=stage(item);
+    const back=state==='worth'?'watch':state==='tried'?'worth':state==='dropped'&&['watch','worth','tried'].includes(item.previousStatus)?item.previousStatus:'watch';
+    const next=state==='watch'?'worth':'tried';
+    const move=to=>()=>update(item,{status:to});
+    const restore=state==='dropped';
+    const href=safeLink(item.link);
+    return h('article','card ex-item',
+      h('div','between ex-head',
+        h('span','row small ex-status ex-'+state,h('i'),labels.get(state)),
+        ib('edit','Edit '+item.title,()=>form(item))),
+      h('h3',{dir:'auto'},item.title),
+      item.why&&h('p',{dir:'auto',class:'muted'},item.why),
+      item.tags.length>0&&h('div','ex-tags',item.tags.map(t=>h('span',{dir:'auto'},t))),
+      href&&externalLink(href,new URL(href).hostname),
+      h('div','row ex-actions',
+        state!=='watch'&&btn([ic('back',17),restore?'Restore to '+labels.get(back):null],move(back),restore?'soft grow':'ex-back',{'aria-label':'Back to '+labels.get(back)}),
+        !restore&&state!=='tried'&&btn([next==='tried'?ic('check',17):null,next==='tried'?'Mark tried':labels.get(next),next==='worth'&&ic('chevron',15)],move(next),'soft grow'),
+        !restore&&btn('Drop',move('dropped'),'plain muted')));
+  }
+  function view(){
+    const items=db.exploreItems;
+    const add=()=>form();
+    if(!items.length)return [h('section','card stack',heading('menuCompass','Explore'),
+      muted('Save a video, article or idea you’d like to try.'),
+      btn([ic('plus',18),'Add item'],add,'soft wide'))];
+    const tags=new Map();
+    for(const item of items)for(const name of item.tags)if(!tags.has(key(name)))tags.set(key(name),name);
+    if(!tags.has(tag))tag='';
+    const search=h('input',{type:'search',value:query,id:'exploreSearch','aria-label':'Search Explore',placeholder:'Search Explore',maxLength:180,dir:'auto'});
+    const states=optionList([['','All statuses'],...stages],status);
+    const tagList=optionList([['','All tags'],...[...tags].sort((a,b)=>a[0].localeCompare(b[0]))],tag);
+    states.setAttribute('aria-label','Filter by status');tagList.setAttribute('aria-label','Filter by tag');
+    const list=h('div','stack ex-list');
+    const total=h('h2',{'aria-live':'polite'});
+    function draw(){
+      const q=key(query);
+      const matching=items.filter(item=>(!status||stage(item)===status)&&(!tag||item.tags.some(t=>key(t)===tag))&&
+        (!q||[item.title,item.why,item.link,...item.tags].some(s=>key(s).includes(q))));
+      total.textContent=matching.length+(matching.length===1?' item':' items');
+      list.replaceChildren();
+      if(!matching.length){
+        list.append(h('div','card stack',muted('No matches here. Clear the filters to see all your ideas.'),
+          btn('Clear filters',()=>{filter();search.value=states.value=tagList.value='';draw();},'soft wide')));
+        return;
+      }
+      let n=0;
+      const more=btn('Show more',append,'plain wide');
+      function append(){
+        more.remove();
+        const page=matching.slice(n,n+20);
+        list.append(...page.map(card));n+=page.length;
+        if(n<matching.length)list.append(more);
+      }
+      append();
+    }
+    search.addEventListener('input',()=>{query=search.value.slice(0,180);draw();});
+    states.addEventListener('change',()=>{status=states.value;draw();});
+    tagList.addEventListener('change',()=>{tag=tagList.value;draw();});
+    draw();
+    return [h('div','stack ex-filters',search,h('div','pair',states,tagList)),
+      h('div','between gr-heading',total,btn([ic('plus',18),'Add item'],add,'plain')),list];
+  }
+  return {view,form,filter};
+})();
+// A job's first application date belongs to its original logical week.
+// Follow-ups are calendar labels so they become due at the user's reset.
+const Jobs=(()=>{
+  const stages=[['saved','Saved'],['applied','Applied'],['interview','Interview'],['offer','Offer'],['closed','Closed']];
+  const stage=j=>j.status.toLowerCase();
+  const hidden=()=>db.settings.privacy;
+  const due=j=>stage(j)!=='closed'&&!!j.nextDate&&j.nextDate<=logicalDay();
+  const appliedDay=j=>j.appliedDay||(j.appliedAt?logicalDay(j.appliedAt):null);
+  const label=j=>j.role+' · '+j.company;
+  const tags=()=>[...new Set([...db.settings.locationTags,...db.jobs.map(j=>j.location).filter(Boolean)])];
+  const text=(id,value,maxLength,required=false)=>h('input',{id,type:'text',value:value||'',dir:'auto',autocomplete:'off',maxLength,required});
+  const read=el=>cleanText(el.value,el.maxLength);
+  let status='',place='',query='';
+  function clear(){status=place=query='';}
+  function hunt(){clear();status='hunt';}
+  function privacy(){
+    clear();
+    return h('section','card stack',heading('hide','Jobs hidden'),
+      muted('Turn off privacy mode to view or update jobs.'),
+      btn('Turn off privacy mode',()=>{
+        if(change(()=>{db.settings.privacy=false;}))closeSheets();
+      },'soft wide'));
+  }
+  function settings(){
+    if(hidden())return;
+    const goal=numberInput(db.settings.jobTarget,0,10000),items=[...db.settings.locationTags];
+    const list=h('div','job-tags'),tag=text('jobTag','',64);
+    function draw(){
+      list.replaceChildren(...items.map((name,i)=>btn([name,ic('close',15)],()=>{
+        items.splice(i,1);draw();
+      },'soft',{'aria-label':'Remove '+name})));
+      list.hidden=!items.length;
+    }
+    function add(){
+      const value=read(tag);
+      if(value&&!items.some(t=>t.toLowerCase()===value.toLowerCase()))items.push(value);
+      tag.value='';draw();
+    }
+    draw();
+    tag.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();add();}});
+    sheet('Job settings',field('Applications per week',goal),muted('Set to 0 to turn the target off.'),
+      h('div','row job-tag-row',h('div','grow',field('Location tags',tag)),ib('plus','Add location tag',add,'soft')),
+      list,muted('Removing a tag keeps it on existing jobs.'),
+      btn('Save settings',()=>{
+        if(!goal.reportValidity())return;
+        add();
+        if(change(()=>{db.settings.jobTarget=+goal.value;db.settings.locationTags=items;},'Job settings saved'))closeSheet();
+      },'primary wide'));
+  }
+  function markDone(j){
+    if(hidden())return;
+    if(change(()=>{j.nextDate=null;j.nextStep='';j.updatedAt=iso();},'Follow-up done'))closeSheets();
+  }
+  function form(old=null,seed={}){
+    if(hidden())return sheet('Jobs hidden',privacy());
+    const company=text('jobCompany',old?.company,100,true),role=text('jobRole',old?.role||cleanText(seed.title,140),140,true);
+    const url=linkField(old?.link||seed.link||'');url.id='jobLink';
+    const location=text('jobLocation',old?.location,64),salary=text('jobSalary',old?.salary,140);
+    const options=h('datalist',{id:'jobLocations'},db.settings.locationTags.map(t=>h('option',{value:t})));
+    location.setAttribute('list','jobLocations');
+    const select=optionList(stages,old?stage(old):'saved');select.id='jobStatus';
+    const step=text('jobStep',old?.nextStep,160),date=logDateInput(old?.nextDate||null,true);date.id='jobDate';
+    const notes=h('textarea',{id:'jobNotes',value:old?.notes||'',maxLength:1500,rows:3,dir:'auto',class:'job-notes'});
+    const reason=text('jobReason',old?.closedReason,240),reasonField=field('Closing reason (optional)',reason);
+    const follow=h('div','stack',field('Next step',step),field('Next step date',date));
+    let autoDate=false,autoStep=false;
+    date.addEventListener('input',()=>{autoDate=false;});
+    step.addEventListener('input',()=>{autoStep=false;});
+    function update(){
+      const closed=select.value==='closed';
+      reasonField.hidden=!closed;follow.hidden=closed;
+      if(select.value==='applied'&&(!old||stage(old)!=='applied')){
+        if(!old?.appliedAt||!date.value){date.value=shiftDay(logicalDay(),7);autoDate=true;}
+        if(!read(step)){step.value='Follow up';autoStep=true;}
+      }else{
+        if(autoDate)date.value=old?.nextDate||'';
+        if(autoStep)step.value=old?.nextStep||'';
+        autoDate=autoStep=false;
+      }
+    }
+    update();select.addEventListener('change',update);
+    function save(){
+      if(hidden())return;
+      for(const input of [company,role])if(!read(input)){input.value='';input.reportValidity();return;}
+      const link=readLink(url),closed=select.value==='closed';
+      if(link===null||(!closed&&!date.reportValidity())||(link&&guardDuplicate(link,old?.id)))return;
+      const now=iso(),first=select.value==='applied'&&!old?.appliedAt;
+      const record={company:read(company),role:read(role),link,location:read(location),salary:read(salary),
+        status:select.value,notes:read(notes),closedReason:closed?read(reason):'',
+        nextStep:closed?'':read(step),nextDate:closed?null:autoDate?shiftDay(logicalDay(),7):date.value||null,
+        appliedAt:first?now:old?.appliedAt||null,appliedDay:first?logicalDay():old?appliedDay(old):null,updatedAt:now};
+      if(change(()=>{
+        if(old)Object.assign(old,record);
+        else {db.jobs.push(rec(record));clear();}
+      },old?'Job updated':'Job saved'))closeSheets();
+    }
+    sheet(old?'Edit job':'Add job',field('Company',company),field('Role',role),field('Status',select),
+      reasonField,follow,field('Link',url),field('Location tag',location),options,
+      field('Salary note (optional)',salary),field('Notes',notes),
+      old&&appliedDay(old)&&muted('Applied on '+prettyDate(appliedDay(old))),
+      btn('Save job',save,'primary wide'));
+  }
+  function summary(){
+    const start=weekStart(),end=shiftDay(start,7),target=db.settings.jobTarget;
+    const n=db.jobs.filter(j=>{const d=appliedDay(j);return d&&d>=start&&d<end;}).length;
+    return h('section','card job-summary',
+      h('div','between',heading('work','Applications'),ib('tune','Job settings',settings)),
+      h('div','row job-total',h('strong',{id:'jobCount'},String(n)),h('span','muted',target?'of '+target+' this week':'this week')),
+      target>0&&progress(n,target),
+      h('div','job-stages',stages.map(([key,title])=>h('span',null,
+        h('strong',null,db.jobs.filter(j=>stage(j)===key).length),title))));
+  }
+  function line(j){
+    const soon=due(j),note=[j.nextStep,j.nextDate&&prettyDate(j.nextDate)].filter(Boolean).join(' · ');
+    const stageName=stages.find(([key])=>stage(j)===key)?.[1]||j.status;
+    return h('article','card job-line',
+      btn([h('span','grow',h('span','job-stage',stageName),h('strong',{class:'sub',dir:'auto'},j.role),
+        h('span',{class:'sub small muted',dir:'auto'},[j.company,j.location].filter(Boolean).join(' · '))),ic('edit',17)],
+        ()=>form(j),'job-open',{'aria-label':'Edit '+label(j)}),
+      stage(j)!=='closed'&&note&&h('div','job-step row',ic('calendar',16),h('span','grow small'+(soon?' accent':''),note)),
+      (j.link||soon)&&h('div','between job-links',externalLink(j.link,'Job link'),soon&&btn([ic('check',16),'Done'],()=>markDone(j),'soft')));
+  }
+  function view(){
+    if(hidden())return [privacy()];
+    const add=()=>form();
+    if(!db.jobs.length){clear();return [summary(),h('section','card stack',muted('Save a role to track your application and its next step.'),btn([ic('plus',17),'Add job'],add,'soft wide'))];}
+    const places=tags();if(!places.includes(place))place='';
+    const search=h('input',{type:'search',placeholder:'Search jobs',value:query,'aria-label':'Search jobs',maxLength:140,dir:'auto'});
+    const filter=optionList([['','All statuses'],['hunt','Due & saved'],...stages],status);
+    const location=optionList([['','All locations'],...places.map(p=>[p,p])],place);
+    filter.setAttribute('aria-label','Filter by status');location.setAttribute('aria-label','Filter by location');
+    const list=h('div','stack job-list');
+    function draw(){
+      status=filter.value;place=location.value;query=search.value;
+      const q=cleanText(query,140).toLowerCase();
+      const matches=db.jobs.filter(j=>(status==='hunt'?due(j)||stage(j)==='saved':!status||stage(j)===status)&&
+        (!place||j.location===place)&&(!q||[j.company,j.role,j.link,j.location,j.salary,j.nextStep,j.notes,j.closedReason].join(' ').toLowerCase().includes(q)));
+      matches.sort((a,b)=>Number(due(b))-Number(due(a))||(due(a)?a.nextDate.localeCompare(b.nextDate):0)||b.updatedAt.localeCompare(a.updatedAt));
+      list.replaceChildren();
+      if(!matches.length){
+        list.append(h('section','card stack',muted('No matches. Clear filters to see all jobs.'),
+          btn('Clear filters',()=>{filter.value=location.value=search.value='';draw();},'soft wide')));
+        return;
+      }
+      let offset=0;
+      const more=btn('Show more',append,'plain wide');
+      function append(){
+        more.remove();list.append(...matches.slice(offset,offset+25).map(line));offset+=25;
+        if(matches.length>offset)list.append(more);
+      }
+      append();
+    }
+    search.addEventListener('input',draw);filter.addEventListener('change',draw);location.addEventListener('change',draw);draw();
+    return [summary(),h('div','between job-heading',h('h2',null,'Jobs'),btn([ic('plus',17),'Add job'],add,'plain')),
+      search,h('div','pair job-filters',filter,location),list];
+  }
+  function reminders(){
+    const jobs=db.jobs.filter(due).sort((a,b)=>a.nextDate.localeCompare(b.nextDate));
+    if(!jobs.length)return [];
+    if(hidden())return [rowAction('work','Job follow-up due',null,()=>openGrow('jobs','hunt'))];
+    return jobs.map(j=>h('div','row job-due',h('div','grow',rowAction('work',label(j),j.nextStep||'Job follow-up due',()=>form(j))),
+      btn('Done',()=>markDone(j),'soft',{'aria-label':'Mark follow-up done for '+label(j)})));
+  }
+  return {view,form,hunt,clear,reminders};
+})();
+const growSections={overview:'Overview',chess:'Chess',explore:'Explore',jobs:'Jobs'};
+function openGrow(section,focus){
+  if(AppLock.locked||!Object.hasOwn(growSections,section))return;
+  if(section==='explore'&&focus)Explore.filter(focus);
+  if(section==='jobs'&&focus==='hunt')Jobs.hunt();
+  if(db.settings.growSection!==section){
+    const previous=db.settings.growSection;
+    db.settings.growSection=section;
+    try{StorageDB.save(db)}catch(e){
+      db.settings.growSection=previous;
+      failure('Could not open this section.',e);return;
+    }
+  }
+  go('grow');
+  if(section==='chess'&&focus==='practice')$('#practiceCard')?.scrollIntoView({block:'start'});
+}
+function growHome(){
+  const current=db.settings.growSection;
+  const sections=h('div',{class:'grow-sections',role:'group','aria-label':'Grow sections'},
+    Object.entries(growSections).map(([key,title])=>btn(title,()=>openGrow(key),'',{'aria-pressed':String(current===key)})));
+  return [sections,current==='chess'?Chess.view():current==='explore'?Explore.view():current==='jobs'?Jobs.view():growView()];
+}
+function openBlock(block){
+  if(block.menu!=='weekend')return;
+  switch(block.kind){
+    case 'practice':openGrow('chess','practice');break;
+    case 'explore':openGrow('explore','watch');break;
+    case 'try':openGrow('explore','worth');break;
+    case 'jobs':openGrow('jobs','hunt');break;
+  }
+}
 let offlineStatus='Checking offline access…', waitingWorker=null, activationRequested=false;
 let settingsOrigin='today';
 function openSettings(){settingsOrigin=page;go('settings');}
@@ -2843,18 +4164,35 @@ function setHeaderLine(){
   document.documentElement.dataset.part=isWorkDay()?dayPart():'off';
 }
 function render(){
+  if(AppLock.locked)return;
   applyTheme();setHeaderLine();lastClock=clockKey();
   if(page==='workout'&&!db.activeWorkout)page='train';
   if(!db.meta.onboarded)app.replaceChildren(welcome());
   else{
-    const view=({today:todayView,train:trainView,grow:growView,workout:workoutView,settings:settingsView})[page]||coming;
+    const view=({today:todayView,train:trainView,grow:growHome,workout:workoutView,settings:settingsView})[page]||coming;
     app.replaceChildren(h('div','frame',header(),h('div','stack main',view()),page==='workout'?Timers.bar():[Activity.bar(),navigation()]));
   }
   Timers.syncLock();showUpdate();
 }
+// Sharing can open a second app window. Refresh a suspended session from
+// its saved timestamps, without replacing a form the user is still editing.
+let pendingRefresh=false;
+function refreshOtherWindow(){
+  if(!pendingRefresh||document.hidden||AppLock.locked||restoring||layers.childElementCount||
+    document.activeElement?.matches('input,textarea,select'))return;
+  pendingRefresh=false;
+  messages.replaceChildren();
+  resumeYoroku();
+}
+window.addEventListener('storage',event=>{
+  if(StorageDB.changed(event)){pendingRefresh=true;refreshOtherWindow();}
+});
 function pulse(){
+  AppLock.tick();if(AppLock.locked)return;
   if(!db||restoring||!db.meta.onboarded)return;
+  refreshOtherWindow();
   Timers.tick();
+  Share.show();
   const key=clockKey();
   if(key===lastClock)return Activity.tick();
   setHeaderLine();
@@ -2873,7 +4211,7 @@ function pulse(){
 }
 function showUpdate(){
   const el=$('#updates');
-  if(!db||!waitingWorker||db.activeWorkout||db.activeTimer||db.activeActivity||restoring){el.replaceChildren();return;}
+  if(AppLock.locked||!db||!waitingWorker||db.activeWorkout||db.activeTimer||db.activeActivity||restoring){el.replaceChildren();return;}
   el.replaceChildren(btn('Update ready. Tap to reload',()=>{
     if(db.activeWorkout||db.activeTimer||db.activeActivity||restoring)return;
     activationRequested=true;
@@ -2909,6 +4247,11 @@ async function registerOffline(){
   }catch{cacheStatus('Offline setup failed. Check your connection and reopen the app.');}
 }
 function boot(){
+  if(!AppLock.boot())resumeYoroku();
+  registerOffline();
+}
+function resumeYoroku(){
+  pendingRefresh=false;
   try{db=StorageDB.load()||defaults();}
   catch(error){
     app.replaceChildren(h('section','frame stack',h('h1','bar','Storage unavailable'),
@@ -2918,13 +4261,17 @@ function boot(){
   }
   guard=!!history.state?.baseline;
   render();
-  if(db.meta.onboarded)Activity.tick();
+  if(db.meta.onboarded){Share.show();Activity.tick();}
   StorageDB.persist().catch(()=>{});
-  registerOffline();
 }
-document.addEventListener('visibilitychange',()=>{if(db){Timers.syncLock();if(!document.hidden)pulse();}});
+for(const event of ['visibilitychange','pagehide','pageshow']){
+  (event==='visibilitychange'?document:window).addEventListener(event,e=>{
+    AppLock.visibility(e);
+    Timers.syncLock();
+    if(!document.hidden&&event!=='pagehide')pulse();
+  });
+}
 document.addEventListener('pointerdown',()=>{if(db?.activeWorkout)Timers.enableAudio();},{passive:true});
-window.addEventListener('pageshow',pulse);
 setInterval(pulse,500);
 boot();
 </script></body></html>
