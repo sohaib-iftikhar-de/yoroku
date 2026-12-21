@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aUit0d2iWldgbgL6RxRhOCzNCAdAgeGY0tmqUU1mtKs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-i78OiKtJ/3rGHp3OckejQvLxwImhQ9QDP0wtfK70n6c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E1014">
@@ -273,6 +273,33 @@ button.tr-check.tr-done svg {color:var(--good);border-color:var(--good);backgrou
 .tr-short>strong{font-size:.91rem;color:var(--accent)}
 .tr-short .tr-open{padding:10px 12px;min-height:62px;background:var(--raised);border-radius:13px}
 .gym-lead>div,.trained .tr-label{min-width:0;overflow-wrap:anywhere}
+
+/* The weekly sheet follows Train's existing type, card and touch sizes. */
+.wk-prompt{border-left:3px solid var(--accent)}
+.wk-prompt .tr-label,.wk-weight .tr-label{flex:auto}
+.wk-prompt h2,.wk-weight p,.wk-preview p{margin:0}
+.wk-goal,.wk-option{padding-top:12px;border-top:1px solid var(--line)}
+.wk-weight .between,.wk-check{flex-wrap:wrap}
+.wk-weight .small,.wk-check,.wk-preview,.wk-entry{overflow-wrap:anywhere}
+.wk-feel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wk-feel button{padding-inline:5px}
+.wk-feel [aria-pressed=true]{color:var(--accent);background:var(--tint);box-shadow:inset 0 0 0 1px var(--accent)}
+.wk-check{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:600}
+.wk-check span{flex:1;min-width:0}
+.wk-check input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--accent);flex-shrink:0}
+.wk-pain summary{min-height:48px;cursor:pointer;padding:13px 0;color:var(--accent)}
+.wk-pain input[hidden]{display:none}
+.wk-entry input[type=text]{margin-bottom:8px}
+.wk-preview{line-height:1.5}
+.sheet p[role=status]:empty{display:none}
+.tr-alt-block{padding-bottom:12px;min-width:0}
+.wk-option[hidden]{display:none}
+.wk-swaps{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+.wk-swaps>strong:not(:first-child){margin-top:10px}
+.wk-swap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding-block:6px;font-size:.91rem;line-height:1.35}
+.wk-swap+.wk-swap{border-top:1px solid var(--line)}
+.wk-toggle button{padding-inline:6px;background:var(--raised);color:var(--muted)}
+.wk-toggle button[aria-pressed=true]{color:var(--accent);background:var(--tint);box-shadow:inset 0 0 0 1px var(--accent)}
 .day-controls{margin:-8px -4px -6px 0}
 .day-controls button{border-radius:16px;font-size:.92rem}
 .day-controls .plain{color:var(--text)}
@@ -436,7 +463,7 @@ body:not(.modal):has(#activityBar) #messages{bottom:calc(142px + var(--safe))}
 .pin-field{font-size:1.2rem;letter-spacing:.4em;text-align:center}
 #pinMessage:empty{display:none}
 .grow-sections{display:grid;grid-template-columns:1.25fr .95fr 1.05fr .78fr;padding:4px;border-radius:16px;gap:2px;background:var(--card);border:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
-.grow-sections button{padding:6px 1px;background:none;color:var(--muted);border-radius:12px;min-height:42px;font-size:clamp(.82rem,3.75vw,.94rem);letter-spacing:-.01em}
+.grow-sections button{padding:6px 1px;background:none;color:var(--muted);border-radius:12px;min-height:48px;font-size:clamp(.82rem,3.75vw,.94rem);letter-spacing:-.01em}
 .grow-sections button[aria-pressed=true]{background:var(--tint);color:var(--accent)}
 #practiceCard{scroll-margin-top:12px}
 .card,.sheet,.stack,.main,.stack>*{min-width:0}
@@ -717,7 +744,7 @@ const StorageDB = (() => {
     list(a=>validRange(a)&&x.alternates.includes(a.exerciseId))(x.alternatePlans)&&unique(x.alternatePlans.map(a=>a.exerciseId))&&
     (x.pairedWithPrevious===undefined||bool(x.pairedWithPrevious));
   const sessionFlags=list(either('minimum','rampup','comeback','deload','bonus'));
-  const sessionMeta=w=>sessionFlags(w.flags)&&unique(w.flags)&&
+  const sessionMeta=w=>(w.walkFinisher===undefined||bool(w.walkFinisher))&&sessionFlags(w.flags)&&unique(w.flags)&&
     (w.reduction===undefined||[0,10,20].includes(w.reduction))&&w.items.every(i=>
     (i.plannedSets===undefined||int(1,20)(i.plannedSets))&&(i.pairedWithPrevious===undefined||bool(i.pairedWithPrevious))&&
     (i.repMin===undefined||int(1,999)(i.repMin)) && (i.repMax===undefined||int(1,999)(i.repMax)) &&
@@ -763,7 +790,10 @@ const StorageDB = (() => {
     weighIns: many(record({day,kg:range(20,400)})),
     weeklyCheckIns: many(x=>record({weekStart:monday,weightKg:nullable(range(20,400)),feel:nullable(either('easy','ok','hard')),
       pain:list(shape({exerciseId:id,note:string})),actions:list(name)})(x)&&
-      (x.status===undefined||either('completed','skipped')(x.status))&&(x.status==='skipped'||x.feel!==null)),
+      (x.status===undefined||either('completed','skipped')(x.status))&&(x.status==='skipped'||x.feel!==null)&&
+      (x.effectiveWeek===undefined||(monday(x.effectiveWeek)&&x.effectiveWeek===shiftDay(x.weekStart,7)))&&
+      (x.target===undefined||int(1,21)(x.target))&&(x.programId===undefined||nullable(id)(x.programId))&&
+      (x.decisions===undefined||list(shape({templateId:id,from:id,to:id,source:either('pain','block'),accepted:bool}))(x.decisions))),
     program: shape({id:nullable(id),startedOn:day,adoptedWeek:nullable(monday),upperTemplateId:nullable(id),
       block:int(0,999),deloadWeek:nullable(monday),walkFinisher:bool,
       targets:list(shape({weekStart:monday,target:int(1,21)}),1)}),
@@ -835,6 +865,9 @@ const StorageDB = (() => {
       (!i.pairedWithPrevious||n>0&&!t.items[n-1].pairedWithPrevious))),'exercise reference or prescription');
     requireValid(data.workouts.every(sessionMeta)&&(!data.activeWorkout||sessionMeta(data.activeWorkout)),'workout flags and sets');
     const program=data.program;
+    requireValid((program.startWeightKg===undefined||nullable(range(20,400))(program.startWeightKg))&&
+      (program.weighTipSeen===undefined||bool(program.weighTipSeen))&&
+      (program.rotationThrough===undefined||day(program.rotationThrough)&&program.rotationThrough>=program.startedOn),'programme preferences');
     requireValid((!program.upperTemplateId||data.templates.some(t=>t.id===program.upperTemplateId))&&
       unique(program.targets.map(t=>t.weekStart)),'programme');
     requireValid(unique(data.weighIns.map(x=>x.day))&&unique(data.weeklyCheckIns.map(x=>x.weekStart)),'duplicate weight or review');
@@ -1783,6 +1816,337 @@ function readLink(box){
   box.setCustomValidity(raw&&!link?'Use an HTTP or HTTPS link without a username or password.':'');
   return box.reportValidity()?link:null;
 }
+// Train reviews are keyed by the Monday being reviewed. Proposals never write
+// a target, a workout, or a weigh-in until the owner commits the review.
+const Weekly=(()=>{
+  const previousWeek=day=>shiftDay(weekStart(day),-7);
+  const nextWeek=week=>shiftDay(week,7);
+  const round=n=>Math.round((n+1e-9)*100)/100;
+  const validKg=n=>Number.isFinite(n)&&n>=20&&n<=400;
+  const history=before=>db.weeklyCheckIns.filter(x=>x.weekStart<before&&x.status!=='skipped'&&
+    x.weekStart>=weekStart(db.program.startedOn)&&(x.programId===undefined||x.programId===db.program.id))
+    .sort((a,b)=>a.weekStart.localeCompare(b.weekStart));
+  function due(day=logicalDay()){
+    const week=previousWeek(day);
+    return week>=weekStart(db.program.startedOn)&&!db.weeklyCheckIns.some(x=>x.weekStart===week);
+  }
+  function average(week){
+    const end=nextWeek(week),rows=db.weighIns.filter(x=>x.day>=week&&x.day<end);
+    return rows.length?round(rows.reduce((s,x)=>s+x.kg,0)/rows.length):null;
+  }
+  function loss(prev,now){
+    if(!prev||!now||nextWeek(prev.weekStart)!==now.weekStart||prev.weightKg==null||now.weightKg==null)return null;
+    return round(prev.weightKg-now.weightKg);
+  }
+  function goal(day=logicalDay()){
+    const past=history(weekStart(day));
+    const points=db.weighIns.filter(x=>x.day<=day&&x.day>=db.program.startedOn).map(x=>({day:x.day,kg:x.kg}));
+    for(const x of past)if(x.weightKg!=null)points.push({day:shiftDay(x.weekStart,6),kg:x.weightKg});
+    points.sort((a,b)=>a.day.localeCompare(b.day));
+    const current=points.at(-1)?.kg??null,start=db.program.startWeightKg??points[0]?.kg??null;
+    const goal=db.settings.goalWeightKg,milestones=[];
+    let weeks=null;
+    if(goal!=null&&start!=null){
+      for(let step=Math.floor(start)-4;step>goal;step-=4)milestones.push(step);
+      milestones.push(goal);
+      if(current>goal){
+        const remain=round(current-goal),diffs=past.map((x,n)=>loss(past[n-1],x)).filter(x=>x!=null).slice(-4);
+        if(diffs.length===4){
+          const rate=Math.max(.25,Math.min(1,diffs.reduce((a,b)=>a+b,0)/4));
+          weeks=[Math.max(1,Math.ceil(remain/rate-1e-9))];
+        }else weeks=[Math.ceil(remain/.75-1e-9),Math.ceil(remain/.5-1e-9)];
+      }
+    }
+    return {current,start,goal,milestones,weeks};
+  }
+  function performed(week){
+    const matches=new Map(),end=nextWeek(week);
+    for(const w of db.workouts)if(w.endedAt&&w.day>=week&&w.day<end)
+      for(const item of w.items)if(!item.skipped&&item.sets.some(s=>s.done))matches.set(item.exerciseId,item.name);
+    return matches;
+  }
+  const exName=id=>db.exercises.find(x=>x.id===id)?.name||'Previous exercise';
+  const template=id=>db.templates.find(t=>t.id===id);
+  // Each slot carries its own ordered cycle and progression range. A manual
+  // or individual change leaves the underlying exercise and all logs intact.
+  function usable(t,slot,id){
+    return slot.alternates.includes(id)&&db.exercises.some(x=>x.id===id)&&!t.items.some(i=>i.exerciseId===id);
+  }
+  function exchange(t,index,to,lookup=id=>db.exercises.find(e=>e.id===id)){
+    const slot=t.items[index],all=[slot.exerciseId,...slot.alternates],pos=all.indexOf(to);
+    if(pos<1||!lookup(to)||t.items.some(x=>x.exerciseId===to))throw Error('Choose a different alternate.');
+    const ranges=all.map(id=>{
+      const x=lookup(id),old=id===slot.exerciseId?slot:slot.alternatePlans.find(a=>a.exerciseId===id);
+      if(!x)throw Error('An alternate is missing.');
+      const base=old||(x.timed?{repMin:30,repMax:60,increment:10}:lookup(slot.exerciseId).timed?prescription():slot);
+      return {exerciseId:id,repMin:base.repMin,repMax:base.repMax,increment:base.increment};
+    });
+    const cycle=[...ranges.slice(pos),...ranges.slice(0,pos)];
+    Object.assign(slot,cycle[0],{alternates:cycle.slice(1).map(x=>x.exerciseId),alternatePlans:cycle.slice(1)});
+    t.updatedAt=iso();
+  }
+  function candidate(t,i){
+    const slot=t.items[i],to=slot.alternates[0];
+    return to&&usable(t,slot,to)?{templateId:t.id,index:i,from:slot.exerciseId,to}:null;
+  }
+  function blockProposal(day,painSwaps){
+    const {rotationWeeks}=db.settings,p=db.program;
+    if(!rotationWeeks)return null;
+    const span=rotationWeeks*7;
+    const block=Math.min(999,Math.floor(dayGap(day,p.startedOn)/span));
+    // Compare dated boundaries as well as the block number when the user
+    // changes intervals. A late review offers only one step, never catch-up.
+    const boundary=shiftDay(p.startedOn,block*span);
+    if(block<1||(p.rotationThrough?boundary<=p.rotationThrough:block<=p.block))return null;
+    const swaps=[];
+    for(const t of db.templates)if(t.active){
+      const reserved=painSwaps.filter(x=>x.templateId===t.id);
+      const taken=new Set(reserved.map(x=>x.to));
+      t.items.forEach((slot,index)=>{
+        if(slot.role!=='accessory'||reserved.some(x=>x.index===index))return;
+        const s=candidate(t,index);
+        if(s&&!taken.has(s.to)){taken.add(s.to);swaps.push(s);}
+      });
+    }
+    return swaps.length?{block,boundary,swaps}:null;
+  }
+  function proposal(answers,day=logicalDay()){
+    if(!due(day))return null;
+    const week=previousWeek(day),effectiveWeek=weekStart(day),past=history(week),baseline=!past.length;
+    const prev=past.at(-1),consecutive=!!prev&&nextWeek(prev.weekStart)===week;
+    const diff=loss(prev,{...answers,weekStart:week}),prior=loss(past.at(-2),prev);
+    const signal=baseline?'baseline':diff==null?'none':diff<.25?'slow':diff<.5?'steady':diff<=1?'on-track':'fast';
+    let walkFinisher=db.program.walkFinisher;
+    if(diff!=null&&diff>=.5)walkFinisher=false;
+    if(signal==='slow'&&prior!=null&&prior<.25)walkFinisher=true;
+    const fast=signal==='fast'&&past.length>=3&&prior>1;
+    const deload=consecutive&&prev.feel==='hard'&&answers.feel==='hard';
+    const target=gymTargetFor(week),priorWeek=previousWeek(week);
+    const upper=template(db.program.upperTemplateId);
+    let offer=null;
+    if(!baseline&&upper&&priorWeek>=db.program.startedOn&&db.settings.gymTarget===target&&
+        gymTargetFor(priorWeek,null)===target&&gymTargetFor(week,null)===target){
+      const totals=[priorWeek,week].map(w=>weeklyScore(w).sessions);
+      if(target===3&&!upper.active&&totals.every(n=>n>=2))offer=4;
+      if(target===4&&upper.active&&totals.every(n=>n<3)&&db.templates.some(t=>t!==upper&&t.active))offer=3;
+    }
+    const painSwaps=[],flags=new Set((answers.pain||[]).map(x=>x.exerciseId));
+    if(!baseline&&flags.size){
+      const done=performed(week);
+      for(const t of db.templates)if(t.active)t.items.forEach((s,i)=>{
+        if(flags.has(s.exerciseId)&&done.has(s.exerciseId)){
+          const swap=candidate(t,i);
+          if(swap&&!painSwaps.some(x=>x.templateId===swap.templateId&&x.to===swap.to))painSwaps.push(swap);
+        }
+      });
+    }
+    const rotation=baseline?null:blockProposal(day,painSwaps);
+    return {weekStart:week,effectiveWeek,target,baseline,signal,walkFinisher,fast,deload,offer,painSwaps,rotation};
+  }
+
+  function applyReview(data,plan,answers,choices){
+    const actions=[],decisions=[];
+    const note=s=>actions.push(s);
+    const p=data.program;
+    if(plan.baseline)note('First check-in recorded');
+    else{
+      if(plan.signal==='on-track')note('On track');
+      if(plan.signal==='steady')note('A bit slow');
+      if(plan.fast)note('Faster than planned — eat a bit more to protect strength');
+      if(plan.walkFinisher!==p.walkFinisher)note(plan.walkFinisher?'Added 10-minute incline walk':'Removed incline walk');
+      p.walkFinisher=plan.walkFinisher;
+      p.deloadWeek=plan.deload?plan.effectiveWeek:null;
+      if(plan.deload)note('Deload this week');
+      if(plan.offer){
+        if(choices.target){
+          const upper=data.templates.find(t=>t.id===p.upperTemplateId);
+          upper.active=plan.offer===4;upper.updatedAt=iso();
+          recordGymTarget(data,plan.offer);
+          note('Accepted '+plan.offer+' days');
+        }else note('Declined '+plan.offer+' days');
+      }
+      const swap=(s,source,accepted)=>{
+        const t=data.templates.find(t=>t.id===s.templateId);
+        if(t.items[s.index].exerciseId!==s.from)throw Error('The workout has changed. Please review it again.');
+        if(accepted){
+          exchange(t,s.index,s.to);
+          note(t.name+' · '+exName(s.from)+' → '+exName(s.to));
+        }
+        decisions.push({source,templateId:t.id,from:s.from,to:s.to,accepted});
+      };
+      plan.painSwaps.forEach((s,n)=>swap(s,'pain',choices.pain[n]));
+      if(plan.rotation){
+        const {swaps,block,boundary}=plan.rotation;
+        for(const s of swaps){
+          if(data.templates.find(t=>t.id===s.templateId)?.active)swap(s,'block',choices.rotate);
+        }
+        p.block=block;p.rotationThrough=boundary;
+        note(choices.rotate?'Applied block '+block:'Kept current exercises for block '+block);
+      }
+    }
+    p.startWeightKg??=answers.weightKg;
+    data.weeklyCheckIns.push(rec({weekStart:plan.weekStart,effectiveWeek:plan.effectiveWeek,
+      target:plan.target,programId:p.id,status:'completed',...answers,actions,decisions}));
+  }
+  function commit(plan,answers,choices){
+    // Recheck the week on submit, including a sheet left open at 09:00.
+    if(db.weeklyCheckIns.some(x=>x.weekStart===plan.weekStart))return;
+    if(!due()||plan.weekStart!==previousWeek(logicalDay())){
+      closeSheets();render();return toast('The week has changed. Open Train to review it.');
+    }
+    const data=structuredClone(db);
+    try{
+      if(answers)applyReview(data,plan,answers,choices);
+      else data.weeklyCheckIns.push(rec({weekStart:plan.weekStart,effectiveWeek:plan.effectiveWeek,
+        target:plan.target,programId:data.program.id,status:'skipped',weightKg:null,feel:null,pain:[],actions:[]}));
+      StorageDB.migrate(data);
+    }catch(err){return failure('Check-in unchanged.',err);}
+    if(change(()=>{db=data;},answers?'Check-in saved':'Check-in skipped'))closeSheets();
+  }
+  const kgField=(value,optional=false)=>{
+    const input=numberInput(value??'',20,400,.01);
+    input.required=!optional;input.placeholder=optional?'Optional':'20–400';
+    return input;
+  };
+  const weekLabel=week=>prettyDate(week)+' – '+prettyDate(shiftDay(week,6));
+  const check=(box,label)=>h('label','wk-check',box,h('span',null,label));
+  function openWeight(){
+    const day=logicalDay(),existing=db.weighIns.find(x=>x.day===day),input=kgField(existing?.kg);
+    const tip=!db.program.weighTipSeen;
+    if(tip&&!change(()=>{db.program.weighTipSeen=true;},null,false))return;
+    sheet('Log weight',muted(prettyDate(day)),
+      tip&&muted('Weigh after waking, before food, two or three mornings a week.'),
+      field('Weight (kg)',input),
+      existing&&muted('Saving replaces the weight for this day.'),
+      btn('Save weight',()=>{
+        if(!input.reportValidity()||!validKg(input.valueAsNumber))return;
+        if(day!==logicalDay()){closeSheets();return toast('A new day has started. Open Log weight again.');}
+        const kg=input.valueAsNumber;
+        if(change(()=>{
+          if(existing)Object.assign(existing,{kg,updatedAt:iso()});
+          else db.weighIns.push(rec({day,kg}));
+          db.program.startWeightKg??=kg;
+        },'Weight saved'))closeSheets();
+      },'primary wide'));
+  }
+  function weightCard(){
+    const row=goal(),mean=average(weekStart()),show=!db.settings.privacy;
+    const range=row.weeks?.join('–');
+    return h('section','card stack wk-weight',
+      h('div','between',h('div','tr-label',h('span','small muted','Body weight'),
+        show&&row.current!=null?h('strong','tr-big',row.current+' kg'):null),
+        btn('Log weight',openWeight,'soft')),
+      show&&mean!=null&&muted('This week’s average · '+mean+' kg'),
+      show&&row.goal!=null&&row.current!=null&&h('div','stack wk-goal',
+        h('div','between',h('strong',null,'Goal · '+row.goal+' kg'),
+          range?muted('About '+range+(range==='1'?' week':' weeks')):h('strong','good','Goal reached')),
+        h('div','tr-title',row.milestones.map(n=>h('span','tr-chip '+(n>=row.current?'tr-green':'tr-neutral'),
+          (n>=row.current?'✓ ':'')+n+' kg')))));
+  }
+  function card(){
+    if(!due())return null;
+    const week=previousWeek(logicalDay()),plan={weekStart:week,effectiveWeek:nextWeek(week),target:gymTargetFor(week)};
+    return h('section','card stack wk-prompt',
+      h('div','tr-label',h('span','small muted',weekLabel(week)),h('h2',null,'Weekly check-in')),
+      h('div','pair',btn('Check in',()=>openReview(week),'primary'),btn('Skip this week',()=>
+        sheet('Skip this week?',muted('This leaves your answers blank and keeps your training settings.'),
+          btn('Skip check-in',()=>commit(plan,null),'soft wide'),btn('Cancel',closeSheet,'plain wide')),'plain')));
+  }
+  function openReview(week){
+    const avg=average(week),weight=kgField(avg,true),feedback=h('div',{'class':'wk-feel',role:'group','aria-label':'How did training feel?'});
+    const message=h('p',{'class':'small accent',role:'status'}),pain=[];
+    let feel=null;
+    for(const label of ['Easy','OK','Hard']){
+      feedback.append(btn(label,e=>{
+        feel=label.toLowerCase();message.textContent='';
+        for(const b of feedback.children)b.setAttribute('aria-pressed',String(b===e.currentTarget));
+      },'soft',{'aria-pressed':'false'}));
+    }
+    const performedMoves=performed(week);
+    const optional=h('details','wk-pain',h('summary',null,'Anything hurt?'));
+    for(const [exerciseId,name] of performedMoves){
+      const box=h('input',{type:'checkbox','aria-label':name});
+      const note=h('input',{type:'text',maxLength:240,placeholder:'Optional note','aria-label':'Note for '+name,hidden:true});
+      box.addEventListener('change',()=>note.hidden=!box.checked);
+      pain.push({box,note,exerciseId});
+      optional.append(h('div','wk-entry',check(box,name),note));
+    }
+    const stats=weeklyScore(week);
+    sheet('Weekly check-in',muted(weekLabel(week)+' · '+stats.sessions+' of '+gymTargetFor(week)+' sessions'),
+      field('Weight (kg)',weight),avg!=null&&muted('Your recorded average. Edit it here without changing your weigh-ins.'),
+      h('strong',null,'How did training feel?'),feedback,performedMoves.size>0&&optional,message,
+      btn('Review changes',()=>{
+        if(!weight.reportValidity())return;
+        if(!feel){message.textContent='Choose how training felt.';feedback.firstChild.focus();return;}
+        const answers={feel,weightKg:weight.value===''?null:weight.valueAsNumber,
+          pain:pain.filter(x=>x.box.checked).map(x=>({exerciseId:x.exerciseId,note:cleanText(x.note.value)}))};
+        const plan=proposal(answers);
+        if(!plan||week!==plan.weekStart){closeSheets();render();return toast('The week has changed. Open the new check-in.');}
+        preview(plan,answers);
+      },'primary wide'));
+  }
+  function preview(plan,answers){
+    const details=h('div','stack wk-preview');
+    const line=text=>details.append(h('p',null,text));
+    const move=h('input',{type:'checkbox'}),pain=[];
+    const changes=plan.deload||db.program.walkFinisher!==plan.walkFinisher;
+    if(plan.baseline)line('This is your first check-in. It sets a baseline for next week.');
+    else{
+      if(plan.signal==='on-track')line('On track');
+      if(plan.signal==='steady')line('A bit slow');
+      if(plan.fast)line('Faster than planned — eat a bit more to protect strength');
+      if(plan.walkFinisher!==db.program.walkFinisher)line(plan.walkFinisher?
+        'Add a 10-minute incline walk after each workout. Check your eating this week.':'Remove the incline walk this week.');
+      if(plan.deload)line('Deload this week · Keep the same loads and do one fewer set, down to two.');
+      if(!changes)line(plan.offer||plan.painSwaps.length||plan.rotation?'Only selected changes will apply.':'Your training plan stays the same.');
+      if(plan.offer){
+        const question=plan.offer===4?'Move to 4 days?':'Drop to 3 days for now?';
+        details.append(h('div','wk-option',check(move,question),muted(template(db.program.upperTemplateId).name+
+          (plan.offer===4?' joins the rotation.':' leaves the rotation.'))));
+      }
+      for(const s of plan.painSwaps){
+        const box=h('input',{type:'checkbox'});
+        pain.push(box);
+        details.append(h('div','wk-option',muted(template(s.templateId).name),check(box,'Swap '+exName(s.from)+' for '+exName(s.to))));
+      }
+    }
+    let rotate=false;
+    if(plan.rotation){
+      const block=h('div','stack wk-option'),title=h('h3'),rows=h('div','wk-swaps');
+      const controls=h('div',{'class':'pair wk-toggle',role:'group','aria-label':'New block'});
+      const show=()=>{
+        const swaps=plan.rotation.swaps.filter(s=>!(plan.offer===3&&move.checked&&s.templateId===db.program.upperTemplateId));
+        block.hidden=!swaps.length;
+        title.textContent='New block · '+swaps.length+(swaps.length===1?' exercise':' exercises');
+        rows.replaceChildren();
+        let group;
+        for(const s of swaps){
+          if(group!==s.templateId){
+            group=s.templateId;
+            rows.append(h('strong','small accent',template(group).name));
+          }
+          rows.append(h('div','wk-swap',h('span','muted',exName(s.from)),h('span','accent','→'),h('span',null,exName(s.to))));
+        }
+      };
+      const select=value=>{
+        rotate=value;
+        controls.children[0].setAttribute('aria-pressed',String(value));
+        controls.children[1].setAttribute('aria-pressed',String(!value));
+      };
+      controls.append(btn('Apply',()=>select(true)),btn('Keep current',()=>select(false)));
+      select(false);show();
+      move.addEventListener('change',show);
+      block.append(title,rows,controls);
+      details.append(block);
+    }
+    const choices=()=>({target:move.checked,pain:pain.map(b=>b.checked),rotate});
+    sheet('This week’s changes',muted(weekLabel(plan.effectiveWeek)),details,
+      db.activeWorkout&&muted('Your current workout stays as it is.'),
+      btn('Apply changes',()=>commit(plan,answers,choices()),'primary wide'),
+      btn('Back',closeSheet,'plain wide'));
+  }
+  return {average,goal,due,proposal,card,weightCard,exchange};
+})();
 // Train. Workouts are the sole source of training credit and Fitness time.
 const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, sessionPlan, estimatedMinutes, workoutSummary} = (() => {
   const small = (...text) => h('span','small muted', ...text);
@@ -1844,7 +2208,7 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, sessio
       const rounds=x.pairedWithPrevious&&n ? Math.min(t.items[n-1].sets,x.sets) : 0;
       return sum + x.sets*3 + 2 - rounds*2;
     },0);
-    return Math.max(5,Math.round(total/5)*5);
+    return Math.max(5,Math.round(total/5)*5)+(t.walkFinisher?10:0);
   }
   function nextTemplate() {
     const last = latest().find(w => itemById(db.templates,w.templateId));
@@ -1862,17 +2226,19 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, sessio
     const gap=last?dayGap(day,last.day):0;
     const reduction=gap>=14?20:gap>=5?10:0;
     const rampup=db.program?.adoptedWeek===weekStart(day)&&day>=db.program.startedOn;
+    const deload=db.program?.deloadWeek===weekStart(day);
     const flags=[];
     if(rampup)flags.push('rampup');
     if(reduction)flags.push('comeback');
+    if(deload)flags.push('deload');
     if(minimum)flags.push('minimum');
     const {sessions,target}=trainingDecision(day);
     if(sessions>=target)flags.push('bonus');
     const items=(minimum?t.items.slice(0,3):t.items).map(ref=>({
       ...ref,fullSets:ref.sets,
-      sets:rampup||minimum?2:reduction&&ref.sets>2?ref.sets-1:ref.sets
+      sets:rampup||minimum?2:(reduction||deload)&&ref.sets>2?ref.sets-1:ref.sets
     }));
-    return {items,flags,reduction};
+    return {items,flags,reduction,walkFinisher:!!db.program?.walkFinisher};
   }
   const flagLabels={rampup:'Ramp-up',minimum:'Minimum',comeback:'Comeback',bonus:'Bonus',deload:'Deload'};
   const flagsView=w=>w.flags?.length?h('div','tr-title',w.flags.map(f=>chip(flagLabels[f],'tr-neutral'))):null;
@@ -1905,6 +2271,7 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, sessio
       d.kind==='rest'&&muted(message[d.reason]),
       train&&flagsView(plan),
       train&&small(counted(plan.items.length,'exercise')+' · '+counted(plan.items.reduce((n,x)=>n+x.sets,0),'set')+' · about '+estimatedMinutes(plan)+' min'),
+      (current||plan)?.walkFinisher&&small('Includes a 10-minute incline walk at the end.'),
       train&&plan.reduction>0&&small('First session back. Suggested loads are '+plan.reduction+'% lighter before rounding.'),
       train&&d.unreachable&&muted(d.possible>=good?good+' of '+d.target+' still counts as a good week.':'Every session counts.'),
       current&&action('play','Resume',()=>go('workout'),'primary wide'),
@@ -1943,7 +2310,8 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, sessio
   const boundedWeight=n=>Math.min(9999.99,Math.max(0,Math.round(n*100)/100));
   const loadInUnit=(mass,unit)=>boundedWeight(convert(mass,'kg',unit));
   const roundLoad=(mass,step,down=false)=>(down?Math.floor(mass/step+1e-8):Math.round(mass/step+1e-8))*step;
-  function makeItem(ref,unit,reduction=0){
+  function makeItem(ref,unit,{reduction=0,flags=[]}){
+    const deload=flags.includes('deload');
     const ex=exercise(ref.exerciseId);
     const {repMin,repMax,increment}=prescription(ref);
     const list=sessions(ex,'kg',true),last=list[0],values=last?.sets||[],done=values.filter(Boolean);
@@ -1953,13 +2321,15 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, sessio
     if(ref.pairedWithPrevious)item.pairedWithPrevious=true;
     const missed=row=>row.sets.some(s=>s&&s.reps<repMin);
     const misses=list.filter(row=>!row.flags.includes('rampup')).slice(0,3);
-    const reset=misses.length===3&&misses.every(missed)&&!last.flags.includes('rampup');
+    const reset=!deload&&misses.length===3&&misses.every(missed)&&!last.flags.includes('rampup');
     const complete=!!last&&values.every(Boolean)&&done.length>=Math.max(last.planned,item.plannedSets);
-    const up=complete&&done.every(s=>s.reps>=repMax);
+    const up=!deload&&complete&&done.every(s=>s.reps>=repMax);
     const low=done.some(s=>s.reps<repMin);
     let reason;
     const legacySeconds=timed&&repMin===8&&repMax===12&&increment===2.5;
-    if(timed){
+    if(deload&&done.length){
+      reason='Deload · Keep your last regular '+(timed?'time':bodyweight?'reps':'weight')+'.';
+    }else if(timed){
       reason=!done.length?'Log your time in seconds.':done.every(s=>s.seconds>=repMax)&&!legacySeconds?
         'Top of your range — hold a steady time.':'Aim for 10 more seconds, within your range.';
     }else if(!done.length){
@@ -1986,7 +2356,7 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, sessio
       const base=prior??done[done.length-1];
       if(timed){
         const ceiling=legacySeconds?86400:repMax;
-        const seconds=prior?Math.max(prior.seconds,Math.min(ceiling,prior.seconds+10)):
+        const seconds=prior?Math.max(prior.seconds,Math.min(ceiling,prior.seconds+(deload?0:10))):
           (legacySeconds?30:repMin);
         item.sets.push({seconds:Math.min(86400,seconds),done:false});
         continue;
@@ -2001,9 +2371,9 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, sessio
       }else if(reset){
         if(!bodyweight)weight=Math.min(weight,roundLoad(weight*.9,increment));
         reps=repMin;
-      }else if(low){
+      }else if(!deload&&low){
         reps=Math.max(repMin,reps);
-      }else if(complete&&prior){
+      }else if(!deload&&complete&&prior){
         reps=Math.min(999,reps>=repMax?(bodyweight&&up&&reps===repMax?reps+1:reps):reps+1);
       }
       if(reduction&&!bodyweight)weight=roundLoad(weight*(1-reduction/100),increment,true);
@@ -2077,7 +2447,7 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, sessio
       const plan=sessionPlan(template,minimum,day);
       const workout = rec({
         day,templateId,name:template.name,flags:plan.flags,reduction:plan.reduction,startedAt:iso(),endedAt:null,unit,
-        items:plan.items.map(i => makeItem(i,unit,plan.reduction))
+        walkFinisher:plan.walkFinisher,items:plan.items.map(i => makeItem(i,unit,plan))
       });
       position = 0;
       if (!change(() => {
@@ -2128,12 +2498,13 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, sessio
     const {sessions,fitnessMinutes:fitness} = weeklyScore();
     const recap=!current&&history.find(w=>w.id===justFinished);
     return h('div','stack tr-home',
-      finishedCard(recap),trainCard(next,current,history,recap),
+      Weekly.card(),finishedCard(recap),trainCard(next,current,history,recap),
       h('section','card stack',
         h('div','between',
           h('div','tr-label',small('Sessions this week'), h('strong','tr-big',sessions,h('span','muted',' / '+target))),
           h('div','tr-label tr-right',small('Fitness'),h('strong','tr-big',Math.floor(fitness/60) ? Math.floor(fitness/60)+' h ' : '',(fitness%60)+' min'))),
         completion(sessions,target)),
+      Weekly.weightCard(),
       h('div','between tr-heading',h('h2',null,'Rotation'),action('plus','Template',() => editTemplate(),'plain')),
       next ? openPlanList(next,current) : btn('Create a template',() => editTemplate(),'primary'),
       h('div','between tr-heading',h('h2',null,'History'),action('history','Exercises',allExercises,'plain')),
@@ -2241,13 +2612,14 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, sessio
               repMin:alt.timed ? 30 : x.timed ? 8 : slot.repMin,
               repMax:alt.timed ? 60 : x.timed ? 12 : slot.repMax,
               increment:alt.timed ? 10 : x.timed ? 2.5 : slot.increment};
-            return h('div','row tr-alt',
+            return h('div','tr-alt-block',h('div','row tr-alt',
               btn([h('span','tr-label',h('strong',null,alt.name),small(trackingLabel(alt))),ic('edit',16)],
                 () => configure(ref,false),'tr-open',{'aria-label':'Edit alternate '+alt.name}),
               n>0 && ib('up','Move '+alt.name+' earlier',() => {
                 ids.splice(n-1,0,ids.splice(n,1)[0]); drawAlternates();
               }),
-              ib('close','Remove alternate '+alt.name,() => {ids.splice(n,1);drawAlternates();}));
+              ib('close','Remove alternate '+alt.name,() => {ids.splice(n,1);drawAlternates();})),
+              btn('Use '+alt.name,()=>accept(id),'soft wide',{disabled:items.some(i=>i.exerciseId===id)}));
           }));
         }
         const addAlternate = () => exercisePicker('Add alternate',
@@ -2258,7 +2630,7 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, sessio
             drawAlternates();
           },extras);
         if (main) drawAlternates();
-        const accept = () => {
+        const accept = (replacement=null) => {
           if (!min.reportValidity() || !max.reportValidity() || (increment && !increment.reportValidity())) return;
           if (+min.value > +max.value) { max.focus(); return toast('Maximum must be at least the minimum'); }
           const url = readLink(link);
@@ -2273,6 +2645,7 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, sessio
           }
           Object.assign(slot,values,{role:role.value,alternates:ids,alternatePlans:ids.map(id=>plans.get(id)).filter(Boolean)});
           for (const [id,data] of pending) if (id===x.id || ids.includes(id)) notes.set(id,data);
+          if(replacement)Weekly.exchange(draft,items.indexOf(slot),replacement,getExercise);
           closeSheet(); refresh();
         };
         if(main) drawMainAlternates = drawAlternates;
@@ -2285,7 +2658,7 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, sessio
             cues,field('Link (optional)',link)),
           main && h('div','stack tr-cues',h('strong',null,'Alternates'),alternatives,
             action('plus','Add alternate',addAlternate,'soft wide')),
-          btn(main ? 'Apply exercise' : 'Apply alternate',accept,'primary wide'),
+          btn(main ? 'Apply exercise' : 'Apply alternate',()=>accept(),'primary wide'),
           muted('Save the template to keep these changes.'));
       }
       let drawMainAlternates;
@@ -2431,13 +2804,13 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, sessio
     if (!swap && w.items.length >= 40) return;
     exercisePicker(swap ? 'Swap exercise' : 'Add exercise',w.items.map(i => i.exerciseId),(x,fresh) => {
       if (w !== db.activeWorkout) return;
-      const reduced=w.flags?.some(f=>['rampup','comeback','minimum'].includes(f));
+      const reduced=w.flags?.some(f=>['rampup','comeback','minimum','deload'].includes(f));
       const count=swap?w.items[position].sets.length:reduced?2:3;
       const success = updateWorkout(() => {
         if (fresh) db.exercises.push(x);
         const item=makeItem({...workoutPlan(w,x),sets:count,
           fullSets:swap?w.items[position].plannedSets||count:3,
-          pairedWithPrevious:!!(swap&&w.items[position].pairedWithPrevious)},w.unit,w.reduction||0);
+          pairedWithPrevious:!!(swap&&w.items[position].pairedWithPrevious)},w.unit,w);
         if (swap) w.items[position] = item;
         else position = w.items.push(item)-1;
         if (!doneCount(w)) db.activeTimer = null;
@@ -2609,6 +2982,8 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, sessio
           : i.sets.map((s,n) => setRow(w,i,s,n,last[n],rows)),
         !i.skipped && i.sets.length < 20 && action('plus','Add set',addSet,'plain wide')),
       remaining && btn('Next · '+w.items[nextOpen].name,() => showPosition(nextOpen),'primary wide'),
+      w.walkFinisher&&h('div','card stack',h('strong',null,'10-minute incline walk'),
+        small('Walk after your last set, then finish the workout.')),
       btn('Finish workout',() => finish(w),remaining ? 'soft wide' : 'primary wide',{disabled:!finished}),
       w.items.length < 40 && action('plus','Add exercise',() => modifyExercise(w,false),'soft wide'),
       action('trash','Discard workout',() => finish(w,true),'plain danger wide'));
@@ -2664,7 +3039,13 @@ function pickStarter(){
     if(db.meta.onboarded)return;
     const data=fromStarter(input);
     initialize(data);
-    if(db===data)toast('Your schedule and targets are ready');
+    if(db!==data)return;
+    // Keep setup feedback in the page flow so the last Today action stays tappable.
+    const status=h('span',{class:'grow',role:'status','aria-live':'polite'});
+    const notice=h('div','between small',ic('check',18),status,
+      ib('close','Dismiss',()=>notice.remove()));
+    $('.main').prepend(notice);
+    status.textContent='Your schedule and targets are ready';
   });
 }
 function scheduleForm(first=false){
@@ -2708,23 +3089,29 @@ function targetsForm(){
   const s=db.settings, inputs={};
   const control=(title,key,min,max,step=1)=>field(title,inputs[key]=numberInput(s[key],min,max,step));
   const bodyWeight=numberInput(s.bodyWeightKg??'',.1,1000,.1);
+  const goalWeight=numberInput(s.goalWeightKg??'',20,400,.01);
+  goalWeight.required=false;goalWeight.placeholder='Optional';
   bodyWeight.required=false;
   bodyWeight.placeholder='Optional';
   const unit=optionList([['kg','Kilograms'],['lb','Pounds']],s.unit);
   const rest=optionList([['90','90 seconds'],['120','120 seconds']],s.restSeconds);
+  const rotation=optionList([['4','Every 4 weeks'],['6','Every 6 weeks'],['0','Off']],s.rotationWeeks);
   sheet('Targets & training',
     h('div','pair',control('Sleep (h)','sleepTarget',.5,24,.5),control('Protein (g)','proteinTarget',1,1000),
       control('Water (glasses)','waterTarget',1,100),control('Gym visits/week','gymTarget',1,21),
       field('Weight unit',unit),field('Rest between sets',rest)),
-    field('Body weight (kg)',bodyWeight),
+    h('div','pair',field('Body weight (kg)',bodyWeight),field('Goal weight (kg)',goalWeight)),
+    field('Accessory rotation',rotation),
     muted('Weight units apply to your next workout. Previous sets are converted for comparison.'),
     muted('Keep Yoroku open for the rest beep and vibration. Your phone may pause alerts when locked.'),
     btn('Save targets',()=>{
-      if(!bodyWeight.reportValidity())return;
+      if(!bodyWeight.reportValidity()||!goalWeight.reportValidity())return;
       for(const input of Object.values(inputs))if(!input.reportValidity())return;
       if(change(()=>{
         if(+inputs.gymTarget.value!==s.gymTarget)recordGymTarget(db,+inputs.gymTarget.value);
         for(const [key,input] of Object.entries(inputs))if(key!=='gymTarget')s[key]=+input.value;
+        s.rotationWeeks=+rotation.value;
+        s.goalWeightKg=goalWeight.value===''?null:+goalWeight.value;
         s.bodyWeightKg=bodyWeight.value===''?null:+bodyWeight.value;
         s.unit=unit.value;s.restSeconds=+rest.value;
       },'Targets saved'))closeSheet();
@@ -2840,7 +3227,7 @@ function settingsView(){
     group(AppLock.row(),rowAction('export','Export backup',backup===null?'No backup yet':'Last export · '+prettyDate(logicalDay(backup)),exportData),
       rowAction('file','Import backup','Review the contents before replacing data',pickBackup)),
     muted('Keep backups private. Clearing browser storage or changing the app address can remove access to your logs.'),
-    group(rowAction('info','About','Yoroku · 1.4.0',about)),
+    group(rowAction('info','About','Yoroku · 1.4.1',about)),
     muted(h('span',{id:'offlineStatus'},offlineStatus))
   ];
 }
@@ -2848,7 +3235,7 @@ function about(){
   sheet('About Yoroku',
     h('h2','row','Yoroku',h('span',{lang:'ja',class:'muted'},'夜録')),
     h('p',null,'Yoroku combines yoru (night) and kiroku (record).'),
-    muted('Train · Version 1.4.0'),
+    muted('Train · Version 1.4.1'),
     btn('Done',closeSheet,'primary wide'));
 }
 function pickGrowthStarter(){
