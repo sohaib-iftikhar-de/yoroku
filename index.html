@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LjJqbSIRHyqBSZuhL+bpQ9hZ1MrBAMjFu7q9qy7Jkto='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aUit0d2iWldgbgL6RxRhOCzNCAdAgeGY0tmqUU1mtKs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E1014">
@@ -236,6 +236,43 @@ button.tr-check.tr-done svg {color:var(--good);border-color:var(--good);backgrou
   .tr-set-title {gap:5px}
 }
 
+
+/* Exercise editor */
+.tr-counters {flex-wrap:wrap}
+.tr-cues {gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.tr-cues input {width:100%}
+.tr-alt {gap:4px}
+.tr-alt .tr-open,.tr-editor-row .tr-open {min-height:62px;gap:8px}
+.tr-alt .tr-open svg,.tr-editor-row .tr-open svg {color:var(--accent)}
+.tr-editor-row .tr-label strong,.tr-alt .tr-label strong {overflow-wrap:anywhere}
+
+/* The reason sits above the inputs and never covers a logging control. */
+.tr-prescription {text-align:center;padding:2px 7px 6px}
+.tr-reason {font-size:.9rem;color:var(--accent);margin:5px auto 0;line-height:1.4}
+.tr-how {border-block:1px solid var(--line);margin:5px 4px 0}
+.tr-how summary {color:var(--accent);cursor:pointer;padding:13px 2px;min-height:48px;font-weight:600;font-size:.91rem}
+.tr-how ul {padding-left:20px;font-size:.9rem;margin:0 0 12px;display:grid;gap:7px}
+.tr-how li::marker {color:var(--muted)}
+.tr-results {display:flex;flex-wrap:wrap;gap:5px;padding:0 4px 9px}
+.tr-results:empty {display:none}
+.tr-chip.tr-neutral {background:var(--raised);color:var(--muted)}
+.tr-recap {border-left:3px solid var(--good)}
+.tr-recap .tr-title {flex-wrap:wrap}
+.tr-set-title > .small {flex:1 1 auto;min-width:0}
+
+/* The week follows the same Monday labels as the score and the log. */
+.tr-today h2,.tr-today p{margin:0;overflow-wrap:anywhere}
+.tr-today h2{font-size:1.48rem;letter-spacing:-.03em}
+.tr-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);padding-top:13px}
+.tr-week span{display:grid;justify-items:center;gap:7px;color:var(--muted);font-size:.8rem}
+.tr-week i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.tr-week .tr-trained i{background:var(--good)}
+.tr-week [aria-current]{color:var(--accent);font-weight:600}
+.tr-week [aria-current] i{outline:1px solid var(--accent);outline-offset:2px}
+.tr-short{display:grid;gap:6px}
+.tr-short>strong{font-size:.91rem;color:var(--accent)}
+.tr-short .tr-open{padding:10px 12px;min-height:62px;background:var(--raised);border-radius:13px}
+.gym-lead>div,.trained .tr-label{min-width:0;overflow-wrap:anywhere}
 .day-controls{margin:-8px -4px -6px 0}
 .day-controls button{border-radius:16px;font-size:.92rem}
 .day-controls .plain{color:var(--text)}
@@ -607,6 +644,24 @@ function cleanRecords(value,depth=0){
     }else cleanRecords(v,depth+1);
   }
 }
+// Programme dates are always read from the profile being loaded. The current
+// window can have another schedule, or no profile at all during first setup.
+function newProgram(settings) {
+  const startedOn=logicalDay(Date.now(),settings);
+  return {id:null,startedOn,adoptedWeek:null,upperTemplateId:null,block:0,deloadWeek:null,walkFinisher:false,
+    targets:[{weekStart:weekStart(startedOn),target:settings.gymTarget}]};
+}
+function recordGymTarget(data,target){
+  const start=weekStart(logicalDay(Date.now(),data.settings)), history=data.program.targets;
+  data.settings.gymTarget=target;
+  const row=history.find(r=>r.weekStart===start);
+  if(row)row.target=target;
+  else {history.push({weekStart:start,target});history.sort((a,b)=>a.weekStart.localeCompare(b.weekStart));}
+}
+function prescription(fields={}){
+  return {repMin:8,repMax:12,increment:2.5,role:'accessory',alternates:[],alternatePlans:[],...fields};
+}
+
 // A scoped localStorage document is the commit point. Cover blobs live in IndexedDB.
 const StorageDB = (() => {
   // Keep both original storage names across the rename, including existing cover groups.
@@ -624,7 +679,8 @@ const StorageDB = (() => {
   const count = int(0), amount = range(0, Number.MAX_SAFE_INTEGER), positive = x => amount(x) && x > 0;
   const clock = x => string(x) && /^([01]\d|2[0-3]):[0-5]\d$/.test(x);
   const iso = x => string(x) && Number.isFinite(Date.parse(x)) && new Date(x).toISOString() === x;
-  const day = x => string(x) && /^\d{4}-\d\d-\d\d$/.test(x) && iso(x + 'T00:00:00.000Z');
+  const day = x => string(x) && /^\d{4}-\d\d-\d\d$/.test(x) && iso(x + 'T00:00:00.000Z') && new Date(x+'T00:00:00.000Z').toISOString().slice(0,10)===x;
+  const monday = x=>day(x)&&new Date(x+'T12:00:00Z').getUTCDay()===1;
   const link = x => string(x) && (x===''||!!safeLink(x));
   const list = (rule, min = 0) => x => Array.isArray(x) && x.length >= min && x.every(rule);
   const unique = xs => new Set(xs).size === xs.length;
@@ -652,6 +708,22 @@ const StorageDB = (() => {
   // An absent timed flag means reps. Keep historical exercises independent of the current template.
   const validMode = x => !Object.hasOwn(x, 'timed') || (bool(x.timed) && !(x.timed && x.bodyweight));
   const exercise = record({name, bodyweight: bool});
+  const guidance = x => (x.cues===undefined || list(v=>name(v)&&v.length<=120)(x.cues)&&x.cues.length<=3)
+    && (x.link===undefined || link(x.link));
+  const bounds=shape({exerciseId:id,repMin:int(1,999),repMax:int(1,999),increment:range(.25,50)});
+  const validRange=x=>bounds(x)&&x.repMin<=x.repMax;
+  const slot=x=>validRange(x)&&int(1,20)(x.sets)&&either('main','accessory','core')(x.role)&&
+    list(id)(x.alternates)&&unique([x.exerciseId,...x.alternates])&&
+    list(a=>validRange(a)&&x.alternates.includes(a.exerciseId))(x.alternatePlans)&&unique(x.alternatePlans.map(a=>a.exerciseId))&&
+    (x.pairedWithPrevious===undefined||bool(x.pairedWithPrevious));
+  const sessionFlags=list(either('minimum','rampup','comeback','deload','bonus'));
+  const sessionMeta=w=>sessionFlags(w.flags)&&unique(w.flags)&&
+    (w.reduction===undefined||[0,10,20].includes(w.reduction))&&w.items.every(i=>
+    (i.plannedSets===undefined||int(1,20)(i.plannedSets))&&(i.pairedWithPrevious===undefined||bool(i.pairedWithPrevious))&&
+    (i.repMin===undefined||int(1,999)(i.repMin)) && (i.repMax===undefined||int(1,999)(i.repMax)) &&
+    (i.increment===undefined||range(.25,50)(i.increment)) && (i.reason===undefined||string(i.reason)&&i.reason.length<=1024) &&
+    i.sets.every(set=>(set.blank===undefined||bool(set.blank)&&(!set.blank||!set.done&&!i.timed&&!i.bodyweight&&set.weight===0))&&
+      (set.raisedTo===undefined||(!i.timed&&!i.bodyweight&&positive(set.raisedTo)&&int(1,999)(i.repMin)))));
   const item = shape({exerciseId: id, name, bodyweight: bool, skipped: bool});
   const repSets = list(shape({weight: amount, reps: int(1, 999), done: bool}), 1);
   const timedSets = list(shape({seconds: int(1, 86400), done: bool}), 1);
@@ -688,6 +760,13 @@ const StorageDB = (() => {
     titles: many(record({categoryId: id, title: name, type: name, current: count, total: nullable(count), tags,
       rating: nullable(range(0, 5)), note: string, link, coverId: nullable(id), lastReadAt: nullable(iso)})),
     progressLog: many(record({day, titleId: id, from: count, to: count})),
+    weighIns: many(record({day,kg:range(20,400)})),
+    weeklyCheckIns: many(x=>record({weekStart:monday,weightKg:nullable(range(20,400)),feel:nullable(either('easy','ok','hard')),
+      pain:list(shape({exerciseId:id,note:string})),actions:list(name)})(x)&&
+      (x.status===undefined||either('completed','skipped')(x.status))&&(x.status==='skipped'||x.feel!==null)),
+    program: shape({id:nullable(id),startedOn:day,adoptedWeek:nullable(monday),upperTemplateId:nullable(id),
+      block:int(0,999),deloadWeek:nullable(monday),walkFinisher:bool,
+      targets:list(shape({weekStart:monday,target:int(1,21)}),1)}),
     goals: many(record({name, target: nullable(amount), targetDate: nullable(day), initialSaved: amount})),
     contributions: many(record({day, goalId: id, amount})),
     bills: many(record({name, amount, dueDay: int(1, 31)})),
@@ -696,7 +775,7 @@ const StorageDB = (() => {
   };
 
   function migrate(source) {
-    if (!object(source) || ![1, 2, 3, 4, 5, 6].includes(source.schemaVersion)) throw new Error('Unsupported Yoroku data version.');
+    if (!object(source) || ![1, 2, 3, 4, 5, 6, 7].includes(source.schemaVersion)) throw new Error('Unsupported Yoroku data version.');
     cleanRecords(source);
     if(object(source.meta)&&(!iso(source.meta.lastBackupAt)||Date.parse(source.meta.lastBackupAt)>Date.now()))source.meta.lastBackupAt=null;
     let data = source;
@@ -730,6 +809,16 @@ const StorageDB = (() => {
       });
       data={...data,jobs,schemaVersion:6,settings:{growSection:'overview',lastControl:'15+10',...data.settings}};
     }
+    if(data.schemaVersion===6){
+      requireValid(settings(data.settings)&&fields.templates(data.templates)&&fields.workouts(data.workouts)
+        &&fields.activeWorkout(data.activeWorkout),'existing training data');
+      // All previous plans remain active. The first week starts only on explicit adoption.
+      const settings7={...data.settings,goalWeightKg:null,rotationWeeks:6};
+      const carry=w=>({...w,flags:[]});
+      data={...data,schemaVersion:7,settings:settings7,program:newProgram(settings7),weighIns:[],weeklyCheckIns:[],
+        templates:data.templates.map(t=>({...t,active:true,items:t.items.map(i=>prescription(i))})),
+        workouts:data.workouts.map(carry),activeWorkout:data.activeWorkout?carry(data.activeWorkout):null};
+    }
     for (const [field, rule] of Object.entries(fields)) requireValid(rule(data[field]), field);
     requireValid(either('overview','chess','explore','jobs')(data.settings.growSection)&&name(data.settings.lastControl),'Grow preferences');
     requireValid(data.jobs.every(j=>j.appliedDay==null||day(j.appliedDay)),'application date');
@@ -739,7 +828,16 @@ const StorageDB = (() => {
     const order = time => (time < dayResetsAt ? '1' : '0') + time;
     requireValid(leaveTime !== dayResetsAt && order(leaveTime) < order(homeTime), 'reset, leave and home times');
     const exercises = new Set(data.exercises.map(x => x.id));
-    requireValid(data.templates.every(t => t.items.every(i => exercises.has(i.exerciseId))), 'exercise reference');
+    requireValid(nullable(range(20,400))(data.settings.goalWeightKg)&&either(0,4,6)(data.settings.rotationWeeks),'training settings');
+    requireValid(data.exercises.every(guidance),'exercise guidance');
+    requireValid(data.templates.some(t=>t.active)&&data.templates.every(t=>bool(t.active)&&t.items.every((i,n)=>
+      slot(i)&&exercises.has(i.exerciseId)&&i.alternates.every(id=>exercises.has(id))&&
+      (!i.pairedWithPrevious||n>0&&!t.items[n-1].pairedWithPrevious))),'exercise reference or prescription');
+    requireValid(data.workouts.every(sessionMeta)&&(!data.activeWorkout||sessionMeta(data.activeWorkout)),'workout flags and sets');
+    const program=data.program;
+    requireValid((!program.upperTemplateId||data.templates.some(t=>t.id===program.upperTemplateId))&&
+      unique(program.targets.map(t=>t.weekStart)),'programme');
+    requireValid(unique(data.weighIns.map(x=>x.day))&&unique(data.weeklyCheckIns.map(x=>x.weekStart)),'duplicate weight or review');
     requireValid(!data.activeTimer || data.activeTimer.workoutId === data.activeWorkout?.id, 'rest timer');
     requireValid(!data.activeWorkout || !data.workouts.some(x => x.id === data.activeWorkout.id), 'duplicate workout');
     requireValid(data.timeEntries.every(t => t.endedAt >= t.startedAt), 'time range');
@@ -772,7 +870,7 @@ const StorageDB = (() => {
   }
 
   function commit(data, nextGroup) {
-    if (data.schemaVersion !== 6) migrate(data);
+    if (data.schemaVersion !== 7) migrate(data);
     const raw = JSON.stringify({...data, meta: {...data.meta, coverGroup: nextGroup}});
     const current = localStorage.getItem(key);
     if (lastValue !== undefined && current !== lastValue)
@@ -998,9 +1096,8 @@ const blankDay = () => rec({
 });
 const RESET_TIME = '09:00';
 function defaults() {
-  return {
-    schemaVersion:6,
-    settings:{
+  const settings={
+      goalWeightKg:null, rotationWeeks:6,
       unit:'kg', currency:'USD', timeZone:'local', wakeTime:RESET_TIME, leaveTime:'10:30',
       homeTime:'18:00', bedtime:'22:30', dayResetsAt:RESET_TIME, caffeineGap:8,
       offDays:[0,6], sleepTarget:8, proteinTarget:100, waterTarget:8, gymTarget:3,
@@ -1010,7 +1107,9 @@ function defaults() {
       libraryTags:['Regression','Murim','Thriller','Action','Comedy'], display:'grid',
       income:null, reelsLimit:null, studyPillarId:null, growSection:'overview', lastControl:'15+10',
       practiceSteps:[{name:'Puzzles',minutes:15},{name:'Play a 15+10 game',minutes:30},{name:'Review the game',minutes:10}]
-    },
+  };
+  return {
+    schemaVersion:7, settings, program:newProgram(settings), weighIns:[], weeklyCheckIns:[],
     days:{}, ...trainDefaults(), workouts:[], activeWorkout:null, activeTimer:null,
     pillars:[rec({id:'fitness',kind:'fitness',name:'Fitness',targetHours:2})],
     blocks:[], timeEntries:[], wins:[], activeActivity:null, removedSkills:[], chessGames:[], exploreItems:[], jobs:[],
@@ -1033,36 +1132,72 @@ function validShift(s) {
   };
   return offset(s.leaveTime)>0 && offset(s.leaveTime)<offset(s.homeTime);
 }
-// Starter training data is local. Match persistent IDs so exercise history
-// and the next workout in the rotation survive a template update.
+// Name and tracking mode identify exact matches. Different names are linked
+// only when the user explicitly selects a matching record in the preview.
+function trainingKey(x){
+  return (x.timed?'time':x.bodyweight?'reps':'load')+'|'+x.name.trim().toLowerCase();
+}
 function installTraining(data,training){
-  const invalid=()=>{throw Error('Check the workout names, exercise types and sets in your starter file.');};
+  const invalid=()=>{throw Error('Check workout names, exercise types, sets and alternates in the starter file.');};
   const clean=value=>{
     const text=cleanText(value,51);
     if(!text||text.length>50)invalid();
     return text;
   };
-  const key=name=>name.trim().toLowerCase();
   if(!Array.isArray(training)||!training.length||training.length>100)invalid();
-  const names=new Set();
+  const names=new Set(), known=new Map(data.exercises.map(x=>[trainingKey(x),x]));
+  const resolve=source=>{
+    const name=clean(source?.name);
+    if(!['weighted','bodyweight','timed'].includes(source.type))invalid();
+    const fields={name,bodyweight:source.type==='bodyweight',timed:source.type==='timed'};
+    const key=trainingKey(fields);
+    let ex=known.get(key);
+    if(!ex){ex=rec(fields);data.exercises.push(ex);known.set(key,ex);}
+    if(source.cues!==undefined)ex.cues=source.cues;
+    if(source.link!==undefined)ex.link=source.link;
+    return ex.id;
+  };
   const incoming=training.map(t=>{
-    const name=clean(t?.name);
-    if(names.has(key(name))||!Array.isArray(t.exercises)||!t.exercises.length||t.exercises.length>40)invalid();
-    names.add(key(name));
-    const old=data.templates.find(x=>key(x.name)===key(name));
+    const name=clean(t?.name),key=name.toLowerCase();
+    if(names.has(key)||!Array.isArray(t.exercises)||!t.exercises.length||t.exercises.length>40)invalid();
+    names.add(key);
+    const old=data.templates.find(x=>x.name.trim().toLowerCase()===key);
     const used=new Set();
-    const items=t.exercises.map(item=>{
-      const label=clean(item?.name),sets=item.sets;
-      if(!['weighted','bodyweight','timed'].includes(item.type)||!Number.isInteger(sets)||sets<1||sets>20||used.has(key(label)))invalid();
-      used.add(key(label));
-      const bodyweight=item.type==='bodyweight',timed=item.type==='timed';
-      let ex=data.exercises.find(x=>key(x.name)===key(label)&&x.bodyweight===bodyweight&&!!x.timed===timed);
-      if(!ex){ex=rec({name:label,bodyweight,timed});data.exercises.push(ex);}
-      return {exerciseId:ex.id,sets};
+    const items=t.exercises.map((item,index)=>{
+      const exerciseId=resolve(item),sets=item.sets;
+      if(!Number.isInteger(sets)||sets<1||sets>20||used.has(exerciseId))invalid();
+      used.add(exerciseId);
+      const ref=prescription({exerciseId,sets});
+      for(const k of ['repMin','repMax','increment','role'])if(item[k]!==undefined)ref[k]=item[k];
+      if(item.pairedWithPrevious!==undefined){
+        if(typeof item.pairedWithPrevious!=='boolean'||(item.pairedWithPrevious&&(!index||t.exercises[index-1].pairedWithPrevious)))invalid();
+        if(item.pairedWithPrevious)ref.pairedWithPrevious=true;
+      }
+      if(item.alternates!==undefined){
+        if(!Array.isArray(item.alternates)||item.alternates.length>40)invalid();
+        for(const alt of item.alternates){
+          const id=resolve(alt);
+          if(id===exerciseId||ref.alternates.includes(id))invalid();
+          ref.alternates.push(id);
+          const plan={exerciseId:id};
+          for(const k of ['repMin','repMax','increment'])plan[k]=alt[k]===undefined?ref[k]:alt[k];
+          ref.alternatePlans.push(plan);
+        }
+      }
+      return ref;
     });
-    return old?{...old,name,items,updatedAt:iso()}:rec({name,items});
+    const fields={name,items,active:t.active===undefined?true:t.active};
+    return old?{...old,...fields,updatedAt:iso()}:rec(fields);
   });
   data.templates=incoming;
+}
+function adoptTraining(data,program){
+  if(!program||typeof program.id!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(program.id)||
+     !Number.isInteger(program.upperIndex)||data.templates[program.upperIndex]?.active!==false)
+    throw Error('Check the programme and its inactive workout in your starter file.');
+  const day=logicalDay(Date.now(),data.settings);
+  data.program={...newProgram(data.settings),targets:data.program.targets,id:program.id,
+    startedOn:day,adoptedWeek:weekStart(day),upperTemplateId:data.templates[program.upperIndex].id};
 }
 function fromStarter(input){
   input=structuredClone(input);cleanRecords(input);
@@ -1072,6 +1207,7 @@ function fromStarter(input){
   for(const k of ['unit','currency','wakeTime','leaveTime','homeTime','bedtime','dayResetsAt','caffeineGap','offDays','sleepTarget','proteinTarget','waterTarget','gymTarget','chess','jobTarget','locationTags','reelsLimit'])
     data.settings[k]=input.settings[k];
   data.settings.bodyWeightKg=input.settings.bodyWeightKg??null;
+  for(const k of ['goalWeightKg','rotationWeeks'])if(input.settings[k]!==undefined)data.settings[k]=input.settings[k];
   for(const k of ['goals']){
     if(!Array.isArray(input[k]))throw Error('Missing starter list ('+k+').');
     data[k]=input[k].map(item=>rec(item));
@@ -1087,9 +1223,59 @@ function fromStarter(input){
   // Starter files predate the corrected reset time, so upgrade them too.
   if(!validShift(data.settings))throw Error('Check the order of your reset, leave and home times.');
   data.settings=alignReset(data.settings);
+  data.program=newProgram(data.settings);
+  if(input.program!==undefined){
+    if(!input.training)throw Error('This programme has no workouts.');
+    adoptTraining(data,input.program);
+  }
   StorageDB.migrate(data);
   if(!validShift(data.settings))throw Error('Check the order of your reset, leave and home times.');
   return data;
+}
+
+// The file is already validated by fromStarter. Stage only training fields
+// against a copy. The rotation and settings change together in one save.
+function planTrainingImport(data,incoming,links=new Map()){
+  if(incoming.program.id&&data.program.id===incoming.program.id)return null;
+  const next=structuredClone(data);
+  const incomingToLocal=new Map(), used=new Set();
+  const mapId=(item,collection)=>{
+    const key=trainingKey(item);
+    const exact=collection.find(old=>trainingKey(old)===key);
+    const id=exact?.id||links.get(item.id);
+    const old=id&&collection.find(x=>x.id===id);
+    if(id&&(!old||used.has(id)||!!old.timed!==!!item.timed||!!old.bodyweight!==!!item.bodyweight))
+      throw Error('Choose each matching record only once.');
+    if(old)used.add(id);
+    return old;
+  };
+  for(const ex of incoming.exercises){
+    const found=mapId(ex,data.exercises);
+    if(!found){next.exercises.push(structuredClone(ex));continue;}
+    const existing=next.exercises.find(x=>x.id===found.id);
+    incomingToLocal.set(ex.id,existing.id);
+    for(const k of ['name','cues','link'])if(ex[k]!==undefined)existing[k]=structuredClone(ex[k]);
+    existing.updatedAt=iso();
+  }
+  const local=id=>incomingToLocal.get(id)||id;
+  next.templates=incoming.templates.map(t=>{
+    const old=mapId(t,data.templates);
+    const replacement=structuredClone(t);
+    if(old)Object.assign(replacement,{id:old.id,createdAt:old.createdAt,updatedAt:iso()});
+    for(const item of replacement.items){
+      item.exerciseId=local(item.exerciseId);
+      item.alternates=item.alternates.map(local);
+      for(const alt of item.alternatePlans)alt.exerciseId=local(alt.exerciseId);
+    }
+    return replacement;
+  });
+  recordGymTarget(next,incoming.settings.gymTarget);
+  if(incoming.program.id){
+    for(const k of ['goalWeightKg','rotationWeeks'])next.settings[k]=incoming.settings[k];
+    adoptTraining(next,{id:incoming.program.id,upperIndex:incoming.templates.findIndex(t=>t.id===incoming.program.upperTemplateId)});
+  }else next.program={...newProgram(next.settings),targets:next.program.targets};
+  StorageDB.migrate(next);
+  return next;
 }
 
 // Build a preview without touching the live document. Stable IDs survive renames,
@@ -1190,10 +1376,10 @@ function shiftDay(day, n) {
   return localDayKey(date);
 }
 
-function logicalDay(t = Date.now()) {
+function logicalDay(t = Date.now(), settings = db.settings) {
   const date = new Date(t);
   const key = localDayKey(date);
-  return date.getTime() < Date.parse(key + 'T' + db.settings.dayResetsAt)
+  return date.getTime() < Date.parse(key + 'T' + settings.dayResetsAt)
     ? shiftDay(key, -1) : key;
 }
 
@@ -1284,6 +1470,56 @@ function growthStats(day=logicalDay()) {
     growth:targets.length?sum*100/targets.length:null};
 }
 
+// Calendar distances use the stored labels. A daylight-saving change is still one day.
+const dayGap=(day,prior)=>(Date.parse(day+'T00:00:00Z')-Date.parse(prior+'T00:00:00Z'))/86400000;
+function gymTargetFor(day, fallback=db.settings.gymTarget){
+  const week=weekStart(day);
+  if(week===weekStart())return db.settings.gymTarget;
+  let effective;
+  for(const row of db.program?.targets||[])
+    if(row.weekStart<=week&&(!effective||row.weekStart>effective.weekStart))effective=row;
+  return effective?.target??fallback;
+}
+function weekStreak(day=logicalDay()){
+  const totals=new Map();
+  for(const w of db.workouts)if(w.endedAt){
+    const week=weekStart(w.day);
+    totals.set(week,(totals.get(week)||0)+1);
+  }
+  let streak=0;
+  for(let week=shiftDay(weekStart(day),-7);totals.has(week);week=shiftDay(week,-7)){
+    const target=gymTargetFor(week,null);
+    if(target==null||totals.get(week)<Math.max(2,target-1))break;
+    streak++;
+  }
+  return streak;
+}
+function trainingDecision(day=logicalDay()){
+  const counts=new Map();
+  for(const w of db.workouts)if(w.endedAt&&w.day<=day)counts.set(w.day,(counts.get(w.day)||0)+1);
+  function decide(key){
+    const start=weekStart(key),target=gymTargetFor(key),daysLeft=7-dayGap(key,start);
+    let sessions=0;
+    for(let d=start;d<=key;d=shiftDay(d,1))sessions+=counts.get(d)||0;
+    const left=target-sessions;
+    const yesterday=counts.has(shiftDay(key,-1)),two=yesterday&&counts.has(shiftDay(key,-2));
+    const reason=counts.has(key)?'today':db.days[key]?.restDay?'chosen':left<=0?'target':
+      two?'two':yesterday&&left<daysLeft?'space':'next';
+    const kind=reason==='today'?'done':reason==='next'?'train':'rest';
+    // Maximum attainable under the two-day rule, without suggesting a double.
+    let possible=sessions,run=two?2:yesterday?1:0;
+    for(let n=0;n<daysLeft;n++){
+      if((n===0&&kind!=='train')||run===2)run=0;
+      else {run++;possible++;}
+    }
+    return {kind,reason,sessions,target,possible,unreachable:possible<target};
+  }
+  const result=decide(day),yesterday=shiftDay(day,-1);
+  if(db.activeWorkout)return {...result,kind:'resume',reason:'active',missed:false};
+  result.missed=result.kind==='train'&&yesterday>=db.program?.startedOn&&decide(yesterday).kind==='train';
+  return result;
+}
+
 function weeklyScore(day = logicalDay()) {
   const start = weekStart(day), end = shiftDay(start, 7);
   const settings = db.settings;
@@ -1308,7 +1544,7 @@ function weeklyScore(day = logicalDay()) {
     elapsed += Math.max(0, Date.parse(workout.endedAt) - Date.parse(workout.startedAt));
   }
   const basics = days ? met * 100 / (5 * days) : null;
-  const training = Math.min(100, sessions * 100 / settings.gymTarget);
+  const training = Math.min(100, sessions * 100 / gymTargetFor(day));
   const {growth}=growthStats(day);
   const scores=[basics,training,growth].filter(x=>x!==null);
   // Keep full precision across all components until the final display.
@@ -1384,7 +1620,7 @@ function h(tag,attrs,...children){
     else if(key==='style' && typeof val==='object')Object.assign(el.style,val);
     else el.setAttribute(key,String(val));
   }
-  if((tag==='input'&&['text','search','url'].includes(el.type))||tag==='textarea'){
+  if((tag==='input'&&['text','search'].includes(el.type))||tag==='textarea'){
     if(el.maxLength<0)el.maxLength=240;
     const tidy=e=>{
       if(e.isComposing)return;
@@ -1548,7 +1784,7 @@ function readLink(box){
   return box.reportValidity()?link:null;
 }
 // Train. Workouts are the sole source of training credit and Fitness time.
-const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estimatedMinutes, workoutSummary} = (() => {
+const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, sessionPlan, estimatedMinutes, workoutSummary} = (() => {
   const small = (...text) => h('span','small muted', ...text);
   const chip = (text, mode = '') => h('span', 'tr-chip ' + mode, text);
   const counted = (n, noun) => n + ' ' + noun + (n === 1 ? '' : 's');
@@ -1559,7 +1795,7 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
   const doneCount = w => workSets(w).filter(s => s.done).length;
   const minutes = w => Math.max(0,Math.round((Date.parse(w.endedAt) - Date.parse(w.startedAt))/60000));
   const timeSummary = w => (minutes(w) || '<1')+' min';
-  const latest = () => db.workouts.slice().sort((a,b) => Date.parse(b.startedAt)-Date.parse(a.startedAt));
+  const latest = () => db.workouts.slice().reverse().sort((a,b) => Date.parse(b.startedAt)-Date.parse(a.startedAt));
   const weighted = x => !x.timed && !x.bodyweight;
   const score = (s,x) => x.timed ? s.seconds : x.bodyweight ? s.reps : s.weight * (1 + s.reps/30);
   const setText = (s,x,unit) => x.timed ? counted(s.seconds,'second') : x.bodyweight
@@ -1593,59 +1829,255 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
       ['Push', 'Chest press', 'Shoulder press', 'Chest fly', 'Triceps extension'],
       ['Pull', 'Pull-up', 'Dumbbell row', 'Reverse fly', 'Hammer curl'],
       ['Legs', 'Goblet squat', 'Leg curl', 'Step-up', 'Calf raise']
-    ].map(([name, ...moves]) => rec({name, items:moves.map(title => {
+    ].map(([name, ...moves]) => rec({name, active:true, items:moves.map(title => {
       const ex = rec({name:title, bodyweight:title === 'Pull-up'});
       exercises.push(ex);
-      return {exerciseId:ex.id,sets:3};
+      return prescription({exerciseId:ex.id,sets:3});
     })}));
     return {exercises,templates};
   }
 
   // Budget for getting set up, lifting and resting. Twelve sets take about 45 min.
   function estimatedMinutes(t) {
-    return Math.max(5,Math.round(t.items.reduce((sum,x) => sum + x.sets * 3 + 2,0)/5)*5);
+    // A paired round shares one rest interval. Each movement still has its own log.
+    const total=t.items.reduce((sum,x,n)=>{
+      const rounds=x.pairedWithPrevious&&n ? Math.min(t.items[n-1].sets,x.sets) : 0;
+      return sum + x.sets*3 + 2 - rounds*2;
+    },0);
+    return Math.max(5,Math.round(total/5)*5);
   }
   function nextTemplate() {
     const last = latest().find(w => itemById(db.templates,w.templateId));
     const prev = last ? db.templates.findIndex(t => t.id === last.templateId) : -1;
-    return db.templates[(prev + 1) % db.templates.length];
+    for(let n=1;n<=db.templates.length;n++){
+      const candidate=db.templates[(prev+n)%db.templates.length];
+      if(candidate.active!==false)return candidate;
+    }
+    return null;
+  }
+  // Snapshot effective sets when the user starts. A discarded session does not
+  // advance rotation or consume a comeback, and a reset never rewrites a plan.
+  function sessionPlan(t,minimum=false,day=logicalDay()){
+    const last=latest().find(w=>w.endedAt&&w.day<=day);
+    const gap=last?dayGap(day,last.day):0;
+    const reduction=gap>=14?20:gap>=5?10:0;
+    const rampup=db.program?.adoptedWeek===weekStart(day)&&day>=db.program.startedOn;
+    const flags=[];
+    if(rampup)flags.push('rampup');
+    if(reduction)flags.push('comeback');
+    if(minimum)flags.push('minimum');
+    const {sessions,target}=trainingDecision(day);
+    if(sessions>=target)flags.push('bonus');
+    const items=(minimum?t.items.slice(0,3):t.items).map(ref=>({
+      ...ref,fullSets:ref.sets,
+      sets:rampup||minimum?2:reduction&&ref.sets>2?ref.sets-1:ref.sets
+    }));
+    return {items,flags,reduction};
+  }
+  const flagLabels={rampup:'Ramp-up',minimum:'Minimum',comeback:'Comeback',bonus:'Bonus',deload:'Deload'};
+  const flagsView=w=>w.flags?.length?h('div','tr-title',w.flags.map(f=>chip(flagLabels[f],'tr-neutral'))):null;
+  function weekDots(day){
+    const start=weekStart(day);
+    const trained=new Set(db.workouts.filter(w=>w.endedAt).map(w=>w.day));
+    return h('div',{'class':'tr-week','aria-label':'Workouts this week'},
+      ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((label,n)=>{
+        const key=shiftDay(start,n),done=trained.has(key);
+        return h('span',{class:done?'tr-trained':'','aria-label':label+(done?', trained':', no session'),
+          'aria-current':key===day?'date':null},label,h('i',{'aria-hidden':'true'}));
+      }));
+  }
+  function trainCard(next,current,history,recap){
+    const day=logicalDay(),d=trainingDecision(day),streak=weekStreak(day);
+    const chosen=d.reason==='chosen',bonus=d.reason==='target';
+    const train=d.kind==='train'&&next,plan=train&&sessionPlan(next);
+    const short=train&&sessionPlan(next,true);
+    const message={chosen:'You chose a rest day.',target:'Week done. Your next workout can wait.',
+      two:'You trained on both of the last two days.',space:'You trained yesterday. There’s room to rest today.'};
+    const title=current?'Resume: '+current.name:d.kind==='done'?'Done':train?'Train: '+next.name:
+      d.kind==='rest'?'Rest':'Create a workout';
+    const good=Math.max(2,d.target-1);
+    return h('section','card stack tr-today',
+      h('div','between',small('Today'),streak>0&&small(streak+'-week streak')),
+      h('h2',null,title),
+      current&&small(doneCount(current)+' of '+workSets(current).length+' sets done'),
+      d.kind==='done'&&history.filter(w=>w.day===day&&w.id!==recap?.id).map(w=>small(workoutSummary(w))),
+      d.kind==='done'&&recap&&recap.day===day&&small('Workout #'+db.workouts.length+' · '+timeSummary(recap)),
+      d.kind==='rest'&&muted(message[d.reason]),
+      train&&flagsView(plan),
+      train&&small(counted(plan.items.length,'exercise')+' · '+counted(plan.items.reduce((n,x)=>n+x.sets,0),'set')+' · about '+estimatedMinutes(plan)+' min'),
+      train&&plan.reduction>0&&small('First session back. Suggested loads are '+plan.reduction+'% lighter before rounding.'),
+      train&&d.unreachable&&muted(d.possible>=good?good+' of '+d.target+' still counts as a good week.':'Every session counts.'),
+      current&&action('play','Resume',()=>go('workout'),'primary wide'),
+      train&&h('div','pair',action('play','Start',()=>startWorkout(next.id),'primary'),
+        btn('Rest day',()=>logDay(x=>x.restDay=true,'Rest day saved'),'soft')),
+      train&&h('div','tr-short',d.missed&&h('strong',null,'The 20-minute version counts'),
+        listRow('Minimum workout',counted(short.items.length,'exercise')+' · '+counted(short.items.length*2,'set')+' · ~'+estimatedMinutes(short)+' min',()=>startWorkout(next.id,true))),
+      chosen&&btn('Change',()=>logDay(x=>x.restDay=false,'Rest day cleared'),'soft wide'),
+      bonus&&next&&btn('Bonus workout · '+next.name,()=>startWorkout(next.id),'soft wide'),
+      d.kind==='rest'&&next&&!bonus&&small('Next up · '+next.name+' · Start anytime from Rotation.'),
+      weekDots(day));
   }
   function workoutSummary(w) {
     return w.name + ' · ' + counted(doneCount(w),'set') + ' · ' + timeSummary(w);
   }
 
-  // Use one previous session, preserving original set numbers on partially recorded days.
-  function previous(move,unit) {
-    const exerciseId = move.exerciseId || move.id;
+  const compatible=(a,b)=>a.exerciseId===(b.exerciseId||b.id)&&!!a.timed===!!b.timed&&!!a.bodyweight===!!b.bodyweight;
+  // Actual comparisons include recovery days. For prescribing only, skip
+  // deloads and comebacks, and preserve empty positions on partial logs.
+  function sessions(move,unit,eligible=false) {
+    const results=[];
     for (const w of latest()) {
-      const x = w.items.find(i => i.exerciseId === exerciseId && !!i.timed === !!move.timed &&
-        i.bodyweight === move.bodyweight && !i.skipped && i.sets.some(s => s.done));
-      if (x) return x.sets.map(s => {
-        if (!s.done) return null;
-        return x.timed ? {seconds:s.seconds} : {weight:convert(s.weight,w.unit,unit),reps:s.reps};
-      });
+      if(eligible&&w.flags?.some(f=>f==='comeback'||f==='deload'))continue;
+      const x=w.items.find(i=>compatible(i,move)&&!i.skipped&&i.sets.some(s=>s.done));
+      if(!x)continue;
+      const sets=x.sets.map(s=>!s.done?null:x.timed?{seconds:s.seconds}:
+        {weight:eligible?kg(s.weight,w.unit):convert(s.weight,w.unit,unit),reps:s.reps});
+      results.push({sets,flags:w.flags||[],planned:x.plannedSets||sets.length});
+      if(!eligible||results.filter(r=>!r.flags.includes('rampup')).length>=3)break;
     }
-    return [];
+    return results;
   }
-  function makeItem(ref,unit) {
-    const ex = exercise(ref.exerciseId);
-    const history = previous(ex,unit);
-    return {
-      exerciseId:ex.id,name:ex.name,bodyweight:ex.timed ? false : ex.bodyweight,timed:!!ex.timed,skipped:false,
-      sets:Array.from({length:ref.sets},(_,n) => newSet(ex,history[n]))
-    };
+  function previous(move,unit) {
+    return sessions(move,unit)[0]?.sets||[];
+  }
+  const boundedWeight=n=>Math.min(9999.99,Math.max(0,Math.round(n*100)/100));
+  const loadInUnit=(mass,unit)=>boundedWeight(convert(mass,'kg',unit));
+  const roundLoad=(mass,step,down=false)=>(down?Math.floor(mass/step+1e-8):Math.round(mass/step+1e-8))*step;
+  function makeItem(ref,unit,reduction=0){
+    const ex=exercise(ref.exerciseId);
+    const {repMin,repMax,increment}=prescription(ref);
+    const list=sessions(ex,'kg',true),last=list[0],values=last?.sets||[],done=values.filter(Boolean);
+    const timed=!!ex.timed,bodyweight=!!ex.bodyweight;
+    const item={exerciseId:ex.id,name:ex.name,timed,bodyweight,skipped:false,
+      repMin,repMax,increment,plannedSets:ref.fullSets||ref.sets,sets:[]};
+    if(ref.pairedWithPrevious)item.pairedWithPrevious=true;
+    const missed=row=>row.sets.some(s=>s&&s.reps<repMin);
+    const misses=list.filter(row=>!row.flags.includes('rampup')).slice(0,3);
+    const reset=misses.length===3&&misses.every(missed)&&!last.flags.includes('rampup');
+    const complete=!!last&&values.every(Boolean)&&done.length>=Math.max(last.planned,item.plannedSets);
+    const up=complete&&done.every(s=>s.reps>=repMax);
+    const low=done.some(s=>s.reps<repMin);
+    let reason;
+    const legacySeconds=timed&&repMin===8&&repMax===12&&increment===2.5;
+    if(timed){
+      reason=!done.length?'Log your time in seconds.':done.every(s=>s.seconds>=repMax)&&!legacySeconds?
+        'Top of your range — hold a steady time.':'Aim for 10 more seconds, within your range.';
+    }else if(!done.length){
+      reason=bodyweight?'Start with '+repMin+' reps.':'Pick a weight you could lift for '+repMax+' reps with 2–3 to spare.';
+    }else if(bodyweight&&complete&&done.every(s=>s.reps>repMax)){
+      reason='Add weight or switch to the harder alternate';
+    }else if(up&&!bodyweight){
+      reason='Up '+loadInUnit(increment,unit)+' '+unit+' — you hit '+repMax+' on every set';
+    }else if(reset){
+      reason=bodyweight?'Reset — build back to '+repMin+' reps':'Reset — lighter, then build back';
+    }else if(low){
+      reason='Hold — get every set to '+repMin;
+    }else if(!complete){
+      reason='Keep your last values and complete the remaining sets.';
+    }else{
+      reason=(bodyweight?'Aim to beat ':'Same weight — beat ')+done.map(s=>s.reps).join(', ');
+    }
+    if(reduction&&weighted(ex)&&done.length)reason='Comeback — '+reduction+'% lighter, rounded down to your step.';
+    item.reason=reason;
+    for(let n=0;n<ref.sets;n++){
+      const prior=values[n];
+      // For a missing position only the load is carried over. No previous
+      // rep count or comparison is invented for that position.
+      const base=prior??done[done.length-1];
+      if(timed){
+        const ceiling=legacySeconds?86400:repMax;
+        const seconds=prior?Math.max(prior.seconds,Math.min(ceiling,prior.seconds+10)):
+          (legacySeconds?30:repMin);
+        item.sets.push({seconds:Math.min(86400,seconds),done:false});
+        continue;
+      }
+      if(!base){
+        item.sets.push({weight:0,reps:repMin,done:false,...(bodyweight?{}:{blank:true})});
+        continue;
+      }
+      let weight=base.weight, reps=prior?.reps??repMin;
+      if(!bodyweight&&up){
+        weight+=increment; reps=repMin;
+      }else if(reset){
+        if(!bodyweight)weight=Math.min(weight,roundLoad(weight*.9,increment));
+        reps=repMin;
+      }else if(low){
+        reps=Math.max(repMin,reps);
+      }else if(complete&&prior){
+        reps=Math.min(999,reps>=repMax?(bodyweight&&up&&reps===repMax?reps+1:reps):reps+1);
+      }
+      if(reduction&&!bodyweight)weight=roundLoad(weight*(1-reduction/100),increment,true);
+      const set={weight:bodyweight?0:loadInUnit(weight,unit),reps,done:false};
+      if(!bodyweight&&up&&!reduction&&set.weight>loadInUnit(base.weight,unit))set.raisedTo=set.weight;
+      item.sets.push(set);
+    }
+    return item;
   }
 
+  // Compare in the workout's displayed unit so a rounded conversion is a tie.
+  function bestBefore(w,move){
+    let best=null;
+    const index=db.workouts.findIndex(session=>session.id===w.id);
+    for(const [n,session] of db.workouts.entries()){
+      if(session.id===w.id||session.startedAt>w.startedAt||
+         (index>=0&&session.startedAt===w.startedAt&&n>=index))continue;
+      for(const x of session.items){
+        if(x.skipped||!compatible(x,move))continue;
+        for(const s of x.sets)if(s.done){
+          const value=score(weighted(x)?{...s,weight:convert(s.weight,session.unit,w.unit)}:s,x);
+          if(best===null||value>best)best=value;
+        }
+      }
+    }
+    return best;
+  }
+  const higher=(scoreNow,best)=>best!=null&&scoreNow>best+1e-9;
+  function records(w,i){
+    const result=new Set();
+    if(i.skipped)return result;
+    let best=bestBefore(w,i);
+    for(const s of i.sets)if(s.done){
+      const value=score(s,i);
+      if(higher(value,best))result.add(s);
+      if(best===null||value>best)best=value;
+    }
+    return result;
+  }
+  function recordLines(w){
+    return w.items.flatMap(i=>Array.from(records(w,i),s=>
+      h('div','tr-title',chip('PR','tr-green'),small(i.name+' · '+setText(s,i,w.unit)))));
+  }
+  let justFinished=null;
+  function finishedCard(w){
+    if(!w)return null;
+    return h('section','card stack tr-recap',
+      h('div','between',h('div','tr-label',small('Workout #'+db.workouts.length),h('strong',null,workoutSummary(w))),
+        ib('close','Dismiss summary',()=>{justFinished=null;render();})),flagsView(w),recordLines(w));
+  }
+  function howTo(i){
+    const x=exercise(i.exerciseId),link=externalLink(x?.link);
+    if(!x?.cues?.length&&!link)return null;
+    return h('details','tr-how',h('summary',null,'How to'),
+      x.cues?.length?h('ul',null,x.cues.map(line=>h('li',null,line))):null,link);
+  }
+  function workoutPlan(w,x){
+    const t=db.templates.find(t=>t.id===w.templateId),slot=t?.items.find(r=>r.exerciseId===w.items[position]?.exerciseId);
+    const alt=slot?.alternatePlans?.find(a=>a.exerciseId===x.id);
+    const specific=alt||t?.items.find(r=>r.exerciseId===x.id)||
+      db.templates.flatMap(t=>t.items).find(r=>r.exerciseId===x.id);
+    return prescription({exerciseId:x.id,...(x.timed?{repMin:30,repMax:60,increment:10}:{}),...specific});
+  }
   let position = 0;
-  function startWorkout(templateId) {
-    if (db.activeActivity) return Activity.beforeWorkout(() => startWorkout(templateId));
+  function startWorkout(templateId,minimum=false) {
+    if (db.activeActivity) return Activity.beforeWorkout(() => startWorkout(templateId,minimum));
     if (!db.activeWorkout) {
       const template = itemById(db.templates,templateId);
-      if (!template) return;
+      if (!template || template.active===false) return;
       const unit = db.settings.unit, day = logicalDay();
+      const plan=sessionPlan(template,minimum,day);
       const workout = rec({
-        day,templateId,name:template.name,startedAt:iso(),endedAt:null,unit,
-        items:template.items.map(i => makeItem(i,unit))
+        day,templateId,name:template.name,flags:plan.flags,reduction:plan.reduction,startedAt:iso(),endedAt:null,unit,
+        items:plan.items.map(i => makeItem(i,unit,plan.reduction))
       });
       position = 0;
       if (!change(() => {
@@ -1653,6 +2085,7 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
         if (db.days[day]?.restDay) Object.assign(db.days[day],{restDay:false,updatedAt:iso()});
       })) return;
     }
+    justFinished=null;
     go('workout');
   }
 
@@ -1666,11 +2099,11 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
       db.templates.map((t,n) => h('div','tr-plan',
         btn([
           h('span','tr-index',String(n+1).padStart(2,'0')),
-          h('span','tr-label',h('span','tr-title',t.name,t.id === next?.id ? chip('Next') : null),
-            small(counted(t.items.length,'exercise'),' · ~',estimatedMinutes(t),' min')),
+          h('span','tr-label',h('span','tr-title',t.name,!t.active ? chip('Inactive') : t.id === next?.id ? chip('Next') : null),
+            small(counted(t.items.length,'exercise'),' · ~',estimatedMinutes(t.active?sessionPlan(t):t),' min')),
           ic('edit',18)
         ],() => editTemplate(t),'tr-open',{'aria-label':'Edit '+t.name+' workout'}),
-        !current && ib('play','Start '+t.name,() => startWorkout(t.id),t.id === next?.id ? 'primary tr-play' : 'soft tr-play')
+        !current && t.active && ib('play','Start '+t.name,() => startWorkout(t.id),t.id === next?.id ? 'primary tr-play' : 'soft tr-play')
       ))
     );
   }
@@ -1683,7 +2116,7 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
     function more() {
       const slice = history.slice(n,n+20);
       n += slice.length;
-      slice.forEach(w => list.append(listRow(w.name,prettyDate(w.day)+' · '+counted(doneCount(w),'set'),() => review(w),small(timeSummary(w)))));
+      slice.forEach(w => list.append(listRow(w.name,prettyDate(w.day)+' · '+counted(doneCount(w),'set')+(w.flags?.length?' · '+w.flags.map(f=>flagLabels[f]).join(' · '):''),() => review(w),small(timeSummary(w)))));
       if(n < history.length) list.append(btn('Show more',e => {e.currentTarget.remove(); more();},'plain wide'));
     }
     more();
@@ -1693,28 +2126,26 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
     const next = nextTemplate(), current = db.activeWorkout, history = latest();
     const target = db.settings.gymTarget;
     const {sessions,fitnessMinutes:fitness} = weeklyScore();
+    const recap=!current&&history.find(w=>w.id===justFinished);
     return h('div','stack tr-home',
+      finishedCard(recap),trainCard(next,current,history,recap),
       h('section','card stack',
         h('div','between',
           h('div','tr-label',small('Sessions this week'), h('strong','tr-big',sessions,h('span','muted',' / '+target))),
           h('div','tr-label tr-right',small('Fitness'),h('strong','tr-big',Math.floor(fitness/60) ? Math.floor(fitness/60)+' h ' : '',(fitness%60)+' min'))),
         completion(sessions,target)),
-      current && h('div','card between',
-        h('div','tr-label',h('strong',null,current.name),small(doneCount(current)+' of '+workSets(current).length+' sets done')),
-        action('play','Resume',() => go('workout'),'primary')),
       h('div','between tr-heading',h('h2',null,'Rotation'),action('plus','Template',() => editTemplate(),'plain')),
       next ? openPlanList(next,current) : btn('Create a template',() => editTemplate(),'primary'),
       h('div','between tr-heading',h('h2',null,'History'),action('history','Exercises',allExercises,'plain')),
       history.length ? historyList(history) :
-        h('div','card stack tr-empty',small('Finish a workout to see your sets and time here.'),
-          current ? btn('Resume workout',() => go('workout'),'soft wide')
-            : next ? btn('Start '+next.name,() => startWorkout(next.id),'soft wide') : btn('Add template',() => editTemplate()))
+        h('div','card stack tr-empty',small('Finish a workout to see your sets and time here.'))
     );
   }
 
 
   // Editing a template never mutates a workout that is already in progress.
-  function exercisePicker(title,usedIds,pick) {
+  function exercisePicker(title,usedIds,pick,extras=[]) {
+    const available = [...db.exercises, ...extras];
     const search = h('input',{type:'search',placeholder:'Search or name a new exercise','aria-label':'Exercise name',maxLength:50});
     const body = h('input',{type:'checkbox'});
     const timed = h('input',{type:'checkbox'});
@@ -1725,7 +2156,7 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
       h('label','row tr-option',timed,'Timed · seconds only'),
       action('plus','Create exercise',() => {
         const name = cleanText(search.value,50);
-        if (!name || db.exercises.some(x => x.name.toLowerCase() === name.toLowerCase())) {
+        if (!name || available.some(x => x.name.toLowerCase() === name.toLowerCase())) {
           search.focus(); return;
         }
         closeSheet();
@@ -1733,7 +2164,7 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
       }));
     function refresh() {
       const query = search.value.trim().toLowerCase();
-      const matches = db.exercises.filter(x => x.name.toLowerCase().includes(query))
+      const matches = available.filter(x => x.name.toLowerCase().includes(query))
         .sort((a,b) => a.name.localeCompare(b.name));
       addNew.hidden = !query || matches.some(x => x.name.toLowerCase() === query);
       choices.replaceChildren(...matches.map(x => {
@@ -1749,46 +2180,127 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
     sheet(title,search,addNew,choices);
   }
   function editTemplate(old,seed) {
-    const draft = old ? structuredClone(old) : rec({name:'',items:seed ? [{exerciseId:seed.id,sets:3}] : []});
-    // New exercises stay local to this editor until Save.
-    const extras = [];
+    const newSlot = x => prescription({exerciseId:x.id,sets:3,...(x.timed ? {repMin:30,repMax:60,increment:10} : {})});
+    const draft = old ? structuredClone(old) : rec({name:'',active:true,items:seed ? [newSlot(seed)] : []});
+    const extras = [], notes = new Map(), items = draft.items;
+    const getExercise = id => exercise(id) || itemById(extras,id);
+    const selected = () => items.flatMap(i => [i.exerciseId,...i.alternates]);
+    const paired = new Map();
+    items.forEach((i,n) => { if(i.pairedWithPrevious) paired.set(i,items[n-1]); });
     const name = h('input',{type:'text',required:true,value:draft.name,maxLength:50,placeholder:'Workout name'});
     const rows = h('div','tr-list'), estimate = h('span','small muted');
     const order = h('select',null,...Array.from({length:db.templates.length + (old ? 0 : 1)},(_,i) =>
       h('option',{value:String(i)}, 'Position '+(i+1))));
     order.value = String(old ? db.templates.findIndex(t => t.id === old.id) : db.templates.length);
     const add = action('plus','Add exercise',() => {
-      if (draft.items.length >= 40) return;
-      exercisePicker('Add exercise',draft.items.map(i => i.exerciseId),(x,newEntry) => {
-        if (newEntry) {
-          const existing = extras.find(e => e.name.toLowerCase() === x.name.toLowerCase());
-          if (existing) {
-            if (draft.items.some(i => i.exerciseId === existing.id)) return toast('Exercise already added');
-            x = existing;
-          } else extras.push(x);
-        }
-        draft.items.push({exerciseId:x.id,sets:3});
+      if (items.length >= 40) return;
+      exercisePicker('Add exercise',selected(),(x,fresh) => {
+        if (fresh) extras.push(x);
+        items.push(newSlot(x));
         refresh();
-      });
+      },extras);
     },'soft wide');
     const save = btn('Save template',() => {
       draft.name = cleanText(name.value,50);
       if (!draft.name) { name.focus(); name.reportValidity(); return; }
-      if (!draft.items.length) return toast('Add at least one exercise');
+      if (!items.length) return toast('Add at least one exercise');
+      if (db.templates.some(t => t.id !== draft.id && t.name.toLowerCase() === draft.name.toLowerCase())) {
+        name.focus(); return toast('Choose a different workout name');
+      }
       draft.updatedAt = iso();
+      const used = new Set(selected());
       if (change(() => {
-        db.exercises.push(...extras.filter(e => draft.items.some(i => i.exerciseId === e.id)));
+        db.exercises.push(...extras.filter(e => used.has(e.id)));
+        for (const [id,changes] of notes) {
+          if (used.has(id)) Object.assign(exercise(id),changes,{updatedAt:iso()});
+        }
         db.templates = db.templates.filter(t => t.id !== draft.id);
         db.templates.splice(+order.value,0,draft);
       },old ? 'Template updated' : 'Template added')) closeSheets();
     },'primary wide');
+
+    // Prescription belongs to this slot. Guidance follows the exercise across templates.
+    // Each nested sheet works on a draft until the outer template is saved.
+    function editSlot(slot) {
+      const pending = new Map(), ids = slot.alternates.slice();
+      const plans = new Map(slot.alternatePlans.map(a => [a.exerciseId,a]));
+      function configure(ref,main) {
+        const x = getExercise(ref.exerciseId), source = pending.get(x.id) || notes.get(x.id) || x;
+        const units = x.timed ? 'seconds' : 'reps';
+        const min = numberInput(ref.repMin,1,999), max = numberInput(ref.repMax,1,999);
+        const increment = weighted(x) && numberInput(ref.increment,.25,50,.01);
+        const role = main && optionList([['main','Main'],['accessory','Accessory'],['core','Core']],slot.role);
+        const cues = Array.from({length:3},(_,n) => h('input',{type:'text',maxLength:120,
+          'aria-label':'Cue '+(n+1),placeholder:'Cue '+(n+1),value:source.cues?.[n] || ''}));
+        const link = linkField(source.link);
+        const alternatives = h('div','tr-list');
+        function drawAlternates() {
+          alternatives.replaceChildren(...ids.map((id,n) => {
+            const alt = getExercise(id);
+            const ref = plans.get(id) || {exerciseId:id,
+              repMin:alt.timed ? 30 : x.timed ? 8 : slot.repMin,
+              repMax:alt.timed ? 60 : x.timed ? 12 : slot.repMax,
+              increment:alt.timed ? 10 : x.timed ? 2.5 : slot.increment};
+            return h('div','row tr-alt',
+              btn([h('span','tr-label',h('strong',null,alt.name),small(trackingLabel(alt))),ic('edit',16)],
+                () => configure(ref,false),'tr-open',{'aria-label':'Edit alternate '+alt.name}),
+              n>0 && ib('up','Move '+alt.name+' earlier',() => {
+                ids.splice(n-1,0,ids.splice(n,1)[0]); drawAlternates();
+              }),
+              ib('close','Remove alternate '+alt.name,() => {ids.splice(n,1);drawAlternates();}));
+          }));
+        }
+        const addAlternate = () => exercisePicker('Add alternate',
+          [...items.filter(i => i !== slot).flatMap(i => [i.exerciseId,...i.alternates]),slot.exerciseId,...ids],
+          (alt,fresh) => {
+            if (fresh) extras.push(alt);
+            ids.push(alt.id);
+            drawAlternates();
+          },extras);
+        if (main) drawAlternates();
+        const accept = () => {
+          if (!min.reportValidity() || !max.reportValidity() || (increment && !increment.reportValidity())) return;
+          if (+min.value > +max.value) { max.focus(); return toast('Maximum must be at least the minimum'); }
+          const url = readLink(link);
+          if (url === null) return;
+          const lines = cues.map(c => cleanText(c.value,120)).filter(Boolean);
+          if (JSON.stringify(lines) !== JSON.stringify(source.cues || []) || url !== (source.link || ''))
+            pending.set(x.id,{cues:lines,link:url});
+          const values = {exerciseId:x.id,repMin:+min.value,repMax:+max.value,increment:increment ? +increment.value : ref.increment};
+          if (!main) {
+            plans.set(x.id,values);
+            closeSheet(); drawMainAlternates(); return;
+          }
+          Object.assign(slot,values,{role:role.value,alternates:ids,alternatePlans:ids.map(id=>plans.get(id)).filter(Boolean)});
+          for (const [id,data] of pending) if (id===x.id || ids.includes(id)) notes.set(id,data);
+          closeSheet(); refresh();
+        };
+        if(main) drawMainAlternates = drawAlternates;
+        sheet(x.name,
+          h('div','pair',field('Min '+units,min),field('Max '+units,max)),
+          increment && field('Increment (kg)',increment),
+          x.timed && muted('Time increases in 10-second steps.'),
+          main && field('Role',role),
+          h('div','stack tr-cues',h('strong',null,'How to'),muted('Optional guidance shared wherever you use this exercise.'),
+            cues,field('Link (optional)',link)),
+          main && h('div','stack tr-cues',h('strong',null,'Alternates'),alternatives,
+            action('plus','Add alternate',addAlternate,'soft wide')),
+          btn(main ? 'Apply exercise' : 'Apply alternate',accept,'primary wide'),
+          muted('Save the template to keep these changes.'));
+      }
+      let drawMainAlternates;
+      configure(slot,true);
+    }
+
     function refresh() {
-      const items = draft.items;
+      items.forEach((i,n) => {
+        if (i.pairedWithPrevious && (!n || paired.get(i) !== items[n-1])) delete i.pairedWithPrevious;
+      });
       estimate.textContent = '~'+estimatedMinutes(draft)+' min';
       add.disabled = items.length >= 40;
       save.disabled = !items.length;
       rows.replaceChildren(...items.map((i,n) => {
-        const x = exercise(i.exerciseId) || itemById(extras,i.exerciseId);
+        const x = getExercise(i.exerciseId);
         const move = delta => { items.splice(n + delta,0,items.splice(n,1)[0]); refresh(); };
         const up = ib('up','Move '+x.name+' up',() => move(-1)), down = ib('down','Move '+x.name+' down',() => move(1));
         up.disabled = n === 0;
@@ -1797,21 +2309,29 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
         const plus = ib('plus','One more set of '+x.name,() => {i.sets++; refresh();});
         minus.disabled = i.sets <= 1;
         plus.disabled = i.sets >= 20;
+        const details = [i.repMin+'–'+i.repMax+(x.timed?' s':' reps'),i.role];
+        if(weighted(x)) details.push('+'+i.increment+' kg');
+        if(i.alternates.length) details.push(counted(i.alternates.length,'alternate'));
+        if(i.pairedWithPrevious) details.push('Paired with previous');
         return h('div','tr-editor-row',
-          h('div','between',h('div','tr-label',h('strong',null,x.name),x.timed && small('Timed · seconds')),
-            ib('close','Remove '+x.name,() => {items.splice(n,1); refresh();})),
           h('div','between',
+            btn([h('span','tr-label',h('strong',null,x.name),small(details.join(' · '))),ic('edit',17)],
+              () => editSlot(i),'tr-open',{'aria-label':'Edit '+x.name}),
+            ib('close','Remove '+x.name,() => {items.splice(n,1); refresh();})),
+          h('div','between tr-counters',
             h('div','tr-group',minus,small(counted(i.sets,'set')),plus),
             h('div','tr-group',up,down)));
       }));
       if (!items.length) rows.append(small('Add your first exercise below.'));
     }
     refresh();
+    const canDelete = old && old.id !== db.program.upperTemplateId && db.templates.some(t => t.id !== old.id && t.active);
     sheet(old ? 'Edit template' : 'New template',
       field('Name',name),field('Rotation',order),
+      !draft.active && muted('Saved outside your active rotation.'),
       h('div','between',h('strong',null,'Exercises'),estimate),
       rows,add,save,
-      old && db.templates.length > 1 ? action('trash','Delete template',() => {
+      canDelete ? action('trash','Delete template',() => {
         if (change(() => { db.templates = db.templates.filter(t => t.id !== old.id); },'Template deleted')) closeSheets();
       },'plain danger') : null);
   }
@@ -1839,7 +2359,7 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
       sessions.push(listRow(setText(best,move,w.unit),prettyDate(w.day)+' · '+counted(done.length,'set'),() => review(w)));
     });
     if (sessions.length) return sheet(x.name,small('Best set per session'),h('div','tr-list',sessions));
-    const plan = db.templates.find(t => t.items.some(i => i.exerciseId === id));
+    const plan = db.templates.find(t => t.active && t.items.some(i => i.exerciseId === id));
     sheet(x.name,small('Complete a set and finish the workout to see your best efforts.'),
       db.activeWorkout ? btn('Return to workout',() => {closeSheets(); go('workout');},'primary')
       : plan ? btn('Start '+plan.name,() => {closeSheets(); startWorkout(plan.id);},'primary')
@@ -1869,7 +2389,7 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
       });
     }
     sheet(w.name,small(prettyDate(w.day)+' · '+counted(doneCount(w),'set')),
-      field('Minutes',time),body,
+      flagsView(w),recordLines(w),field('Minutes',time),body,
       btn('Save changes',() => {
         if (!time.reportValidity()) return;
         for (const {s,weight,key,amount} of edits) {
@@ -1911,10 +2431,13 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
     if (!swap && w.items.length >= 40) return;
     exercisePicker(swap ? 'Swap exercise' : 'Add exercise',w.items.map(i => i.exerciseId),(x,fresh) => {
       if (w !== db.activeWorkout) return;
-      const count = swap ? w.items[position].sets.length : 3;
+      const reduced=w.flags?.some(f=>['rampup','comeback','minimum'].includes(f));
+      const count=swap?w.items[position].sets.length:reduced?2:3;
       const success = updateWorkout(() => {
         if (fresh) db.exercises.push(x);
-        const item = makeItem({exerciseId:x.id,sets:count},w.unit);
+        const item=makeItem({...workoutPlan(w,x),sets:count,
+          fullSets:swap?w.items[position].plannedSets||count:3,
+          pairedWithPrevious:!!(swap&&w.items[position].pairedWithPrevious)},w.unit,w.reduction||0);
         if (swap) w.items[position] = item;
         else position = w.items.push(item)-1;
         if (!doneCount(w)) db.activeTimer = null;
@@ -1922,22 +2445,30 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
       if (success) window.scrollTo(0,0);
     });
   }
-  function setRow(w,i,s,n,last) {
+  function setRow(w,i,s,n,last,rows) {
     const label = 'Set '+(n+1);
-    const badge = h('span','tr-chip tr-best');
+    const badges=h('div','tr-results');
     let weightInput;
-    function compare() {
-      const beat = last && score(s,i) > score(last,i);
-      badge.hidden = !s.done || !!last && !beat;
-      badge.textContent = last ? 'Beat it' : 'First time';
-      badge.classList.toggle('tr-green',!!beat);
+    function compare(){
+      badges.replaceChildren();
+      if(!s.done||i.skipped)return;
+      if(weighted(i)&&s.raisedTo!=null&&s.weight===s.raisedTo&&s.reps>=i.repMin)
+        badges.append(chip('New weight','tr-neutral'));
+      if(last&&higher(score(s,i),score(last,i)))badges.append(chip('Beat last time','tr-green tr-best'));
+      if(records(w,i).has(s))badges.append(chip('PR','tr-green'));
+      if(!last&&!badges.childElementCount)badges.append(chip('First time','tr-neutral'));
     }
+    rows.push(compare);
     compare();
     function stepper(key) {
-      const isWeight = key === 'weight', delta = isWeight ? 2.5 : i.timed ? 5 : 1;
+      const isWeight = key === 'weight', delta = isWeight ? loadInUnit(i.increment||2.5,w.unit) : i.timed ? 5 : 1;
       const min = isWeight ? 0 : 1, cap = isWeight ? 9999.99 : i.timed ? 86400 : 999;
       const input = numberField(label+' '+key,s[key],min,cap,isWeight ? .01 : 1);
-      if (isWeight) weightInput = input;
+      if (isWeight) {
+        weightInput=input;
+        if(s.blank)input.value='';
+        input.placeholder='—';
+      }
       const minus = ib('minus',label+' decrease '+key,() => bump(-delta));
       const plus = ib('plus',label+' increase '+key,() => bump(delta));
       function size() {
@@ -1946,8 +2477,11 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
         plus.disabled = s[key] >= cap;
       }
       function persist(value) {
-        if (s[key] !== value && !updateWorkout(() => { s[key] = value; },null,false)) return false;
-        compare();
+        if ((s[key] !== value || (isWeight&&s.blank)) && !updateWorkout(() => {
+          s[key] = value;
+          if(isWeight)delete s.blank;
+        },null,false)) return false;
+        if(s.done)rows.forEach(refresh=>refresh());
         return true;
       }
       function bump(amount) {
@@ -1957,10 +2491,13 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
       }
       input.addEventListener('focus',() => input.select());
       input.addEventListener('input',() => {
-        if (input.validity.valid) persist(input.valueAsNumber);
+        if (isWeight&&!s.done&&!input.value&&!input.validity.badInput) {
+          updateWorkout(()=>{s.weight=0;s.blank=true;},null,false);
+        }else if(input.validity.valid)persist(input.valueAsNumber);
         size();
       });
       input.addEventListener('blur',() => {
+        if(isWeight&&s.blank){input.value='';size();return;}
         if (!input.validity.valid) toast(isWeight ? 'Use 0 to 9999.99 for weight' :
           i.timed ? 'Use 1 to 86,400 whole seconds' : 'Use 1 to 999 reps');
         input.value = String(s[key]);
@@ -1980,6 +2517,7 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
     const toggle = () => {
       if (i.timed && !(Number.isSafeInteger(s.seconds) && s.seconds > 0 && s.seconds <= 86400))
         return toast('Use 1 to 86,400 whole seconds');
+      if(!s.done&&weighted(i)&&s.blank){weightInput.focus();return toast('Enter the weight you used');}
       if (!i.timed && s.reps < 1) return toast('Enter at least one rep');
       if (!s.done && weighted(i) && checkWeight(w,i,s)) {
         return sheet('Is '+s.weight+' '+w.unit+' right?',small(i.name+' · '+label),
@@ -1993,11 +2531,10 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
       h('div','tr-set-title',
         h('strong',null,label),
         small(last ? 'Last '+setText(last,i,w.unit) : 'No past set'),
-        badge,
         btn(ic('check',21),toggle,'tr-check'+(s.done ? ' tr-done' : ''),{
           role:'checkbox','aria-checked':String(s.done),'aria-label':label+' complete'
         })),
-      h('div','tr-pair',weighted(i) && stepper('weight'),stepper(i.timed ? 'seconds' : 'reps')));
+      badges,h('div','tr-pair',weighted(i) && stepper('weight'),stepper(i.timed ? 'seconds' : 'reps')));
   }
   function finish(w,discard=false) {
     if (!discard && doneCount(w) === 0) return toast('Complete a set to finish');
@@ -2010,6 +2547,7 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
         db.activeWorkout = null;
         db.activeTimer = null;
       },discard ? 'Workout discarded' : 'Workout saved')) {
+        justFinished=discard?null:w.id;
         closeSheets();
         go('train');
       }
@@ -2031,7 +2569,7 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
       position = Math.max(0,w.items.findIndex(i => !i.skipped && i.sets.some(s => !s.done)));
     }
     position = Math.max(0,Math.min(position,w.items.length-1));
-    const i = w.items[position], last = previous(i,w.unit);
+    const i = w.items[position], last = previous(i,w.unit), rows=[];
     const finished = doneCount(w), total = workSets(w).length;
     const prev = ib('back','Previous exercise',() => showPosition(position-1));
     const next = ib('chevron','Next exercise',() => showPosition(position+1));
@@ -2045,28 +2583,37 @@ const {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estima
       const n = i.sets.length;
       if (n < 20) {
         const seed = last[n] || i.sets[n-1];
-        i.sets.push(newSet(i,seed));
+        const added=newSet(i,seed);
+        if(weighted(i)&&(!seed||seed.blank))added.blank=true;
+        i.sets.push(added);
       }
     },'Set added');
     const nextOpen = w.items.findIndex((x,n) => n !== position && !x.skipped && x.sets.some(s => !s.done));
     const remaining = nextOpen >= 0 && !i.sets.some(s => !s.done && !i.skipped);
     return h('div','stack tr-live',
+      flagsView(w),
       h('div','row tr-progress',small(finished+' / '+total+' sets'),completion(finished,total)),
       h('section','card tr-active',
         h('div','tr-nav',prev,
           btn([small('Exercise '+(position+1)+' of '+w.items.length),h('strong',null,i.name)],() => chooseItem(w),'tr-swap'),
           next),
+        i.repMin&&h('div','tr-prescription',
+          small(i.sets.length+' '+(i.sets.length===1?'set':'sets')+' · '+i.repMin+'–'+i.repMax+(i.timed?' s':' reps')),
+          i.reason&&h('p','tr-reason',i.reason)),
+        (i.pairedWithPrevious||w.items[position+1]?.pairedWithPrevious)&&
+          muted('Paired with '+w.items[position+(i.pairedWithPrevious?-1:1)]?.name+' · Share the rest between rounds.'),
+        howTo(i),
         h('div','tr-tools',action('history','History',() => exerciseHistory(i),'plain'),
           action('swap','Swap',() => modifyExercise(w,true),'plain'),action(i.skipped?'reset':'skip',i.skipped?'Restore':'Skip',toggleSkip,'plain')),
         i.skipped ? h('p','muted tr-skipped','Skipped for this workout')
-          : i.sets.map((s,n) => setRow(w,i,s,n,last[n])),
+          : i.sets.map((s,n) => setRow(w,i,s,n,last[n],rows)),
         !i.skipped && i.sets.length < 20 && action('plus','Add set',addSet,'plain wide')),
       remaining && btn('Next · '+w.items[nextOpen].name,() => showPosition(nextOpen),'primary wide'),
       btn('Finish workout',() => finish(w),remaining ? 'soft wide' : 'primary wide',{disabled:!finished}),
       w.items.length < 40 && action('plus','Add exercise',() => modifyExercise(w,false),'soft wide'),
       action('trash','Discard workout',() => finish(w,true),'plain danger wide'));
   }
-  return {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, estimatedMinutes, workoutSummary};
+  return {trainDefaults, trainView, workoutView, startWorkout, nextTemplate, sessionPlan, estimatedMinutes, workoutSummary};
 })();
 
 const partNames={before:'Before work',work:'At work',after:'After work'};
@@ -2144,7 +2691,7 @@ function scheduleForm(first=false){
       if(!validShift(next))next.dayResetsAt=next.wakeTime;
     }
     if(!validShift(next))return toast('Your day must start before you leave, then you get home before the next reset.');
-    if(first)initialize({...db,settings:next});
+    if(first)initialize({...db,settings:next,program:newProgram(next)});
     else if(change(()=>{db.settings=next;},'Schedule saved'))closeSheet();
   };
   sheet(first?'Set up by hand':'Your schedule',
@@ -2176,33 +2723,66 @@ function targetsForm(){
       if(!bodyWeight.reportValidity())return;
       for(const input of Object.values(inputs))if(!input.reportValidity())return;
       if(change(()=>{
-        for(const [key,input] of Object.entries(inputs))s[key]=+input.value;
+        if(+inputs.gymTarget.value!==s.gymTarget)recordGymTarget(db,+inputs.gymTarget.value);
+        for(const [key,input] of Object.entries(inputs))if(key!=='gymTarget')s[key]=+input.value;
         s.bodyWeightKg=bodyWeight.value===''?null:+bodyWeight.value;
         s.unit=unit.value;s.restSeconds=+rest.value;
       },'Targets saved'))closeSheet();
     },'primary wide'),
     btn([ic('file',18),'Load training from starter file'],pickTraining,'plain wide'));
 }
-// For existing installations and restored backups, update only the requested
-// training settings and rotation. Never replace the daily log or history.
 function pickTraining(){
-  pickJSON(input=>{
-    const incoming=fromStarter(input),s=incoming.settings;
-    if(!input.training||s.bodyWeightKg==null)throw Error('Choose a starter file with workouts and body weight.');
-    sheet('Update training',
-      h('strong',null,s.bodyWeightKg+' kg · '+s.proteinTarget+' g protein · '+s.gymTarget+' workouts per week'),
-      h('p',null,incoming.templates.map(x=>x.name).join(' · ')),
-      h('p',null,'These templates will replace your current rotation. Your saved sessions, check-ins and any workout in progress will stay intact.'),
-      muted('Export a backup first if you want to keep a copy of your current templates.'),
-      btn('Apply training settings',()=>{
-        if(change(()=>{
-          installTraining(db,input.training);
-          for(const key of ['bodyWeightKg','proteinTarget','gymTarget'])db.settings[key]=s[key];
-          StorageDB.migrate(db);
-        },'Training updated'))closeSheets();
-      },'primary wide'),
-      btn('Cancel',closeSheet,'plain wide'));
-  });
+  pickJSON(previewTrainingStarter);
+}
+function previewTrainingStarter(input){
+  if(!input?.training)throw Error('Choose a starter file with workouts.');
+  const incoming=fromStarter(input),managed=!!incoming.program.id;
+  if(managed&&db.program.id===incoming.program.id){
+    return sheet('Update training',h('strong',null,'Programme already installed'),
+      muted('Your edits, current week and weekly target will stay the same.'),
+      btn('Done',closeSheet,'primary wide'));
+  }
+  const selections=[],matching=[];
+  const group=(records,existing,title)=>{
+    const keys=new Set(records.map(trainingKey));
+    const candidates=existing.filter(x=>!keys.has(trainingKey(x)));
+    const unmatched=[];
+    for(const item of records){
+      if(existing.some(old=>trainingKey(old)===trainingKey(item))){matching.push(item.name);continue;}
+      const possible=candidates.filter(x=>!!x.timed===!!item.timed&&!!x.bodyweight===!!item.bodyweight);
+      if(!possible.length){unmatched.push(muted(item.name+' · New'));continue;}
+      const choice=optionList([['','Create new'],...possible.map(x=>[x.id,x.name])],'');
+      selections.push([item.id,choice]);
+      unmatched.push(field(item.name,choice));
+    }
+    return unmatched.length?h('details',null,
+      h('summary',{style:{padding:'13px 0'}},title+' · '+unmatched.length+' new'),
+      h('div','stack',muted('If a name changed, choose its old name to keep the same history.'),unmatched)):null;
+  };
+  const templates=group(incoming.templates,db.templates,'Match workouts'),
+    moves=group(incoming.exercises,db.exercises,'Match exercises');
+  const apply=()=>{
+    let next;
+    try{
+      const links=new Map(selections.map(([id,select])=>[id,select.value]).filter(([,value])=>value));
+      next=planTrainingImport(db,incoming,links);
+    }catch(err){return failure('Check the matches.',err);}
+    if(next&&change(()=>{db=next;},'Training updated'))closeSheets();
+  };
+  sheet('Update training',
+    h('strong',null,'Weekly target · '+db.settings.gymTarget+' → '+incoming.settings.gymTarget+' sessions'),
+    h('div','stack',incoming.templates.map((t,i)=>h('div',null,
+      h('strong',null,(i+1)+'. '+t.name),!t.active&&h('span','small accent',' · Inactive'),
+      muted(t.items.length+' exercises · ~'+estimatedMinutes(t)+' min at full volume')))),
+    managed&&muted('The first week uses two sets per exercise until the next Monday reset.'),
+    managed&&incoming.settings.goalWeightKg!==null&&muted('Programme goal · '+incoming.settings.goalWeightKg+' kg'),
+    h('p',null,'This replaces your rotation. Your logs, current workout, body weight, nutrition and menus stay intact.'),
+    matching.length?h('details',null,h('summary',{style:{padding:'13px 0'}},'Matched by name · '+matching.length),
+      muted(matching.join(' · '))):null,
+    templates,moves,
+    muted('Export a backup first to keep a copy of your current templates.'),
+    btn('Apply training settings',apply,'primary wide'),
+    btn('Cancel',closeSheet,'plain wide'));
 }
 function editSupplement(old){
   const name=h('input',{type:'text',value:old?.name||'',required:true,maxLength:60,autocomplete:'off'}),
@@ -2260,7 +2840,7 @@ function settingsView(){
     group(AppLock.row(),rowAction('export','Export backup',backup===null?'No backup yet':'Last export · '+prettyDate(logicalDay(backup)),exportData),
       rowAction('file','Import backup','Review the contents before replacing data',pickBackup)),
     muted('Keep backups private. Clearing browser storage or changing the app address can remove access to your logs.'),
-    group(rowAction('info','About','Yoroku · 1.3.0',about)),
+    group(rowAction('info','About','Yoroku · 1.4.0',about)),
     muted(h('span',{id:'offlineStatus'},offlineStatus))
   ];
 }
@@ -2268,7 +2848,7 @@ function about(){
   sheet('About Yoroku',
     h('h2','row','Yoroku',h('span',{lang:'ja',class:'muted'},'夜録')),
     h('p',null,'Yoroku combines yoru (night) and kiroku (record).'),
-    muted('Phase 3 · Version 1.3.0'),
+    muted('Train · Version 1.4.0'),
     btn('Done',closeSheet,'primary wide'));
 }
 function pickGrowthStarter(){
@@ -2443,17 +3023,26 @@ function plates(){
       make('ellipse',{cx:144,cy:54,rx:4.5,ry:11,fill:'var(--accent)'})));
 }
 function gymCard(d,workouts){
-  const active=db.activeWorkout;
-  if(!active&&workouts.length)return btn([ic('check'),h('span','grow',workouts.map(workoutSummary).join(' · ')),ic('chevron')],()=>go('train'),'card trained');
-  if(!active&&d.restDay)return h('section','card between',heading('bed','Rest day'),btn('Change',()=>logDay(x=>x.restDay=false,'Rest day cleared'),'plain'));
+  const active=db.activeWorkout, decision=trainingDecision(),streak=weekStreak();
+  const week=decision.sessions+' of '+decision.target+' this week'+(streak?' · '+streak+'-week streak':'');
+  if(decision.kind==='done')return btn([ic('check'),h('span','tr-label',h('strong',null,'Done'),
+    h('span',null,workouts.map(workoutSummary).join(' · ')),h('span','small muted',week)),ic('chevron')],()=>go('train'),'card trained');
+  if(decision.kind==='rest'){
+    const chosen=d.restDay;
+    return h('section','card between',h('div','tr-label',heading('bed','Rest'),h('span','small muted',week)),
+      chosen?btn('Change',()=>logDay(x=>x.restDay=false,'Rest day cleared'),'plain'):btn('View plan',()=>go('train'),'plain'));
+  }
   const t=active||nextTemplate();
+  if(!t)return btn('Create a workout',()=>go('train'),'soft wide');
   const done=active&&active.items.filter(i=>!i.skipped).flatMap(i=>i.sets).filter(s=>s.done).length;
   return h('section','card gym stack',
-    h('div','gym-lead',h('div',null,h('span','small accent',active?'Workout in progress':'Next workout'),
-      h('h2',null,t.name),muted(active?done+(done===1?' set logged':' sets logged'):t.items.length+' exercises · ~'+estimatedMinutes(t)+' min')),plates()),
+    h('div','gym-lead',h('div',null,h('span','small accent',active?'Workout in progress':week),
+      h('h2',null,(active?'':'Train: ')+t.name),muted(active?done+(done===1?' set logged':' sets logged'):t.items.length+' exercises · ~'+estimatedMinutes(sessionPlan(t))+' min')),plates()),
     h('div',active?'row':'pair',
       btn([ic('play',18),active?'Resume':'Start'],()=>startWorkout(t.id),'primary wide'),
-      !active&&btn('Rest day',()=>logDay(x=>{x.restDay=true;},'Rest day saved'),'soft')));
+      !active&&btn('Rest day',()=>logDay(x=>{x.restDay=true;},'Rest day saved'),'soft')),
+    decision.missed&&h('div','tr-short',h('strong',null,'The 20-minute version counts'),
+      btn('Minimum workout · ~'+estimatedMinutes(sessionPlan(t,true))+' min',()=>startWorkout(t.id,true),'soft wide')));
 }
 function todayView(){
   const key=logicalDay(), d=db.days[key]||blankDay(),work=isWorkDay(),part=dayPart();
@@ -3484,6 +4073,7 @@ async function previewBackup(file,opener){
   const summary=[
     ['Days with check-ins',Object.values(incoming.days).filter(hasCheckIn).length],
     ['Workout templates',incoming.templates.length],['Saved workouts',incoming.workouts.length],
+    ...(incoming.weighIns.length||incoming.weeklyCheckIns.length?[['Weigh-ins',incoming.weighIns.length],['Weekly check-ins',incoming.weeklyCheckIns.length]]:[]),
     ['Unfinished workout',incoming.activeWorkout?'Yes':'No'],['Skills',incoming.pillars.length],
     ['Time entries',incoming.timeEntries.length],['Quick Wins',incoming.wins.length],
     ['Running activity',incoming.activeActivity?(privateView?'Yes':incoming.activeActivity.name):'None'],
