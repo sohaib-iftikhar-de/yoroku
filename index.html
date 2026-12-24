@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-i78OiKtJ/3rGHp3OckejQvLxwImhQ9QDP0wtfK70n6c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tLk9hV4wOruVm34u62rJfsILJmrCazQlt4+Ey54YjU8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E1014">
@@ -555,6 +555,89 @@ body:not(.modal):has(#activityBar) #messages{bottom:calc(142px + var(--safe))}
 .job-due .row-action{gap:8px}
 .job-due .row-action>svg:last-child{display:none}
 .job-due .soft{padding-inline:11px}
+.library{min-width:0;touch-action:pan-y pinch-zoom}
+#libraryTabs{display:flex;position:relative;overflow-x:auto;gap:.9rem;justify-content:space-between;scrollbar-width:none;touch-action:pan-x pan-y pinch-zoom;border-bottom:1px solid var(--line);margin:-10px 0 13px}
+.lib-tab{flex:none;min-width:48px;background:none;border-radius:0;border-bottom:2px solid transparent;color:var(--muted);font-size:.86rem;padding:4px 0;max-width:75%}
+.lib-tab[aria-selected=true]{border-color:var(--accent);color:var(--accent)}
+.lib-tab:focus-visible{outline-offset:-3px}
+.lib-search{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px;gap:10px}
+.lib-search label{position:relative;min-width:0}
+.lib-search input{border:none;padding-left:40px;background:var(--card)}
+.lib-search label svg{position:absolute;top:15px;left:12px;color:var(--muted)}
+.lib-square{padding:0}
+.lib-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:3px 0 6px}
+.lib-tools button{min-width:48px;padding:6px 0;font-weight:500;font-size:.86rem;gap:5px;color:var(--muted)}
+.lib-tools button:last-child{color:var(--accent);font-weight:650}
+.lib-category{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px;gap:4px}
+.lib-category button:first-child{justify-content:space-between;color:var(--text);text-align:start}
+.lib-options{border:none;margin:0;padding:0;min-width:0}
+.lib-options legend{padding:0;margin-bottom:6px;color:var(--muted);font-size:.875rem}
+.lib-chips{display:flex;gap:6px;flex-wrap:wrap}
+.lib-choice{min-width:48px;padding:8px 13px;font-size:.875rem;border:1px solid var(--line)}
+.lib-choice[aria-pressed=true]{background:var(--tint);color:var(--accent);border-color:var(--accent)}
+.lib-link{display:flex;align-items:center;min-height:48px;color:var(--accent)}
+.lib-items{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.lib-tile{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:16px;padding:10px;min-width:0}
+.lib-name,.lib-count{display:flex;flex-direction:column;align-items:stretch;text-align:start;padding:0;gap:2px;justify-content:center;background:none;min-width:48px}
+.lib-name{flex:1;overflow:hidden}
+.lib-name strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.32}
+.lib-count{max-width:48%;font-size:.84rem}
+.lib-count strong{font-size:.86rem}
+.library .empty{padding:2rem .5rem}
+@media(max-width:359px){.lib-tools button{font-size:.8rem}.lib-search{gap:6px}}
+.lib-art{position:relative;display:grid;isolation:isolate;place-items:center;overflow:hidden;width:100%;aspect-ratio:3/4;flex:none;border-radius:11px;color:white;background:#293b56;container-type:inline-size}
+.lib-art.palette-1{background:#53414e}.lib-art.palette-2{background:#195453}.lib-art.palette-3{background:#4b4369}.lib-art.palette-4{background:#74412c}
+.lib-art:before,.lib-art:after{content:"";position:absolute;z-index:-1}
+.lib-art:before{background:#ffffff24;width:90%;aspect-ratio:1;border-radius:50%;left:30%;top:-16%}
+.lib-art:after{background:#0003;inset:50% 0 0;clip-path:polygon(0 75%,40% 14%,58% 49%,83% 15%,100% 33%,100% 100%,0 100%)}
+.lib-art span{font:600 27cqw/1 Georgia,serif;text-shadow:0 2px 6px #0006}
+.lib-art img{width:100%;height:100%;inset:0;position:absolute;object-fit:cover}
+.lib-preview{width:78px;margin:auto}
+.lib-preview:not(:empty){margin-bottom:10px}
+.lib-photo input{padding:10px;width:100%;white-space:nowrap;text-overflow:ellipsis}
+.lib-photo [hidden]{display:none}
+.lib-list .lib-name{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:10px;justify-content:start}
+.lib-list .lib-art{border-radius:7px}
+.lib-list .lib-name .muted{display:block}
+.lib-grid,.lib-compact{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(6.4rem,100px)),1fr));gap:20px 12px}
+.lib-compact{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(5rem,82px)),1fr));gap:14px 8px}
+.lib-items:not(.lib-list) .lib-tile{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;background:none}
+.lib-items:not(.lib-list) .lib-name{flex:none;justify-content:start;gap:8px;border-radius:11px;font-size:.93rem}
+.lib-items:not(.lib-list) .lib-count{max-width:none;margin-top:auto}
+.lib-compact .lib-name strong{font-size:.8rem}
+.lib-pick{margin-bottom:12px}
+.lib-actions{display:grid;grid-template-columns:minmax(48px,1fr) 48px;align-items:center;min-width:96px;margin-top:auto}
+.lib-full{grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr));gap:9px}
+.lib-full button{padding:8px}
+.lib-actions .lib-count{width:100%;max-width:none;gap:1px}
+.lib-actions .lib-count strong{font-weight:600;font-size:.79rem}
+.lib-actions .lib-count span{font-weight:400;font-size:.74rem}
+.lib-plus{padding:0;background:none;justify-content:flex-end}
+.lib-plus span{background:var(--tint);color:var(--accent);min-width:32px;min-height:32px;display:grid;place-items:center;border-radius:10px}
+.lib-items .lib-actions{margin-top:auto}
+.lib-list .lib-actions{flex:0 0 38%;margin-bottom:auto}
+.lib-compact .lib-actions{grid-template-columns:minmax(48px,1fr);min-width:0}
+.lib-compact .lib-plus{justify-content:start}
+.lib-compact .lib-plus span{width:100%}
+.lib-check:not([hidden]){display:flex;gap:12px;align-items:center;min-height:48px}
+.lib-check input{flex:none}
+.lib-day{margin-top:10px;color:var(--accent);font-size:.9rem}
+.lib-event{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.lib-event>span{flex:none;max-width:48%}
+#libraryUndo{position:fixed;z-index:44;left:50%;transform:translateX(-50%);width:min(calc(100% - 28px),552px);bottom:calc(84px + var(--safe))}
+body:has(#activityBar) #libraryUndo{bottom:calc(164px + var(--safe))}
+body:has(#messages:not(:empty)) #libraryUndo{margin-bottom:70px}
+body.modal #libraryUndo{display:none}
+.lib-reading{gap:10px;min-width:0;scroll-margin:110px}
+.lib-reading .lib-art{width:64px}
+.lib-reading .track{margin:10px 0 5px}
+.lib-reading .track i{background:var(--good)}
+.lib-read-head{align-items:center;flex-wrap:wrap;gap:0 6px}
+.lib-read-head strong{min-width:0;font-size:1.02rem;line-height:1.3}
+.lib-read-head button{padding:0;font-size:.83rem}
+.lib-select{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;text-align:start}
+.lib-select strong{min-width:0}
+.menu-reading .lib-reading{padding:0 0 12px}
 </style>
 </head>
 <body>
@@ -804,8 +887,52 @@ const StorageDB = (() => {
     impulses: many(record({name, price: amount, status: name, unlockAt: iso}))
   };
 
+  const fixedKinds=['active','next','hold','completed'];
+  const fixedNames=['Active','Up Next','On Hold','Completed'];
+  const snapshotText=x=>name(x)&&x.length<=8192&&stripControls(x)===x;
+  const snapshot=x=>shape({name:snapshotText,type:snapshotText})(x)&&Object.keys(x).length===2;
+  const eventFields=shape({source:either('library','mihon','windDown','legacy'),
+    action:either('increment','exact','correction','legacy'),titleSnapshot:nullable(snapshot)});
+  function validEvent(row){
+    if(!eventFields(row))return false;
+    if(row.source==='legacy'||row.action==='legacy')return row.source==='legacy'&&row.action==='legacy'&&row.titleSnapshot===null;
+    return row.titleSnapshot!==null&&row.from!==row.to&&
+      (row.action==='increment'?row.to===row.from+1:row.action==='exact'?row.to>row.from:true);
+  }
+  function upgradeLibrary(data){
+    const seen=new Set(),occupied=new Set([...data.categories.map(c=>c.id),...data.titles.map(t=>t.categoryId)]);
+    for(const category of data.categories){
+      if(!fixedKinds.includes(category.kind)||seen.has(category.kind))category.kind='custom';
+      else seen.add(category.kind);
+    }
+    fixedKinds.forEach((kind,index)=>{
+      if(seen.has(kind))return;
+      const base='library-'+kind;
+      let candidate=base,n=1;
+      while(occupied.has(candidate))candidate=base+'-'+n++;
+      occupied.add(candidate);
+      data.categories.push({id:candidate,name:fixedNames[index],kind,createdAt:data.meta.createdAt,updatedAt:data.meta.createdAt});
+    });
+    for(const row of data.progressLog)Object.assign(row,{source:'legacy',action:'legacy',titleSnapshot:null});
+    Object.assign(data.settings,{libraryCategoryId:null,librarySort:'lastRead'});
+    data.schemaVersion=8;
+  }
+  function validateLibrary(data){
+    requireValid(data.categories.every(c=>c.kind==='custom'||fixedKinds.includes(c.kind))&&
+      fixedKinds.every(kind=>data.categories.filter(c=>c.kind===kind).length===1),'Library categories');
+    requireValid(shape({libraryCategoryId:nullable(id),librarySort:either('lastRead','title','rating','added')})(data.settings),'Library preferences');
+    if(data.settings.libraryCategoryId!==null&&!data.categories.some(c=>c.id===data.settings.libraryCategoryId))data.settings.libraryCategoryId=null;
+    requireValid(data.progressLog.every(validEvent),'Library progress');
+  }
   function migrate(source) {
-    if (!object(source) || ![1, 2, 3, 4, 5, 6, 7].includes(source.schemaVersion)) throw new Error('Unsupported Yoroku data version.');
+    if (!object(source) || ![1, 2, 3, 4, 5, 6, 7, 8].includes(source.schemaVersion)) throw new Error('Unsupported Yoroku data version.');
+    source=structuredClone(source);
+    if(source.schemaVersion===8){
+      requireValid(Array.isArray(source.progressLog)&&source.progressLog.every(validEvent),'Library progress');
+      requireValid(shape({libraryCategoryId:nullable(id),librarySort:either('lastRead','title','rating','added')})(source.settings),'Library preferences');
+      requireValid(source.settings.libraryCategoryId===null||stripControls(source.settings.libraryCategoryId)===source.settings.libraryCategoryId,'Library selection');
+      requireValid(Array.isArray(source.categories)&&source.categories.every(c=>c&&(fixedKinds.includes(c.kind)||c.kind==='custom')),'Library categories');
+    }
     cleanRecords(source);
     if(object(source.meta)&&(!iso(source.meta.lastBackupAt)||Date.parse(source.meta.lastBackupAt)>Date.now()))source.meta.lastBackupAt=null;
     let data = source;
@@ -884,49 +1011,158 @@ const StorageDB = (() => {
       requireValid(!running.pillarId || (skills.has(running.pillarId) && skills.get(running.pillarId).kind !== 'fitness'), 'running skill');
       requireValid(!running.blockId || data.blocks.some(b => b.id === running.blockId), 'running block');
     }
-    // Only promote a valid document. On load the next ordinary save persists the upgrade.
-    if (data !== source) Object.assign(source, data);
-    return source;
-  }
-
-  let group = 'original', lastValue;
-  function load() {
-    lastValue = localStorage.getItem(key);
-    if (lastValue === null) { group = 'original'; return null; }
-    const data = JSON.parse(lastValue);
-    const stored = data?.meta?.coverGroup ?? 'original';
-    requireValid(stored === 'original' || (string(stored) && /^[a-f0-9-]{36}$/.test(stored)), 'cover storage');
-    if (object(data?.meta)) delete data.meta.coverGroup;
-    migrate(data);
-    group = stored;
+    if(data.schemaVersion===7)upgradeLibrary(data);
+    requireValid(data.schemaVersion===8,'schema version');
+    validateLibrary(data);
     return data;
   }
 
-  function commit(data, nextGroup) {
-    if (data.schemaVersion !== 7) migrate(data);
-    const raw = JSON.stringify({...data, meta: {...data.meta, coverGroup: nextGroup}});
-    const current = localStorage.getItem(key);
-    if (lastValue !== undefined && current !== lastValue)
-      throw new Error('Yoroku changed in another window. Reopen before editing.');
-    localStorage.setItem(key, raw);
-    group = nextGroup;
-    lastValue = raw;
+  let group='original',lastValue,pending=null,revision=0,committed=null;
+  const stages=new Map(),held=new Map();
+  // Allow an exact Undo of a removed legacy title, including its originally
+  // unmatched category or counts that predate the stricter entry rules.
+  let removedTitle=null;
+  // The key is private to one UI inverse. Only successful commits issue a
+  // receipt, and only the exact transition back can use it.
+  let countUndos=new WeakMap();
+  const pair=(bucket,coverId)=>JSON.stringify([bucket,coverId]);
+  const unlocked=()=>typeof AppLock==='undefined'||!AppLock.locked;
+  function assertCurrent(token){
+    if(!unlocked())throw Error('Unlock Yoroku and retry.');
+    if(token!==revision||lastValue===undefined||localStorage.getItem(key)!==lastValue)
+      throw Error('Yoroku changed in another window. Reopen before editing.');
+  }
+  function clearHeld(){
+    removedTitle=null;
+    countUndos=new WeakMap();
+    for(const hold of held.values())clearTimeout(hold.timer);
+    held.clear();
+  }
+  function load(){
+    const raw=localStorage.getItem(key);
+    if(raw!==lastValue)clearHeld();
+    revision++;
+    pending=null;committed=null;lastValue=raw;
+    if(raw===null){group='original';return null;}
+    const source=JSON.parse(raw),stored=source?.meta?.coverGroup??'original';
+    requireValid(stored==='original'||(string(stored)&&/^[a-f0-9-]{36}$/.test(stored)),'cover storage');
+    if(object(source?.meta))delete source.meta.coverGroup;
+    const data=migrate(source);
+    group=stored;
+    committed=structuredClone(data);
+    if(source.schemaVersion<8)pending={source,prepared:structuredClone(data),group:stored,revision};
+    for(const stage of stages.values())if(stage.provisional&&stage.bucket===group&&!stage.busy&&!data.titles.some(t=>t.coverId===stage.id))discardCover(stage).catch(()=>{});
+    return data;
+  }
+  function checkEdits(data,undo){
+    const receipt=countUndos.get(undo);
+    let correction;
+    const previous=new Map((committed?.titles||[]).map(t=>[t.id,t]));
+    const categories=new Map(data.categories.map(c=>[c.id,c.kind]));
+    for(const old of committed?.categories||[]){
+      if(old.kind!=='custom')requireValid(categories.get(old.id)===old.kind,'fixed category');
+      else if(categories.has(old.id))requireValid(categories.get(old.id)==='custom','custom category');
+      else requireValid(!committed.titles.some(t=>t.categoryId===old.id),'nonempty category');
+    }
+    for(const title of data.titles){
+      const old=previous.get(title.id);
+      if(!old&&removedTitle&&removedTitle.until>=Date.now()&&
+         JSON.stringify(title)===removedTitle.snapshot)continue;
+      if(!old||old.categoryId!==title.categoryId)requireValid(categories.has(title.categoryId),'title category');
+      if(!old||old.current!==title.current||old.total!==title.total){
+        const valid=title.total===null||(title.total>=1&&title.total>=title.current);
+        if(!valid)requireValid(old&&receipt&&receipt.group===group&&
+          receipt.after===JSON.stringify(old)&&receipt.before===JSON.stringify(title),'title total');
+        if(old&&old.total!==null&&(old.total<1||old.current>old.total))
+          correction={group,before:JSON.stringify(old),after:JSON.stringify(title)};
+      }
+      if(title.coverId&&old?.coverId!==title.coverId){
+        const k=pair(group,title.coverId),stage=stages.get(k);
+        requireValid(committed?.titles.some(t=>t.coverId===title.coverId)||held.has(k)||
+          (stage?.verified&&stage.revision===revision&&(!stage.titleId||stage.titleId===title.id)),'unverified cover');
+      }
+    }
+    return correction;
+  }
+  function commit(input,nextGroup,token=revision,decision=null,replacement=false,{remember,undo}={}){
+    assertCurrent(token);
+    if(pending&&decision!==pending)throw Error('Back up before upgrading. Choose how to continue first.');
+    if(decision&&(!pending||decision.group!==group||decision.revision!==token))throw Error('Reopen Yoroku before upgrading.');
+    const data=migrate(input);
+    requireValid(data.schemaVersion===8,'committed version');
+    const correction=!replacement&&!decision&&input.schemaVersion===8&&checkEdits(data,undo);
+    const raw=JSON.stringify({...data,meta:{...data.meta,coverGroup:nextGroup}});
+    const snapshot=structuredClone(data);
+    assertCurrent(token);
+    const displaced=new Set();
+    if(!replacement&&!decision&&group===nextGroup&&committed){
+      for(const title of committed.titles)if(title.coverId)displaced.add(title.coverId);
+      for(const title of data.titles)displaced.delete(title.coverId);
+    }
+    localStorage.setItem(key,raw);
+    if(undo)countUndos.delete(undo);
+    if(object(remember)&&correction)countUndos.set(remember,correction);
+    if(replacement)clearHeld();
+    else if(committed&&committed.titles.length===snapshot.titles.length+1){
+      const ids=new Set(snapshot.titles.map(t=>t.id));
+      const removed=committed.titles.find(t=>!ids.has(t.id));
+      if(removed)removedTitle={snapshot:JSON.stringify(removed),until:Date.now()+10000};
+    }
+    lastValue=raw;group=nextGroup;committed=snapshot;pending=null;revision++;
+    for(const title of data.titles)if(title.coverId){
+      const k=pair(group,title.coverId);
+      stages.delete(k);
+      const hold=held.get(k);
+      if(hold){clearTimeout(hold.timer);held.delete(k);}
+    }
+    for(const coverId of displaced){
+      const k=pair(group,coverId);
+      held.set(k,{bucket:group,id:coverId});
+      retireCover(coverId);
+    }
+    return data;
+  }
+  function save(data,options){
+    const saved=commit(data,group,revision,null,false,options);
+    if(data.schemaVersion!==8)Object.assign(data,saved);
+    else data.settings.libraryCategoryId=saved.settings.libraryCategoryId;
+    return saved;
+  }
+  function approveUpgrade(token){
+    const decision=pending;
+    if(!decision||decision.revision!==token)throw Error('Reopen Yoroku before upgrading.');
+    return commit(decision.prepared,decision.group,token,decision);
+  }
+  function checkUpgrade(token){
+    assertCurrent(token);
+    if(!pending||pending.revision!==token||pending.group!==group)throw Error('Reopen Yoroku before upgrading.');
   }
 
   let connection;
   async function transaction(mode, run) {
     if (!connection) {
-      connection = new Promise((resolve, reject) => {
+      const forget=()=>{if(connection===opening)connection=null;};
+      const opening = new Promise((resolve, reject) => {
         const req = indexedDB.open(key, 1);
-        req.onupgradeneeded = () => req.result.createObjectStore('covers');
+        let blocked=false;
+        req.onblocked=()=>{
+          blocked=true;forget();
+          reject(Error('Cover storage is blocked. Close the other tab and retry.'));
+        };
+        req.onupgradeneeded = () => {
+          if(blocked){req.transaction.abort();return;}
+          req.result.createObjectStore('covers');
+        };
         req.onsuccess = () => {
           const db = req.result;
-          db.onversionchange = () => { db.close(); connection = null; };
-          db.onclose = () => { connection = null; };
+          if(blocked){db.close();return;}
+          db.onversionchange = () => { db.close(); forget(); };
+          db.onclose = forget;
           resolve(db);
         };
         req.onerror = () => reject(req.error);
-      }).catch(err => { connection = null; throw err; });
+      }).catch(err => {forget();throw err;});
+      connection=opening;
     }
     const db = await connection;
     return new Promise((resolve, reject) => {
@@ -939,80 +1175,221 @@ const StorageDB = (() => {
     });
   }
   const keys = bucket => IDBKeyRange.bound([bucket], [bucket, []]);
-  const clear = bucket => transaction('readwrite', store => store.delete(keys(bucket)));
   const dataURL = blob => new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
     reader.onerror = () => reject(reader.error);
+    reader.onabort = () => reject(Error('Cover reading was interrupted. Retry.'));
     reader.readAsDataURL(blob);
   });
   async function verifyImage(blob) {
     requireValid(blob instanceof Blob && /^image\/(png|jpeg|webp|avif)$/.test(blob.type), 'cover format');
-    const image = await createImageBitmap(blob);
-    image.close();
+    requireValid(blob.size>0&&blob.size<=100*1024*1024,'cover size');
+    const bytes=new Uint8Array(await blob.slice(0,32).arrayBuffer());
+    const marker=String.fromCharCode(...bytes);
+    const format=blob.type.split('/')[1];
+    requireValid(format==='png'?marker.startsWith('\x89PNG\r\n\x1a\n'):
+      format==='jpeg'?bytes[0]===255&&bytes[1]===216&&bytes[2]===255:
+      format==='webp'?marker.startsWith('RIFF')&&marker.slice(8,12)==='WEBP':
+      marker.slice(4,8)==='ftyp'&&/avi[fs]/.test(marker.slice(8)),'cover contents');
+    const image=await createImageBitmap(blob);
+    try{requireValid(image.width>0&&image.height>0,'cover dimensions');}finally{image.close();}
   }
-  async function putCover(coverId, blob) {
-    requireValid(id(coverId), 'cover ID');
+  async function verifyRow(bucket,row){
+    const saved=await transaction('readonly',store=>store.get([bucket,row.id]));
+    requireValid(saved?.id===row.id&&saved.blob instanceof Blob&&saved.blob.type===row.blob.type&&saved.blob.size===row.blob.size,'stored cover');
+    const a=new Uint8Array(await saved.blob.arrayBuffer()),b=new Uint8Array(await row.blob.arrayBuffer());
+    requireValid(a.every((v,i)=>v===b[i]),'stored cover bytes');
+  }
+  function live(bucket,coverId){
+    if(bucket!==group||lastValue===undefined||localStorage.getItem(key)!==lastValue)return true;
+    return !!committed?.titles.some(t=>t.coverId===coverId);
+  }
+  async function discardCover(stage){
+    if(!stage)return false;
+    const k=pair(stage.bucket,stage.id);
+    if(stages.get(k)!==stage||stage.busy||live(stage.bucket,stage.id))return false;
+    await transaction('readwrite',store=>{
+      if(stages.get(k)===stage&&!stage.busy&&!live(stage.bucket,stage.id))return store.delete([stage.bucket,stage.id]);
+    });
+    if(stages.get(k)===stage)stages.delete(k);
+    return true;
+  }
+  // putCover is the historical direct insert. Only stageCover creates a
+  // provisional row that must stay out of exports until a title is saved.
+  async function putCover(coverId,blob,titleId=null,provisional=false){
+    requireValid(id(coverId),'cover ID');
+    const bucket=group,token=revision,k=pair(bucket,coverId);
+    assertCurrent(token);
+    if(pending)throw Error('Finish upgrading before changing covers.');
+    if(typeof blob==='string'){
+      const match=/^data:(image\/(?:png|jpeg|webp|avif));base64,(.*)$/s.exec(blob);
+      requireValid(match,'cover format');
+      const decoded=atob(match[2]);
+      requireValid(btoa(decoded)===match[2],'cover encoding');
+      blob=new Blob([Uint8Array.from(decoded,c=>c.charCodeAt(0))],{type:match[1]});
+    }
     await verifyImage(blob);
-    await transaction('readwrite', store => store.put({id: coverId, blob}, [group, coverId]));
+    assertCurrent(token);
+    const stage={id:coverId,bucket,revision:token,titleId,provisional,busy:true,verified:false};
+    await transaction('readwrite',store=>{
+      assertCurrent(token);
+      return store.add({id:coverId,blob},[bucket,coverId]);
+    });
+    stages.set(k,stage);
+    try{
+      await verifyRow(bucket,{id:coverId,blob});
+      assertCurrent(token);
+      stage.verified=true;stage.busy=false;
+      return stage;
+    }catch(error){stage.busy=false;await discardCover(stage).catch(()=>{});throw error;}
   }
-  async function getCover(coverId) {
-    const row = await transaction('readonly', store => store.get([group, coverId]));
-    return row?.blob;
+  async function stageCover(blob,titleId=null){
+    if(titleId!==null)requireValid(id(titleId),'cover title');
+    return putCover(crypto.randomUUID(),blob,titleId,true);
   }
-  const deleteCover = coverId => transaction('readwrite', store => store.delete([group, coverId]));
+  function commitCover(stage,data,titleId){
+    requireValid(stage&&stages.get(pair(group,stage.id))===stage&&stage.bucket===group&&stage.verified&&!stage.busy,'cover stage');
+    assertCurrent(stage.revision);
+    const title=data.titles.find(t=>t.id===titleId);
+    requireValid(title&&(!stage.titleId||stage.titleId===titleId)&&title.coverId===stage.id,'cover title');
+    return save(data);
+  }
+  async function getCover(coverId){
+    const bucket=group;
+    const row=await transaction('readonly',store=>store.get([bucket,coverId]));
+    return bucket===group?row?.blob:undefined;
+  }
+  function retireCover(coverId){
+    const bucket=group,k=pair(bucket,coverId),hold=held.get(k);
+    if(!hold||live(bucket,coverId)||pending||stages.has(k))return false;
+    if(hold.timer)return true;
+    hold.timer=setTimeout(async()=>{
+      if(held.get(k)!==hold)return;
+      try{
+        await transaction('readwrite',store=>{
+          if(held.get(k)===hold&&!live(bucket,coverId)&&unlocked()&&!pending)
+            return store.delete([bucket,coverId]);
+        });
+      }catch{
+        // If cleanup cannot prove ownership, leave the bytes in place.
+      }finally{if(held.get(k)===hold)held.delete(k);}
+    },10000);
+    return true;
+  }
+  const deleteCover=coverId=>discardCover(stages.get(pair(group,coverId)));
 
   function checkReferences(data, covers) {
     const ids = new Set(covers.map(c => c.id));
     requireValid(data.titles.every(t => !t.coverId || ids.has(t.coverId)), 'missing cover');
   }
-  async function exportBackup(db) {
-    const data = migrate(structuredClone(db));
-    const rows = await transaction('readonly', store => store.getAll(keys(group)));
-    checkReferences(data, rows);
-    const covers = [];
-    for (const row of rows) covers.push({id: row.id, dataURL: await dataURL(row.blob)});
-    return {format: 'yoroku-backup', version: 1, exportedAt: new Date().toISOString(), data, covers};
+  async function portableBackup(data,bucket,token,original=false){
+    assertCurrent(token);
+    if(object(data.meta))delete data.meta.coverGroup;
+    const rows=await transaction('readonly',store=>store.getAll(keys(bucket)));
+    assertCurrent(token);
+    const referenced=new Set(original?[]:data.titles.map(t=>t.coverId).filter(Boolean));
+    const included=rows.filter(row=>{
+      const k=pair(bucket,row.id);
+      return original||referenced.has(row.id)||(!stages.get(k)?.provisional&&!held.has(k));
+    });
+    if(!original)checkReferences(data,included);
+    const covers=[];
+    for(const row of included){
+      covers.push({id:row.id,dataURL:await dataURL(row.blob)});
+      assertCurrent(token);
+    }
+    if(original)checkUpgrade(token);
+    return {format:'yoroku-backup',version:1,exportedAt:new Date().toISOString(),data,covers};
+  }
+  async function exportBackup(db){
+    if(pending)throw Error('Use Export backup on the upgrade screen.');
+    const data=migrate(db);
+    return portableBackup(data,group,revision);
+  }
+  async function exportOriginal(token){
+    checkUpgrade(token);
+    const decision=pending;
+    return portableBackup(structuredClone(decision.source),decision.group,token,true);
   }
   async function unpack(file) {
     requireValid(object(file) && ['yoroku-backup', 'baseline-backup'].includes(file.format) &&
       file.version === 1 && iso(file.exportedAt), 'backup header');
-    const data = migrate(structuredClone(file.data));
+    const data=migrate(file.data);
+    delete data.meta.coverGroup;
     requireValid(many(shape({id, dataURL: string}))(file.covers), 'cover list');
     checkReferences(data, file.covers);
     const rows = [];
     for (const cover of file.covers) {
       const match = /^data:(image\/(?:png|jpeg|webp|avif));base64,/.exec(cover.dataURL);
       requireValid(match, 'cover format');
-      const bytes = Uint8Array.from(atob(cover.dataURL.slice(match[0].length)), c => c.charCodeAt(0));
+      const encoded=cover.dataURL.slice(match[0].length),raw=atob(encoded);
+      const bytes=new Uint8Array(raw.length);
+      for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
       const blob = new Blob([bytes], {type: match[1]});
-      await verifyImage(blob);
+      // Restore follows the 1.4.1 decoder, even after a legacy cover has
+      // travelled through a newer backup. Only newly selected art is strict.
+      const image=await createImageBitmap(blob);
+      image.close();
       rows.push({id: cover.id, blob});
     }
     return {data, rows};
   }
-  async function importBackup(file) {
-    // Validate and stage in a separate namespace. A failed write never overwrites live covers.
-    const {data, rows} = await unpack(file);
-    const previous = group, next = crypto.randomUUID();
-    await transaction('readwrite', store => {
-      for (const row of rows) store.put(row, [next, row.id]);
-    });
-    try { commit(data, next); }
-    catch (error) { await clear(next).catch(() => {}); throw error; }
-    // Only discarded namespaces are eligible for best-effort cleanup.
-    clear(previous).catch(() => {});
-    return data;
+  async function importBackup(file,active=()=>true,token=revision){
+    const previous=group;
+    function ready(){
+      assertCurrent(token);
+      if(pending)throw Error('Back up before upgrading. Choose how to continue first.');
+      if(group!==previous||!active())throw Error('Restore cancelled. Your data is unchanged.');
+    }
+    ready();
+    const {data,rows}=await unpack(file);
+    ready();
+    const next=crypto.randomUUID();
+    requireValid(next!==previous,'fresh cover group');
+    let staged=false;
+    try{
+      await transaction('readwrite',store=>{
+        ready();
+        const request=store.count(keys(next));
+        request.onsuccess=()=>{
+          try{
+            ready();
+            if(request.result!==0)throw Error('Cover group already exists. Retry.');
+            for(const row of rows)store.add(row,[next,row.id]);
+          }catch{store.transaction.abort();}
+        };
+      });
+      staged=true;
+      ready();
+      for(const row of rows){await verifyRow(next,row);ready();}
+      ready();
+      return commit(data,next,token,null,true);
+    }catch(error){
+      if(staged&&group!==next&&localStorage.getItem(key)===lastValue){
+        await transaction('readwrite',store=>{
+          if(group!==next&&localStorage.getItem(key)===lastValue)
+            for(const row of rows)store.delete([next,row.id]);
+        }).catch(()=>{});
+      }
+      throw error;
+    }
   }
   return {
-    load, save: data => commit(data, group), migrate, export: exportBackup,
+    load,save,migrate,export:exportBackup,exportOriginal,approveUpgrade,checkUpgrade,
+    get upgradePending(){return pending!==null;},
+    get revision(){return revision;},
+    get coverGroup(){return group;},
+    fixedCategoryId:kind=>committed?.categories.find(c=>c.kind===kind)?.id??'library-'+kind,
     changed:event=>event.storageArea===localStorage&&event.key===key&&event.newValue!==lastValue,
     erase:async()=>{
       await transaction('readwrite',store=>store.clear());
       localStorage.removeItem(key);lastValue=null;group='original';
+      pending=null;committed=null;revision++;stages.clear();
+      clearHeld();
     },
     check: async file => (await unpack(file)).data, import: importBackup,
-    putCover, getCover, deleteCover,
+    putCover,getCover,deleteCover,stageCover,commitCover,discardCover,retireCover,verifyImage,
     persist: async () => navigator.storage?.persist ? navigator.storage.persist() : false
   };
 })();
@@ -1036,7 +1413,7 @@ const Share=(()=>{
     let link='';
     for(const key of keys){
       const raw=params.get(key)||'';
-      if(raw.length>8192)return null;
+      if(raw.length>8192||/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(raw))return null;
       const text=stripControls(raw);
       if(/(?:^|[\s<("'“])(?:javascript|data|vbscript|file|blob)\s*:/iu.test(text))return null;
       if(!raw.trim())continue;
@@ -1066,7 +1443,7 @@ const Share=(()=>{
     pending=extract(params)||{invalid:true};
   }
   function show(){
-    if(!pending||AppLock.locked||!db?.meta.onboarded||restoring||layers.childElementCount)return;
+    if(!pending||StorageDB.upgradePending||AppLock.locked||!db?.meta.onboarded||restoring||layers.childElementCount)return;
     const seed=pending;
     pending=null;
     if(seed.invalid){
@@ -1092,25 +1469,31 @@ const Share=(()=>{
         h('p',{class:'small muted sub',dir:'ltr'},seed.link)),
       h('div','pair',btn([ic('menuCompass',17),'Explore'],()=>choose(false),'soft'),
         btn([ic('work',17),'Job'],()=>choose(true),'soft')),
+      btn([ic('book',17),'Library'],()=>{
+        if(AppLock.locked)return;
+        closeSheet();Library.form(null,seed);
+      },'soft wide'),
       btn('Cancel',closeSheet,'plain wide'));
   }
   return {capture,show};
 })();
 
-function guardDuplicate(link,oldId){
+function guardDuplicate(link,oldId,collection){
   const href=safeLink(link);
   if(!href)return false;
-  const match=item=>item.id!==oldId&&safeLink(item.link)===href;
-  const job=db.jobs.find(match);
-  const existing=job||db.exploreItems.find(match);
+  const match=key=>db[key].find(item=>(key!==collection||item.id!==oldId)&&safeLink(item.link)===href);
+  const job=match('jobs'),item=match('exploreItems');
+  const existing=job||item||match('titles');
+  const title=!job&&!item;
   if(!existing)return false;
   const hidden=job&&db.settings.privacy;
   sheet('Already saved',
     hidden?muted('This link is in Jobs. Privacy mode is on.'):
       h('p',{dir:'auto'},job?job.company+' · '+job.role:existing.title),
-    btn(hidden?'Turn off privacy and open job':job?'Open job':'Open item',()=>{
+    btn(hidden?'Turn off privacy and open job':job?'Open job':title?'Open title':'Open item',()=>{
       if(AppLock.locked)return;
       if(hidden&&!change(()=>{db.settings.privacy=false;}))return;
+      if(title){go('library');Library.form(existing);return;}
       openGrow(job?'jobs':'explore');
       (job?Jobs:Explore).form(existing);
     },'primary wide'),btn('Cancel',closeSheet,'plain wide'));
@@ -1137,16 +1520,19 @@ function defaults() {
       theme:'dark', accent:'lantern', bodyWeightKg:null, privacy:false, restSeconds:90,
       supplements:[rec({name:'Creatine',part:'before'}),rec({name:'Multivitamin',part:'before'}),rec({name:'Magnesium',part:'after'})],
       chess:{start:null,current:null,target:null}, jobTarget:0, locationTags:[],
-      libraryTags:['Regression','Murim','Thriller','Action','Comedy'], display:'grid',
+      libraryTags:['Regression','Murim','Thriller','Action','Comedy'], display:'grid', libraryCategoryId:null, librarySort:'lastRead',
       income:null, reelsLimit:null, studyPillarId:null, growSection:'overview', lastControl:'15+10',
       practiceSteps:[{name:'Puzzles',minutes:15},{name:'Play a 15+10 game',minutes:30},{name:'Review the game',minutes:10}]
   };
   return {
-    schemaVersion:7, settings, program:newProgram(settings), weighIns:[], weeklyCheckIns:[],
+    schemaVersion:8, settings, program:newProgram(settings), weighIns:[], weeklyCheckIns:[],
     days:{}, ...trainDefaults(), workouts:[], activeWorkout:null, activeTimer:null,
     pillars:[rec({id:'fitness',kind:'fitness',name:'Fitness',targetHours:2})],
     blocks:[], timeEntries:[], wins:[], activeActivity:null, removedSkills:[], chessGames:[], exploreItems:[], jobs:[],
-    categories:['Active','Up Next','On Hold','Completed'].map((name,i)=>rec({name,kind:['active','next','hold','completed'][i]})),
+    categories:['Active','Up Next','On Hold','Completed'].map((name,i)=>{
+      const kind=['active','next','hold','completed'][i];
+      return rec({id:StorageDB.fixedCategoryId(kind),name,kind});
+    }),
     titles:[], progressLog:[], goals:[], contributions:[], bills:[], billPayments:[], impulses:[],
     meta:{createdAt:iso(),lastBackupAt:null,onboarded:false}
   };
@@ -1261,9 +1647,9 @@ function fromStarter(input){
     if(!input.training)throw Error('This programme has no workouts.');
     adoptTraining(data,input.program);
   }
-  StorageDB.migrate(data);
-  if(!validShift(data.settings))throw Error('Check the order of your reset, leave and home times.');
-  return data;
+  const validated=StorageDB.migrate(data);
+  if(!validShift(validated.settings))throw Error('Check the order of your reset, leave and home times.');
+  return validated;
 }
 
 // The file is already validated by fromStarter. Stage only training fields
@@ -1307,8 +1693,7 @@ function planTrainingImport(data,incoming,links=new Map()){
     for(const k of ['goalWeightKg','rotationWeeks'])next.settings[k]=incoming.settings[k];
     adoptTraining(next,{id:incoming.program.id,upperIndex:incoming.templates.findIndex(t=>t.id===incoming.program.upperTemplateId)});
   }else next.program={...newProgram(next.settings),targets:next.program.targets};
-  StorageDB.migrate(next);
-  return next;
+  return StorageDB.migrate(next);
 }
 
 // Build a preview without touching the live document. Stable IDs survive renames,
@@ -1591,6 +1976,8 @@ function weeklyScore(day = logicalDay()) {
 }
 // Only static vector paths are markup. All dynamic content becomes text nodes.
 const paths = {
+  search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM16 16l6 6',
+  sort:'M3 5h11M3 11h8M3 17h5M18 4v16m-4-4 4 4 4-4',
   today:'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
   dumbbell:'M4 8 2 10l4 4 2-2M16 12l2-2 4 4-2 2M2 6l4-4 7 7-4 4ZM11 15l4-4 7 7-4 4ZM9 13l2 2m2-6 2 2',
   grow:'M12 21v-8m0 3C12 9 8 7 3 7c0 6 3 9 9 9Zm0-4c0-6 3-9 10-9 0 6-4 9-10 9ZM6 21h12',
@@ -1756,24 +2143,36 @@ function closeSheets(){if(!restoring)while(layers.lastChild)closeSheet();}
 function toast(text,undo=null,ms=5000){
   if(AppLock.locked)return false;
   clearTimeout(toastId);
-  const clear=()=>messages.replaceChildren();
-  messages.replaceChildren(h('div','toast between',h('span',null,text),
-    undo?btn('Undo',()=>{clear();undo();},'plain'):ib('close','Dismiss',clear)));
+  const until=Date.now()+ms;
+  const clear=()=>notice.remove();
+  const notice=h('div','toast between',h('span',null,text),
+    undo?btn('Undo',()=>{
+      if(!notice.isConnected)return;
+      clear();
+      if(Date.now()<until)undo();
+    },'plain'):ib('close','Dismiss',clear));
+  messages.replaceChildren(notice);
   toastId=setTimeout(clear,ms);
 }
-function failure(msg,e){toast(msg+' '+(e?.message||'Please try again.'),null,12000);}
-function change(fn,label,refresh=true){
+function failure(msg,e){
+  if(AppLock.locked)return;
+  // A stale editor closes immediately. Keep its notice through the reload
+  // of the other window's data, with the normal five-second display time.
+  toast(msg+' '+(e?.message||'Please try again.'),null,pendingRefresh?5000:12000);
+  messages.firstElementChild.setAttribute('role','alert');
+}
+function change(fn,label,refresh=true,options){
   if(AppLock.locked)return false;
   if(restoring)return false;
   const prior=structuredClone(db);
-  try {fn();StorageDB.save(db);}
+  try {fn();StorageDB.save(db,label?{remember:prior}:options);}
   catch(err){db=prior;closeSheets();render();failure('Could not save.',err);return false;}
   if(label){
     const after=db;
     toast(label,()=>{
       if(after!==db)return;
       const current=db;
-      try {StorageDB.save(prior);db=prior;}
+      try {StorageDB.save(prior,{undo:prior});db=prior;}
       catch(e){db=current;failure('Could not undo.',e);return;}
       closeSheets();
       if(!db.activeWorkout&&page==='workout')page='train';
@@ -1994,12 +2393,12 @@ const Weekly=(()=>{
     if(!due()||plan.weekStart!==previousWeek(logicalDay())){
       closeSheets();render();return toast('The week has changed. Open Train to review it.');
     }
-    const data=structuredClone(db);
+    let data=structuredClone(db);
     try{
       if(answers)applyReview(data,plan,answers,choices);
       else data.weeklyCheckIns.push(rec({weekStart:plan.weekStart,effectiveWeek:plan.effectiveWeek,
         target:plan.target,programId:data.program.id,status:'skipped',weightKg:null,feel:null,pain:[],actions:[]}));
-      StorageDB.migrate(data);
+      data=StorageDB.migrate(data);
     }catch(err){return failure('Check-in unchanged.',err);}
     if(change(()=>{db=data;},answers?'Check-in saved':'Check-in skipped'))closeSheets();
   }
@@ -3227,7 +3626,7 @@ function settingsView(){
     group(AppLock.row(),rowAction('export','Export backup',backup===null?'No backup yet':'Last export · '+prettyDate(logicalDay(backup)),exportData),
       rowAction('file','Import backup','Review the contents before replacing data',pickBackup)),
     muted('Keep backups private. Clearing browser storage or changing the app address can remove access to your logs.'),
-    group(rowAction('info','About','Yoroku · 1.4.1',about)),
+    group(rowAction('info','About','Yoroku · 1.5.0',about)),
     muted(h('span',{id:'offlineStatus'},offlineStatus))
   ];
 }
@@ -3235,7 +3634,7 @@ function about(){
   sheet('About Yoroku',
     h('h2','row','Yoroku',h('span',{lang:'ja',class:'muted'},'夜録')),
     h('p',null,'Yoroku combines yoru (night) and kiroku (record).'),
-    muted('Train · Version 1.4.1'),
+    muted('Train · Version 1.5.0'),
     btn('Done',closeSheet,'primary wide'));
 }
 function pickGrowthStarter(){
@@ -3265,7 +3664,7 @@ function previewGrowthStarter(input){
     plan.changed&&btn('Apply skills and menus',()=>{
       if(change(()=>{
         applyGrowthImport(db,plan);
-        StorageDB.migrate(db);
+        db=StorageDB.migrate(db);
       },'Skills and menus updated'))closeSheets();
     },'primary wide'),
     btn(plan.changed?'Cancel':'Done',closeSheet,plan.changed?'plain wide':'primary wide'));
@@ -3438,6 +3837,8 @@ function todayView(){
   const remind=Date.now()-(lastBackupTime()??Date.parse(db.meta.createdAt))>14*86400000;
   const reminders=Jobs.reminders();
   const windDown=after && bedAt()-Date.now()<=45*60000 && Date.now()<bedAt();
+  const running=db.blocks.find(b=>b.id===db.activeActivity?.blockId&&b.kind==='mihon');
+  const inMenu=running&&!running.hidden&&(running.menu==='weekend'?!work:work&&(expanded||after));
   return [
     // The header always shows the real date. Say so when logs belong to last night.
     key!==localDayKey(new Date())&&h('p',{id:'shiftNote',class:'row small shift-note'},ic('clock',16),
@@ -3447,7 +3848,9 @@ function todayView(){
       work&&btn([partNames[part],ic('down',17)],choosePart,'plain',{'aria-label':'Change part of day, '+partNames[part]})),
     statusStrip(work,part),
     (!!reminders.length||remind)&&h('div','card stack',h('h2',null,'Needs attention'),reminders,remind&&rowAction('export','Back up your data','Keep a fresh copy on your phone',exportData)),
-    windDown&&h('div','card between',heading('bed','Wind down'),muted('Bed in '+remaining(bedAt()))),
+    windDown&&h('section','card stack',h('div','between',heading('bed','Wind down'),muted('Bed in '+remaining(bedAt()))),
+      Library.reading('windDown')),
+    running&&!inMenu&&db.titles.length>0&&Library.reading('mihon',running),
     !work&&menuCard('weekend'),
     work&&(expanded||after)&&menuCard('after'),
     work&&(expanded||part==='work')&&studyCard(),
@@ -3879,13 +4282,16 @@ const {studyCard,menuCard,menuSettings}=(()=>{
     const detail=isWeekend?amount(stats,b)+(p?'':' · Leisure'):p?'Skill time':
       b.kind==='reels'&&db.settings.reelsLimit?'Leisure · '+db.settings.reelsLimit+' min limit':'Leisure';
     const label=running?'Stop':'Start';
-    return h('div','row menu-line',
+    const line=h('div','row menu-line',
       btn([ic(icon,21),
         h('span','grow',h('strong',null,b.name),h('span','sub small muted',detail),
           isWeekend&&b.targetHours&&h('span','track',h('i',{style:{width:Math.min(100,minutes(stats,b)*100/(b.targetHours*60))+'%'}}))),
         h('span','menu-play '+(running?'primary':'soft'),ic(running?'stop':'play',14),label)],
         ()=>begin(b),'menu-start grow',{'aria-label':label+' '+b.name}),
       ib('plus','Add time for '+b.name,()=>Activity.manual(p?.id||null,b.id)));
+    if(b.kind!=='mihon')return line;
+    const reading=Library.reading('mihon',b);
+    return reading?h('div','menu-reading',line,reading):line;
   }
   function menuCard(menu){
     const weekend=menu==='weekend',blocks=visibleBlocks(menu),stats=weekend?growthStats():null;
@@ -4379,8 +4785,11 @@ function backupPassword(creating){
   return h('input',{type:'password',required:true,autocomplete:creating?'new-password':'off',
     spellcheck:'false',autocapitalize:'none',autocorrect:'off',minlength:10,maxLength:1024});
 }
-function exportData(){
-  if(AppLock.locked||restoring)return;
+function exportData(options){
+  const upgrading=typeof options?.prepared==='function';
+  const token=StorageDB.revision;
+  if(AppLock.locked||restoring||StorageDB.upgradePending!==upgrading)return;
+  if(upgrading&&options.token!==token)return;
   const plain=btn('Plain',()=>download(plain,null),'soft wide');
   const panel=sheet('Export backup',
     btn([ic('lock',18),'Encrypted (recommended)'],protect,'primary wide'),
@@ -4405,26 +4814,45 @@ function exportData(){
   }
   async function download(button,secret){
     if(button.disabled||AppLock.locked||restoring)return;
-    const active=()=>button.isConnected&&!button.closest('[inert]')&&!AppLock.locked;
+    const active=()=>button.isConnected&&!button.closest('[inert]')&&!AppLock.locked&&!restoring;
+    const check=()=>{
+      if(upgrading)StorageDB.checkUpgrade(token);
+      else if(StorageDB.revision!==token||StorageDB.upgradePending)throw Error('Data changed. Retry the export.');
+    };
     const label=button.textContent;
     button.disabled=true;button.textContent='Preparing…';
     try{
-      const snapshot=structuredClone(db);
-      const now=iso();snapshot.meta.lastBackupAt=now;
-      const backup=await StorageDB.export(snapshot);
+      check();
+      const now=iso();
+      let backup;
+      if(upgrading)backup=await StorageDB.exportOriginal(token);
+      else{
+        const snapshot=structuredClone(db);
+        snapshot.meta.lastBackupAt=now;
+        backup=await StorageDB.export(snapshot);
+      }
       if(!active())return;
+      check();
       const payload=secret?await BackupCrypto.encrypt(backup,secret):backup;
       if(!active())return;
+      check();
       const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
       if(blob.size>MAX_FILE_BYTES)throw Error('This backup exceeds the import size limit.');
       const url=URL.createObjectURL(blob);
       const filename='yoroku-backup-'+logicalDay()+(secret?'-encrypted':'')+'.json';
       const link=h('a',{href:url,download:filename});
-      document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+      try{document.body.append(link);check();link.click();}
+      finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+      if(!active())return;
+      check();
       if(secret)closeSheet();
       if(panel.isConnected)closeSheet();
+      if(upgrading){options.prepared();return;}
       if(change(()=>{db.meta.lastBackupAt=now;}))toast('Backup prepared. Check your downloads.');
-    }catch(e){if(active())failure('Export failed.',e);}
+    }catch(e){if(active()){
+      if(upgrading)options.failed?.(e);
+      failure('Export failed. Retry.',e);
+    }}
     finally{button.disabled=false;button.textContent=label;}
   }
 }
@@ -4453,8 +4881,12 @@ async function reviewBackup(file){
   pass.focus();
 }
 async function previewBackup(file,opener){
-  const incoming=await StorageDB.check(file);
+  const token=StorageDB.revision;
+  let incoming;
+  try{incoming=await StorageDB.check(file);}
+  catch(error){if(!AppLock.locked)failure('Backup review failed.',error);return;}
   if(AppLock.locked||restoring||opener&&!opener.isConnected)return;
+  if(token!==StorageDB.revision){toast('Data changed. Review the backup again.');return;}
   if(opener)closeSheet();
   const privateView=db?.settings?.privacy||incoming.settings.privacy;
   const summary=[
@@ -4466,26 +4898,33 @@ async function previewBackup(file,opener){
     ['Running activity',incoming.activeActivity?(privateView?'Yes':incoming.activeActivity.name):'None'],
     ['Games',incoming.chessGames.length],['Saved items',incoming.exploreItems.length],
     ...privateView?[]:[['Applications and saved jobs',incoming.jobs.length]],
-    ['Goals',incoming.goals.length],['Covers',file.covers.length]
+    ['Goals',incoming.goals.length],['Titles',incoming.titles.length],
+    ['Progress events',incoming.progressLog.length],['Covers',file.covers.length]
   ];
+  const problem=h('p',{role:'alert'});
   const restore=btn('Replace my data',async()=>{
-    if(restoring||AppLock.locked)return;
+    if(restoring||AppLock.locked||!restore.isConnected)return;
+    if(StorageDB.upgradePending){closeSheets();showUpgrade();return;}
+    if(token!==StorageDB.revision){problem.textContent='Data changed. Review the backup again.';return;}
+    problem.textContent='';
     restoring=true;restore.disabled=true;restore.textContent='Restoring…';
     try{
-      const restored=await StorageDB.import(file);
+      const restored=await StorageDB.import(file,()=>restore.isConnected&&!restore.closest('[inert]')&&!AppLock.locked&&restoring,token);
       restoring=false;
       if(AppLock.locked)return;
       db=restored;go('today');toast('Backup restored');
     }catch(e){
       restoring=false;
       if(AppLock.locked)return;
-      restore.disabled=false;restore.textContent='Replace my data';failure('Restore failed.',e);
+      restore.disabled=false;restore.textContent='Replace my data';
+      if(restore.isConnected){problem.textContent=e.message||'Restore failed. Retry.';failure('Restore failed.',e);}
+      showUpdate();
     }
   },'primary wide');
   sheet('Review backup',muted('Exported '+new Date(file.exportedAt).toLocaleString()),
     h('div','stack',summary.map(([label,v])=>h('div','between',label,h('strong',null,v)))),
     h('p',null,'This replaces settings, logs, covers and any workout in progress on this device. The device lock stays unchanged.'),
-    restore,btn('Cancel',closeSheet,'plain wide'));
+    problem,restore,btn('Cancel',closeSheet,'plain wide'));
 }
 // Planned minutes only label the checklist. Activity owns the single elapsed interval.
 const ChessPractice=(()=>{
@@ -4835,7 +5274,7 @@ const Explore=(()=>{
       const name=visible(title);
       if(!name)return;
       const url=readLink(link);
-      if(url===null||url&&guardDuplicate(url,old?.id))return;
+      if(url===null||url&&guardDuplicate(url,old?.id,'exploreItems'))return;
       const fields={title:name,link:url,tags:tagsOf(tags.value),why:cleanText(why.value),status:state.value};
       update(old||rec({status:'watch'}),fields,!old,true);
     }
@@ -4993,7 +5432,7 @@ const Jobs=(()=>{
       if(hidden())return;
       for(const input of [company,role])if(!read(input)){input.value='';input.reportValidity();return;}
       const link=readLink(url),closed=select.value==='closed';
-      if(link===null||(!closed&&!date.reportValidity())||(link&&guardDuplicate(link,old?.id)))return;
+      if(link===null||(!closed&&!date.reportValidity())||(link&&guardDuplicate(link,old?.id,'jobs')))return;
       const now=iso(),first=select.value==='applied'&&!old?.appliedAt;
       const record={company:read(company),role:read(role),link,location:read(location),salary:read(salary),
         status:select.value,notes:read(notes),closedReason:closed?read(reason):'',
@@ -5096,6 +5535,7 @@ function growHome(){
   return [sections,current==='chess'?Chess.view():current==='explore'?Explore.view():current==='jobs'?Jobs.view():growView()];
 }
 function openBlock(block){
+  if(block.kind==='mihon')return Library.focusBlock(block);
   if(block.menu!=='weekend')return;
   switch(block.kind){
     case 'practice':openGrow('chess','practice');break;
@@ -5104,6 +5544,529 @@ function openBlock(block){
     case 'jobs':openGrow('jobs','hunt');break;
   }
 }
+// Library state belongs to the current window. Only the selected category,
+// ordering and display preference are part of the document.
+const Library=(()=>{
+  const sorts=[['lastRead','Last read'],['title','Title'],['rating','Rating'],['added','Date added']];
+  const types=['Manhwa','Book','Anime','Series'];
+  const category=id=>db.categories.find(c=>c.id===id);
+  const role=kind=>db.categories.find(c=>c.kind===kind);
+  const selected=()=>category(db.settings.libraryCategoryId)||role('active');
+  const home=t=>category(t.categoryId)||role('active');
+  const find=id=>db.titles.find(t=>t.id===id);
+  const invalid=t=>t.total!==null&&(t.total<1||t.current>t.total);
+  const episode=t=>/^(anime|series)$/i.test(t.type);
+  const unit=t=>episode(t)?'episode':'chapter';
+  const remaining=t=>invalid(t)?'Check total':t.total===null?'':(t.total-t.current)+' left';
+  const locationText=t=>(episode(t)?'Episode ':'Chapter ')+t.current+
+    (t.total!==null&&!invalid(t)?' of '+t.total:'');
+  const norm=s=>s.trim().normalize('NFKC').toLocaleLowerCase();
+  const label=t=>h('strong',{dir:'auto'},t.title);
+  const revision=()=>StorageDB.revision;
+  const stale=()=>toast('This item has changed. Reopen it to try again.');
+  const current=(panel,token)=>panel?.isConnected&&!panel.closest('[inert]')&&!AppLock.locked&&
+    !restoring&&token===revision();
+  const emptyFilters=()=>({type:new Set(),tag:new Set(),rating:new Set()});
+  let query='',filters=emptyFilters();
+  const filtering=()=>Object.values(filters).some(set=>set.size);
+  const reset=()=>{query='';filters=emptyFilters();};
+  const order=(a,b)=>a.title.localeCompare(b.title)||a.id.localeCompare(b.id);
+  function compare(a,b,by=db.settings.librarySort){
+    if(by==='title')return order(a,b);
+    const field={rating:'rating',lastRead:'lastReadAt',added:'createdAt'}[by];
+    const key=t=>field==='rating'||t[field]===null?t[field]:Date.parse(t[field]);
+    const x=key(a),y=key(b);
+    if(x===y)return order(a,b);
+    if(x===null||y===null)return x===null?1:-1;
+    return x>y?-1:1;
+  }
+  function matching(){
+    const id=selected().id,term=norm(query);
+    return db.titles.filter(t=>home(t).id===id&&norm(t.title).includes(term)&&
+      (!filters.type.size||filters.type.has(t.type))&&
+      (!filters.rating.size||filters.rating.has(t.rating))&&
+      (!filters.tag.size||t.tags.some(tag=>filters.tag.has(norm(tag))))).sort(compare);
+  }
+  let writing=0;
+  const layouts=[['grid','Cover grid'],['compact','Compact grid'],['list','List']];
+  const pictures=new WeakMap();
+  async function showArt(box,blob){
+    const url=URL.createObjectURL(blob);
+    try{
+      const img=h('img',{alt:'',decoding:'async',src:url});
+      await img.decode();
+      if(box.isConnected&&!AppLock.locked)box.replaceChildren(img);
+    }finally{URL.revokeObjectURL(url);}
+  }
+  const lazy=new IntersectionObserver(rows=>{
+    for(const entry of rows){
+      const box=entry.target;
+      if(!box.isConnected){lazy.unobserve(box);continue;}
+      if(!entry.isIntersecting)continue;
+      lazy.unobserve(box);
+      const {id,coverId,group}=pictures.get(box);
+      StorageDB.getCover(coverId).then(blob=>{
+        if(blob&&box.isConnected&&group===StorageDB.coverGroup&&find(id)?.coverId===coverId)
+          return showArt(box,blob);
+      }).catch(err=>{
+        if(box.isConnected&&/blocked/i.test(err.message)&&!AppLock.locked)toast(err.message);
+      });
+    }
+  },{rootMargin:'200px'});
+  new MutationObserver(records=>{
+    for(const record of records)for(const node of record.removedNodes){
+      if(node.nodeType!==1||node.isConnected)continue;
+      if(pictures.has(node))lazy.unobserve(node);
+      for(const box of node.querySelectorAll('.lib-art'))lazy.unobserve(box);
+    }
+  }).observe(document.body,{childList:true,subtree:true});
+  function art(t){
+    const letters=t.title.trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]).join('').toLocaleUpperCase();
+    const index=Array.from(t.id).reduce((k,c)=>k+c.codePointAt(0),0)%5;
+    const box=h('span',{class:'lib-art palette-'+index,'aria-hidden':'true'},
+      h('span',null,letters||'·'));
+    if(t.coverId){
+      pictures.set(box,{id:t.id,coverId:t.coverId,group:StorageDB.coverGroup});
+      lazy.observe(box);
+    }
+    return box;
+  }
+  async function shrink(file){
+    if(file.size>16*1024*1024)throw Error('Choose a photo under 16 MiB.');
+    await StorageDB.verifyImage(file);
+    const image=await createImageBitmap(file,{imageOrientation:'from-image'});
+    try{
+      if(image.width*image.height>40000000||image.height>16*image.width)throw Error('Choose a smaller picture.');
+      const canvas=h('canvas',{width:Math.min(240,image.width)});
+      canvas.height=Math.max(1,Math.round(canvas.width*image.height/image.width));
+      const ctx=canvas.getContext('2d');
+      ctx.imageSmoothingQuality='high';
+      ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      return await new Promise((resolve,reject)=>canvas.toBlob(
+        blob=>blob?resolve(blob):reject(Error('Could not prepare this photo.')),'image/webp',.88));
+    }finally{image.close();}
+  }
+  function photoField(old,save){
+    let pending,serial=0;
+    const preview=h('div','lib-preview',old&&art(old));
+    const status=h('p',{class:'small muted',role:'status'});
+    const remove=btn('Remove cover',()=>{
+      serial++;pending=null;preview.replaceChildren();file.value='';remove.hidden=true;
+      status.textContent='Cover will be removed on save.';save.disabled=false;
+    },'plain',{hidden:!old?.coverId});
+    const file=h('input',{type:'file',accept:'image/png,image/jpeg,image/webp,image/avif',onChange:async()=>{
+      const picture=file.files[0];
+      if(!picture)return;
+      const n=++serial;
+      save.disabled=true;status.textContent='Preparing cover…';
+      try{
+        const blob=await shrink(picture);
+        if(!file.isConnected||n!==serial)return;
+        const box=h('span','lib-art');
+        preview.replaceChildren(box);
+        await showArt(box,blob);
+        if(!file.isConnected||n!==serial)return;
+        pending=blob;remove.hidden=false;status.textContent='Ready to save.';
+      }catch(err){
+        if(n!==serial)return;
+        file.value='';
+        status.textContent=err.message.startsWith('Choose')?err.message:'Choose a valid PNG, JPEG, WebP or AVIF image.';
+      }finally{if(n===serial)save.disabled=false;}
+    }});
+    return {node:h('div','lib-photo',preview,field('Local cover (optional)',file),remove,status),
+      get value(){return pending;}};
+  }
+  function pick(rows){
+    if(!rows.length)return sheet('Pick for me',muted('No titles match in '+selected().name+'.'),
+      btn('Clear filters',()=>{reset();closeSheet();render();},'primary wide'));
+    details(rows[Math.floor(Math.random()*rows.length)]);
+  }
+  function filterPanel(){
+    const display=optionList(layouts,db.settings.display);
+    const draft=structuredClone(filters),sort=optionList(sorts,db.settings.librarySort);
+    const tagNames=new Map([...db.settings.libraryTags,...db.titles.flatMap(t=>t.tags)].map(v=>[norm(v),v]));
+    function group(name,choices,set){
+      return h('fieldset','lib-options',h('legend',null,name),
+        h('div','lib-chips',choices.map(([value,text])=>btn(text,e=>{
+          if(set.has(value))set.delete(value);else set.add(value);
+          e.currentTarget.setAttribute('aria-pressed',String(set.has(value)));
+        },'lib-choice',{'aria-pressed':String(set.has(value))}))));
+    }
+    sheet('Filter, Sort and Display',field('Sort by',sort),field('Display',display),
+      group('Type',[...new Set([...types,...db.titles.map(t=>t.type)])].map(v=>[v,v]),draft.type),
+      group('Tags',[...tagNames],draft.tag),
+      group('Rating',[...new Set([null,0,1,2,3,4,5,...db.titles.map(t=>t.rating)])].map(v=>[v,v===null?'Unrated':String(v)]),draft.rating),
+      btn('Apply',()=>{
+        if((sort.value!==db.settings.librarySort||display.value!==db.settings.display)&&!change(()=>{
+          db.settings.librarySort=sort.value;db.settings.display=display.value;
+        },null,false))return;
+        filters=draft;closeSheet();render();
+      },'primary wide'),
+      btn('Clear filters',()=>{reset();closeSheet();render();},'plain wide'));
+  }
+  function manage(){
+    const rows=h('div','stack');
+    const panel=sheet('Manage categories',rows,btn([ic('plus',18),'Add category'],()=>edit(),'soft wide'));
+    function refresh(){
+      rows.replaceChildren(...db.categories.map((c,i)=>{
+        function move(by){
+          const at=db.categories.findIndex(v=>v.id===c.id);
+          if(at<0||!db.categories[at+by])return;
+          if(change(()=>{db.categories.splice(at+by,0,...db.categories.splice(at,1));})){
+            refresh();rows.children[at+by].querySelector('button').focus();
+          }
+        }
+        const up=ib('up','Move '+c.name+' up',()=>move(-1)),down=ib('down','Move '+c.name+' down',()=>move(1));
+        up.disabled=!i;down.disabled=i===db.categories.length-1;
+        return h('div','lib-category',btn([h('span',{dir:'auto'},c.name),ic('edit',16)],()=>edit(c),'plain',
+          {'aria-label':'Edit '+c.name}),up,down);
+      }));
+    }
+    function edit(c){
+      const name=h('input',{value:c?.name||'',required:true,maxlength:80,dir:'auto'});
+      const custom=c?.kind==='custom',occupied=custom&&db.titles.some(t=>t.categoryId===c.id);
+      const dialog=sheet(c?'Edit category':'Add category',field('Category name',name),
+        btn('Save category',()=>{
+          const value=cleanText(name.value,80);
+          if(!value)return toast('Enter a category name.');
+          if(!change(()=>{
+            if(c)Object.assign(category(c.id),{name:value,updatedAt:iso()});
+            else db.categories.push(rec({name:value,kind:'custom'}));
+          }))return;
+          closeSheet();refresh();
+        },'primary wide'),
+        occupied?muted('Move all titles before deleting this category.'):custom&&btn('Delete category',()=>{
+          if(!dialog.isConnected||db.titles.some(t=>t.categoryId===c.id))return;
+          if(change(()=>{
+            if(selected().id===c.id)db.settings.libraryCategoryId=null;
+            db.categories=db.categories.filter(v=>v.id!==c.id);
+          })){closeSheet();refresh();}
+        },'plain danger wide'));
+      name.focus();
+    }
+    if(panel)refresh();
+  }
+  function selectCategory(id,focus=false){
+    if(!category(id))return;
+    if(selected().id!==id&&!change(()=>{db.settings.libraryCategoryId=id;}))return;
+    if(focus)$('#libraryTabs [aria-selected="true"]')?.focus({preventScroll:true});
+  }
+  function tabs(){
+    const active=selected();
+    const bar=h('div',{id:'libraryTabs',role:'tablist','aria-label':'Reading categories'},
+      db.categories.map((c,index)=>btn(c.name,()=>selectCategory(c.id,true),'lib-tab',{
+        role:'tab',dir:'auto','aria-selected':String(c===active),tabindex:c===active?0:-1,
+        'aria-controls':'libraryResults',onKeydown:e=>{
+          const count=db.categories.length;
+          const i={ArrowLeft:(index+count-1)%count,ArrowRight:(index+1)%count,Home:0,End:count-1}[e.key];
+          if(Number.isInteger(i)){e.preventDefault();selectCategory(db.categories[i].id,true);}
+        }
+      })));
+    requestAnimationFrame(()=>{
+      if(bar.isConnected){
+        const tab=bar.querySelector('[aria-selected="true"]');
+        bar.scrollLeft=tab.offsetLeft-(bar.clientWidth-tab.offsetWidth)/2;
+      }
+    });
+    return bar;
+  }
+  function swipe(root){
+    let start;
+    root.addEventListener('touchstart',e=>{
+      start=e.touches.length===1&&!e.target.closest('input,select,#libraryTabs')?e.touches[0]:null;
+    },{passive:true});
+    root.addEventListener('touchend',e=>{
+      if(!start||e.touches.length)return;
+      const end=e.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
+      start=null;
+      if(Math.abs(dx)<55||Math.abs(dx)<2*Math.abs(dy))return;
+      const next=db.categories[db.categories.indexOf(selected())+(dx<0?1:-1)];
+      if(next)selectCategory(next.id);
+    },{passive:true});
+    root.addEventListener('touchcancel',()=>{start=null;});
+  }
+  const ratingInput=value=>optionList([['','Unrated'],...[...new Set([0,1,2,3,4,5,value])].filter(v=>v!=null).map(v=>[String(v),v+' / 5'])],String(value??''));
+  const noteInput=value=>h('textarea',{rows:4,maxlength:8192,value:value||'',dir:'auto'});
+  const countInput=(n,minimum=0)=>numberInput(n??'',minimum,Number.MAX_SAFE_INTEGER);
+  function form(old=null,seed={}){
+    const token=revision(),id=old?.id||uid();
+    const title=h('input',{value:old?.title??seed.title??'',required:true,maxlength:8192,dir:'auto'});
+    const type=optionList([...new Set([...types,old?.type].filter(Boolean))].map(v=>[v,v]),old?.type||types[0]);
+    const choices=db.categories.map(c=>[c.id,c.name]);
+    if(old&&!category(old.categoryId))choices.push([old.categoryId,role('active').name+' (original reference)']);
+    const cat=optionList(choices,old?.categoryId??selected().id);
+    const currentCount=countInput(old?.current??0),total=countInput(old?.total,1);
+    total.required=false;
+    const tags=h('input',{value:old?.tags.join(', ')??'',maxlength:8192,dir:'auto'});
+    const rating=ratingInput(old?.rating),note=noteInput(old?.note),link=linkField(old?.link??seed.link??'');
+    const save=btn(old?'Save changes':'Save title',submit,'primary wide');
+    const photo=photoField(old,save);
+    const panel=sheet(old?'Edit title':'Add title',field('Title',title),
+      field('Type',type),field('Category',cat),
+      old?muted(locationText(old)):field('Current position',currentCount),
+      field('Total (optional)',total),old&&invalid(old)&&muted('Check total. Clear it or enter a valid total.'),
+      field('Tags (separate with commas)',tags),field('Rating',rating),field('Note',note),field('Link (optional)',link),
+      photo.node,save,old&&btn('Delete title',()=>removeTitle(old,token),'plain danger wide'),btn('Cancel',closeSheet,'plain wide'));
+    async function submit(){
+      if(save.disabled)return;
+      if(!current(panel,token))return stale();
+      if(!title.reportValidity()||!cleanText(title.value,8192))return toast('Enter a title.');
+      const url=readLink(link);
+      if(url===null||url&&guardDuplicate(url,old?.id,'titles'))return;
+      const at=old?old.current:currentCount.valueAsNumber;
+      const end=total.value===''?null:total.valueAsNumber;
+      if(!old&&!currentCount.reportValidity())return;
+      if(total.validity.badInput||(!old||old.total!==end)&&end!==null&&(!total.reportValidity()||end<at))
+        return toast('Total must be positive and at least the current position.');
+      const fields={title:old&&title.value===old.title?old.title:cleanText(title.value,8192),type:type.value,categoryId:cat.value,current:at,total:end,
+        tags:old&&tags.value===old.tags.join(', ')?old.tags:[...new Set(tags.value.split(',').map(v=>cleanText(v)).filter(Boolean))],
+        rating:rating.value===''?null:Number(rating.value),note:old&&old.note.replace(/\r\n?/g,'\n')===note.value?old.note:note.value.trim(),link:old&&old.link===link.value?old.link:url};
+      const blob=photo.value;
+      let stage;
+      try{
+        if(blob){
+          writing++;showUpdate();
+          for(const control of panel.querySelectorAll('input,select,textarea,button:not(.iconbtn):not(.plain.wide)'))control.disabled=true;
+          stage=await StorageDB.stageCover(blob,id);
+          if(!current(panel,token))return;
+        }
+        fields.coverId=stage?.id??(blob===null?null:old?.coverId??null);
+        const completion=old&&home(old).kind!=='completed'&&category(fields.categoryId)?.kind==='completed';
+        const before=completion&&structuredClone(old);
+        if(change(()=>{
+          if(old)Object.assign(find(id),fields,{updatedAt:iso()});
+          else db.titles.push(rec({...fields,id,lastReadAt:null}));
+        },completion?null:old?'Title updated':'Title added',true,{remember:before})){
+          stage=null;closeSheets();
+          if(before)offerUndo(remember(before),'Completed');
+        }
+      }catch(err){
+        if(panel.isConnected&&!AppLock.locked)failure('Could not save cover.',err);
+      }finally{
+        if(stage)await StorageDB.discardCover(stage).catch(()=>{});
+        if(blob){
+          writing--;showUpdate();
+          for(const control of panel.querySelectorAll(':disabled'))control.disabled=false;
+        }
+      }
+    }
+    title.focus();
+  }
+  // Only a reading action owns this inverse. Never roll back the rest of
+  // the document, even when another control has saved since the tap.
+  let inverse=null;
+  function forget(){
+    if(!inverse)return;
+    clearTimeout(inverse.timer);
+    inverse.banner?.remove();
+    inverse=null;
+  }
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const safe=a=>a===inverse&&!AppLock.locked&&!restoring&&a.group===StorageDB.coverGroup&&
+    a.owner===db&&same(a.after,find(a.before.id))&&
+    (!a.event||same(a.event,db.progressLog.find(e=>e.id===a.event.id)));
+  function remember(before,event,index){
+    forget();
+    const action={before,index,owner:db,group:StorageDB.coverGroup,event:structuredClone(event),
+      after:structuredClone(find(before.id))};
+    inverse=action;
+    return action;
+  }
+  function offerUndo(a,message){
+    if(a!==inverse||a.banner)return;
+    if(!safe(a))return forget();
+    const until=Date.now()+10000;
+    function reverse(){
+      if(a!==inverse)return;
+      const ok=Date.now()<until&&safe(a);
+      forget();
+      if(!ok)return stale();
+      if(change(()=>{
+        if(a.after){
+          const live=find(a.before.id);
+          for(const key of Object.keys(a.before))
+            if(!same(a.before[key],a.after[key]))live[key]=a.before[key];
+        }else db.titles.splice(a.index,0,a.before);
+        if(a.event)db.progressLog.splice(db.progressLog.findIndex(e=>e.id===a.event.id),1);
+      },null,true,{undo:a.before}))closeSheets();
+    }
+    a.banner=h('div',{id:'libraryUndo',role:'status'},
+      h('div','toast between',h('span',null,message),btn('Undo',reverse,'plain')));
+    document.body.append(a.banner);
+    a.timer=setTimeout(()=>{if(inverse===a)forget();},10000);
+  }
+  // The sheet may be dismissed by Back or by tapping the scrim.
+  new MutationObserver(()=>{
+    const a=inverse;
+    if(!a)return;
+    if(!safe(a))forget();
+    else if(a.panel&&!a.panel.isConnected)offerUndo(a,'Progress saved');
+  }).observe(document.body,{childList:true,subtree:true});
+  window.addEventListener('storage',e=>{if(StorageDB.changed(e))forget();});
+  function finish(a){
+    const t=a.after,rating=ratingInput(t.rating),note=noteInput(t.note);
+    const completed=role('completed');
+    a.panel=sheet('Finished '+t.title+'?',muted('Move to '+completed.name+' or keep the current category.'),
+      field('Rating',rating),field('Note',note),
+      btn('Mark completed',()=>{
+        if(!safe(a)||!a.panel.isConnected)return stale();
+        if(!change(()=>Object.assign(find(t.id),{categoryId:completed.id,
+          rating:rating.value===''?null:Number(rating.value),note:note.value,updatedAt:iso()})))return;
+        a.after=structuredClone(find(t.id));closeSheet();offerUndo(a,'Completed');
+      },'primary wide'),btn('Keep current category',closeSheet,'plain wide'));
+  }
+  const canAdd=t=>!invalid(t)&&t.current<Number.MAX_SAFE_INTEGER&&(t.total===null||t.current<t.total);
+  function progress(id,from,token,source,to,action,activate=false){
+    const t=find(id);
+    if(!t||t.current!==from||revision()!==token||AppLock.locked||restoring)return stale();
+    if(from===to)return closeSheets();
+    if(!Number.isSafeInteger(to)||to<0||t.total!==null&&(t.total<1||to>t.total))
+      return toast('Check the position and total.');
+    if(source!=='library')choice={id,owner:db};
+    const before=structuredClone(t),now=Date.now(),stamp=iso(now);
+    const event=rec({day:logicalDay(now),titleId:id,from,to,source,action,
+      titleSnapshot:{name:t.title,type:t.type},createdAt:stamp,updatedAt:stamp});
+    if(!change(()=>{
+      t.current=to;t.updatedAt=stamp;
+      if(action!=='correction')t.lastReadAt=stamp;
+      if(activate)t.categoryId=role('active').id;
+      db.progressLog.push(event);
+    },null,true,{remember:before}))return;
+    closeSheets();
+    const a=remember(before,event);
+    if(to===t.total&&home(t).kind!=='completed'&&to>from)finish(a);
+    else offerUndo(a,action==='correction'?'Position corrected':locationText(t));
+  }
+  function exact(t,source){
+    const {id,current:from}=t,token=revision(),at=countInput(from);
+    if(t.total!==null)at.max=t.total;
+    const correction=h('input',{type:'checkbox'});
+    const activate=h('input',{type:'checkbox'});
+    const choice=h('label','lib-check',activate,'Return to '+role('active').name);
+    function update(){choice.hidden=home(t).kind!=='completed'||!(at.valueAsNumber<from);}
+    at.addEventListener('input',update);update();
+    const panel=sheet('Set progress',label(t),field('Current position',at),
+      invalid(t)&&muted('Check total. Edit the title to clear the total if necessary.'),
+      h('label','lib-check',correction,'Correction (keep last read time)'),choice,
+      btn('Save progress',()=>{
+        if(!current(panel,token))return stale();
+        if(!at.reportValidity())return;
+        const n=at.valueAsNumber;
+        progress(id,from,token,source,n,n<from||correction.checked?'correction':'exact',
+          n<from&&home(t).kind==='completed'&&activate.checked);
+      },'primary wide'));
+    at.focus();at.select();
+  }
+  function controls(t,source='library',small=false){
+    const {id,current:from}=t,token=revision();
+    const short=(episode(t)?'Ep. ':'Ch. ')+from;
+    const sub=remaining(t);
+    const add='+1 '+unit(t);
+    function live(e){
+      if(!e.currentTarget.isConnected||e.currentTarget.closest('[inert]'))return false;
+      if(token===revision()&&find(id)?.current===from)return true;
+      stale();return false;
+    }
+    return h('div',small?'lib-actions':'lib-actions lib-full',
+      btn(small?[h('strong',null,short),sub&&h('span','small muted',sub)]:'Set progress',
+        e=>{if(live(e))exact(find(id),source);},small?'lib-count':'soft',
+        {'aria-label':'Set progress for '+t.title+', '+locationText(t)}),
+      btn(small?h('span',null,'+1'):add,e=>{
+        if(live(e)&&canAdd(t))progress(id,from,token,source,from+1,'increment');
+      },small?'lib-plus':'primary',{disabled:!canAdd(t),'aria-label':add+' for '+t.title}));
+  }
+  function removeTitle(t,token){
+    const panel=sheet('Delete title?',label(t),muted('Reading history will remain.'),
+      btn('Delete title',()=>{
+        if(!current(panel,token))return stale();
+        const index=db.titles.findIndex(x=>x.id===t.id);
+        if(index<0||!change(()=>db.titles.splice(index,1)))return;
+        closeSheets();offerUndo(remember(structuredClone(t),null,index),'Title deleted');
+      },'danger wide'),btn('Cancel',closeSheet,'plain wide'));
+  }
+  function showHistory(){
+    const rows=[...db.progressLog].reverse().sort((a,b)=>b.day.localeCompare(a.day)||Date.parse(b.createdAt)-Date.parse(a.createdAt));
+    const titles=new Map(db.titles.map(t=>[t.id,t.title]));
+    const lines=[];
+    let day;
+    for(const event of rows){
+      if(day!==event.day){day=event.day;lines.push(h('h3','lib-day',day));}
+      const name=titles.get(event.titleId)||event.titleSnapshot?.name||'Unavailable title';
+      const kind={correction:'Correction',exact:'Set progress',increment:'Read',legacy:'Earlier entry'}[event.action];
+      lines.push(h('div','lib-event',h('div',null,h('strong',{dir:'auto'},name),muted(kind)),
+        h('span',null,event.from+' → '+event.to)));
+    }
+    sheet('History',lines.length?lines:muted('Reading progress will appear here.'));
+  }
+  function details(t){
+    const url=safeLink(t.link);
+    sheet(t.title,h('div','lib-preview',art(t)),muted(t.type+' · '+home(t).name),h('strong',null,locationText(t)),
+      remaining(t)&&muted(remaining(t)),t.rating!==null&&muted('Rating '+t.rating+' / 5'),
+      t.tags.length>0&&muted(t.tags.join(' · ')),t.note&&h('p',{dir:'auto'},t.note),
+      url&&h('a',{href:url,target:'_blank',rel:'noopener noreferrer',class:'lib-link'},'Open link'),
+      controls(t),btn('Edit title',()=>form(t),'plain wide'));
+  }
+  function tile(t){
+    return h('article',{'data-title-id':t.id,class:'lib-tile'},
+      btn([art(t),h('span',null,label(t),db.settings.display==='list'&&h('span','small muted',t.type))],()=>details(t),'lib-name'),
+      controls(t,'library',true));
+  }
+  // Wind down and both reading blocks share one temporary selection on Today.
+  let choice=null;
+  new MutationObserver(()=>{
+    if(page!=='today'||AppLock.locked||choice?.owner!==db)choice=null;
+  }).observe(app,{childList:true});
+  function reading(source,block=null){
+    const rows=db.titles.filter(t=>home(t).kind==='active'&&canAdd(t)).sort((a,b)=>compare(a,b,'lastRead'));
+    const t=(choice?.owner===db&&find(choice.id))||rows[0];
+    if(!t)return null;
+    function choose(){
+      sheet('Change title',rows.map(item=>btn([label(item),muted(locationText(item))],()=>{
+        choice={id:item.id,owner:db};closeSheet();render();
+      },'lib-select')));
+    }
+    const known=t.total!==null&&!invalid(t);
+    return h('div',{class:'lib-reading stack','data-source':source,'data-block':block?.id,tabindex:-1},
+      h('div','row',art(t),h('div','grow',
+        h('div','between lib-read-head',label(t),
+          rows.length>0&&btn('Change title',choose,'plain')),
+        muted(locationText(t)),
+        known&&h('div','track',h('i',{style:{width:(t.current/t.total*100)+'%'}})),
+        remaining(t)&&muted(remaining(t)))),
+      controls(t,source));
+  }
+  function focusBlock(block){
+    const node=[...app.querySelectorAll('.lib-reading')].find(row=>row.dataset.block===block.id);
+    if(node){
+      node.focus({preventScroll:true});
+      node.scrollIntoView({block:'nearest'});
+    }
+  }
+  function view(){
+    const search=h('input',{type:'search',placeholder:'Search titles','aria-label':'Search titles',
+      value:query,dir:'auto',onInput:()=>{query=search.value;paint();}});
+    const results=h('div',{id:'libraryResults',role:'tabpanel','aria-label':selected().name});
+    function paint(){
+      const rows=matching();
+      results.replaceChildren(...(selected().kind==='next'?
+        [btn('Pick for me',()=>pick(rows),'soft wide lib-pick')]:[]),
+        rows.length?h('div','lib-items lib-'+db.settings.display,rows.map(tile)):
+        h('div','empty',ic('book',36),h('h2',null,query||filtering()?'No matching titles':'No titles here yet'),
+          query||filtering()?btn('Clear filters',()=>{reset();render();},'plain'):muted('Add a title to start tracking your reading.')));
+    }
+    const root=h('section',{class:'library','aria-label':'Library'},
+      tabs(),h('div','lib-search',h('label',null,ic('search',19),search),
+        ib('tune','Filter, Sort and Display',filterPanel,'lib-square'+(filtering()?' soft':'')),
+        ib('more','Manage categories',manage,'lib-square')),
+      h('div','lib-tools',
+        btn([ic('sort',17),new Map(sorts).get(db.settings.librarySort)],filterPanel,'plain'),
+        btn('History',showHistory,'plain'),
+        btn([ic('plus',17),'Add title'],()=>form(),'plain accent')),results);
+    paint();swipe(root);
+    return root;
+  }
+  return {view,form,reading,focusBlock,get busy(){return writing>0;}};
+})();
 let offlineStatus='Checking offline access…', waitingWorker=null, activationRequested=false;
 let settingsOrigin='today';
 function openSettings(){settingsOrigin=page;go('settings');}
@@ -5142,11 +6105,12 @@ function setHeaderLine(){
 }
 function render(){
   if(AppLock.locked)return;
+  if(StorageDB.upgradePending){showUpgrade();return;}
   applyTheme();setHeaderLine();lastClock=clockKey();
   if(page==='workout'&&!db.activeWorkout)page='train';
   if(!db.meta.onboarded)app.replaceChildren(welcome());
   else{
-    const view=({today:todayView,train:trainView,grow:growHome,workout:workoutView,settings:settingsView})[page]||coming;
+    const view=({today:todayView,train:trainView,grow:growHome,library:Library.view,workout:workoutView,settings:settingsView})[page]||coming;
     app.replaceChildren(h('div','frame',header(),h('div','stack main',view()),page==='workout'?Timers.bar():[Activity.bar(),navigation()]));
   }
   Timers.syncLock();showUpdate();
@@ -5158,7 +6122,7 @@ function refreshOtherWindow(){
   if(!pendingRefresh||document.hidden||AppLock.locked||restoring||layers.childElementCount||
     document.activeElement?.matches('input,textarea,select'))return;
   pendingRefresh=false;
-  messages.replaceChildren();
+  if(!messages.querySelector('[role=alert]'))messages.replaceChildren();
   resumeYoroku();
 }
 window.addEventListener('storage',event=>{
@@ -5166,8 +6130,14 @@ window.addEventListener('storage',event=>{
 });
 function pulse(){
   AppLock.tick();if(AppLock.locked)return;
+  if(StorageDB.upgradePending){
+    if(pendingRefresh&&!layers.childElementCount&&!document.hidden)refreshOtherWindow();
+    if(StorageDB.upgradePending)showUpgrade();
+    return;
+  }
   if(!db||restoring||!db.meta.onboarded)return;
   refreshOtherWindow();
+  if(StorageDB.upgradePending||AppLock.locked||!db||!db.meta.onboarded)return;
   Timers.tick();
   Share.show();
   const key=clockKey();
@@ -5188,9 +6158,9 @@ function pulse(){
 }
 function showUpdate(){
   const el=$('#updates');
-  if(AppLock.locked||!db||!waitingWorker||db.activeWorkout||db.activeTimer||db.activeActivity||restoring){el.replaceChildren();return;}
+  if(AppLock.locked||StorageDB.upgradePending||!db||!waitingWorker||db.activeWorkout||db.activeTimer||db.activeActivity||Library.busy||restoring){el.replaceChildren();return;}
   el.replaceChildren(btn('Update ready. Tap to reload',()=>{
-    if(db.activeWorkout||db.activeTimer||db.activeActivity||restoring)return;
+    if(StorageDB.upgradePending||db.activeWorkout||db.activeTimer||db.activeActivity||Library.busy||restoring)return;
     activationRequested=true;
     if(waitingWorker.state==='activated')location.reload();
     else waitingWorker.postMessage('ACTIVATE');
@@ -5216,7 +6186,7 @@ async function registerOffline(){
     watch(reg.waiting||reg.installing);
     reg.addEventListener('updatefound',()=>watch(reg.installing));
     sw.addEventListener('controllerchange',()=>{
-      if(activationRequested&&!db.activeWorkout&&!db.activeTimer&&!db.activeActivity&&!restoring)location.reload();
+      if(activationRequested&&!StorageDB.upgradePending&&!db.activeWorkout&&!db.activeTimer&&!db.activeActivity&&!Library.busy&&!restoring)location.reload();
     });
     sw.ready.then(ready=>{if(ready.scope===reg.scope)cacheStatus('Ready offline');});
     sw.addEventListener('controllerchange',()=>{if(sw.controller?.scriptURL===new URL('./sw.js',location.href).href)cacheStatus('Ready offline');});
@@ -5227,8 +6197,62 @@ function boot(){
   if(!AppLock.boot())resumeYoroku();
   registerOffline();
 }
+let upgradeView=null;
+function showUpgrade(){
+  if(AppLock.locked||!StorageDB.upgradePending)return;
+  const token=StorageDB.revision;
+  showUpdate();
+  if(upgradeView?.token===token&&upgradeView.node.isConnected)return;
+  const status=h('p',{role:'status','aria-live':'polite'});
+  const actions=h('div','stack');
+  const warning='Yoroku 1.4.1 cannot read the new format. Rolling back requires an earlier backup and discards entries made after it.';
+  const node=h('section','frame stack',h('h1','bar','Back up before upgrading'),
+    h('p',null,warning),muted('Keep a separate copy of your current data and covers before you continue.'),status,actions);
+  const view={token,node,busy:false};
+  upgradeView=view;
+  const current=()=>upgradeView===view&&node.isConnected&&!AppLock.locked&&StorageDB.upgradePending&&StorageDB.revision===token;
+  function failed(error){
+    if(!current())return;
+    view.busy=false;
+    status.textContent=(error?.message||'The upgrade could not finish.')+' Your previous data is unchanged. Retry.';
+    choices(true);
+  }
+  function finish(){
+    if(!current()||view.busy||layers.childElementCount)return;
+    view.busy=true;
+    let saved;
+    try{StorageDB.checkUpgrade(token);saved=StorageDB.approveUpgrade(token);}
+    catch(error){failed(error);return;}
+    db=saved;upgradeView=null;pendingRefresh=false;
+    resumeReady();
+  }
+  function prepare(){
+    if(!current()||view.busy||layers.childElementCount)return;
+    status.textContent='';
+    choices();
+    exportData({token,failed,prepared:()=>{
+      if(!current())return;
+      try{StorageDB.checkUpgrade(token);}catch(error){failed(error);return;}
+      status.textContent='Check your downloads and make sure the backup was saved before choosing Continue.';
+      actions.replaceChildren(btn('Continue',finish,'primary wide'),btn('Export backup',prepare,'soft wide'),
+        btn('Cancel',()=>{status.textContent='Your previous data is unchanged.';choices();},'plain wide'));
+    }});
+  }
+  function choices(retry=false){
+    actions.replaceChildren(btn('Export backup',prepare,'primary wide'),
+      btn('Continue without a backup',finish,'soft wide'));
+    if(retry)actions.append(btn('Retry',()=>{
+      if(!current()||layers.childElementCount)return;
+      try{StorageDB.checkUpgrade(token);status.textContent='';choices();}
+      catch{resumeYoroku();}
+    },'plain wide'));
+  }
+  choices();
+  app.replaceChildren(node);
+}
 function resumeYoroku(){
   pendingRefresh=false;
+  upgradeView=null;
   try{db=StorageDB.load()||defaults();}
   catch(error){
     app.replaceChildren(h('section','frame stack',h('h1','bar','Storage unavailable'),
@@ -5237,6 +6261,11 @@ function resumeYoroku(){
     return;
   }
   guard=!!history.state?.baseline;
+  if(StorageDB.upgradePending){showUpgrade();return;}
+  resumeReady();
+}
+function resumeReady(){
+  if(AppLock.locked||StorageDB.upgradePending)return;
   render();
   if(db.meta.onboarded){Share.show();Activity.tick();}
   StorageDB.persist().catch(()=>{});
@@ -5244,7 +6273,7 @@ function resumeYoroku(){
 for(const event of ['visibilitychange','pagehide','pageshow']){
   (event==='visibilitychange'?document:window).addEventListener(event,e=>{
     AppLock.visibility(e);
-    Timers.syncLock();
+    if(!StorageDB.upgradePending)Timers.syncLock();
     if(!document.hidden&&event!=='pagehide')pulse();
   });
 }

@@ -1,5 +1,5 @@
 /* Bump RELEASE for each published shell. One cache per repository and release. */
-const RELEASE = '1.4.1';
+const RELEASE = '1.5.0';
 const base = self.registration.scope;
 const prefix = 'baseline-shell:' + base + ':';
 const cacheName = prefix + RELEASE;
