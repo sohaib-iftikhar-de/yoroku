@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tLk9hV4wOruVm34u62rJfsILJmrCazQlt4+Ey54YjU8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9/eyDz3NNnBKERFG/Q6VOe9rtmqzjUTSjke2qI8DkR4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E1014">
@@ -638,6 +638,22 @@ body.modal #libraryUndo{display:none}
 .lib-select{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;text-align:start}
 .lib-select strong{min-width:0}
 .menu-reading .lib-reading{padding:0 0 12px}
+
+/* Library file preview */
+.import-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.import-totals div{background:var(--card);padding:10px 7px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.import-totals strong{display:block;font-size:1.18rem;color:var(--accent)}
+.import-totals span{display:block;font-size:.76rem;color:var(--muted);overflow-wrap:anywhere}
+.import-settings summary{min-height:48px;padding:12px 0;cursor:pointer;font-weight:600}
+.import-row{display:grid;grid-template-columns:38px minmax(0,1fr) 18px;text-align:left;align-items:center;gap:10px;width:100%;min-height:64px;padding:10px 0;background:transparent;border-bottom:1px solid var(--line);border-radius:0}
+.import-row strong,.import-options,.import-settings{overflow-wrap:anywhere;min-width:0}
+.import-row p{margin:3px 0 0;font-weight:400}
+.import-art{width:38px;aspect-ratio:2/3;background:var(--card)}
+.import-actions{background:var(--card);padding:8px;border-radius:16px}
+.import-options select,.import-settings select{max-width:100%;min-width:0}
+
+/* While another preview is open its controls must stay above the prior outcome. */
+body:has(.import-totals) #messages .import-result{display:none}
 </style>
 </head>
 <body>
@@ -773,6 +789,11 @@ function prescription(fields={}){
 }
 
 // A scoped localStorage document is the commit point. Cover blobs live in IndexedDB.
+function validImportKey(key){
+  if(typeof key!=='string'||key.length>88||!/^[\x21-\x7e]+$/.test(key))return false;
+  const match=/^m1:(0|-?[1-9]\d{0,18}):[a-f0-9]{64}$/.exec(key);
+  return !!match&&BigInt.asIntN(64,BigInt(match[1]))===BigInt(match[1]);
+}
 const StorageDB = (() => {
   // Keep both original storage names across the rename, including existing cover groups.
   const key = 'baseline:' + new URL('./', location.href).pathname;
@@ -891,10 +912,12 @@ const StorageDB = (() => {
   const fixedNames=['Active','Up Next','On Hold','Completed'];
   const snapshotText=x=>name(x)&&x.length<=8192&&stripControls(x)===x;
   const snapshot=x=>shape({name:snapshotText,type:snapshotText})(x)&&Object.keys(x).length===2;
-  const eventFields=shape({source:either('library','mihon','windDown','legacy'),
+  const eventFields=shape({source:either('library','mihon','windDown','legacy','import'),
     action:either('increment','exact','correction','legacy'),titleSnapshot:nullable(snapshot)});
   function validEvent(row){
     if(!eventFields(row))return false;
+    if(row.source==='import')return row.titleSnapshot!==null&&
+      (row.action==='exact'&&row.from<row.to||row.action==='correction'&&row.from>row.to);
     if(row.source==='legacy'||row.action==='legacy')return row.source==='legacy'&&row.action==='legacy'&&row.titleSnapshot===null;
     return row.titleSnapshot!==null&&row.from!==row.to&&
       (row.action==='increment'?row.to===row.from+1:row.action==='exact'?row.to>row.from:true);
@@ -917,7 +940,16 @@ const StorageDB = (() => {
     Object.assign(data.settings,{libraryCategoryId:null,librarySort:'lastRead'});
     data.schemaVersion=8;
   }
+  function checkTitleKeys(rows){
+    requireValid(Array.isArray(rows),'titles');
+    const keys=new Set();
+    for(const row of rows)if(object(row)&&Object.hasOwn(row,'mihonKey')){
+      requireValid(validImportKey(row.mihonKey)&&!keys.has(row.mihonKey),'library match key');
+      keys.add(row.mihonKey);
+    }
+  }
   function validateLibrary(data){
+    checkTitleKeys(data.titles);
     requireValid(data.categories.every(c=>c.kind==='custom'||fixedKinds.includes(c.kind))&&
       fixedKinds.every(kind=>data.categories.filter(c=>c.kind===kind).length===1),'Library categories');
     requireValid(shape({libraryCategoryId:nullable(id),librarySort:either('lastRead','title','rating','added')})(data.settings),'Library preferences');
@@ -927,6 +959,7 @@ const StorageDB = (() => {
   function migrate(source) {
     if (!object(source) || ![1, 2, 3, 4, 5, 6, 7, 8].includes(source.schemaVersion)) throw new Error('Unsupported Yoroku data version.');
     source=structuredClone(source);
+    if(Object.hasOwn(source,'titles'))checkTitleKeys(source.titles);
     if(source.schemaVersion===8){
       requireValid(Array.isArray(source.progressLog)&&source.progressLog.every(validEvent),'Library progress');
       requireValid(shape({libraryCategoryId:nullable(id),librarySort:either('lastRead','title','rating','added')})(source.settings),'Library preferences');
@@ -1032,7 +1065,72 @@ const StorageDB = (() => {
     if(token!==revision||lastValue===undefined||localStorage.getItem(key)!==lastValue)
       throw Error('Yoroku changed in another window. Reopen before editing.');
   }
+  // Issued only by a successful additive Library batch. No receipt is serialized.
+  let imports=new WeakMap();
+  const inverse=Symbol('library inverse');
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  function importCurrent(token,bucket){
+    assertCurrent(token);
+    requireValid(!pending&&bucket===group,'import session');
+  }
+  function captureBatch(next){
+    const {titles,categories,progressLog,...other}=committed;
+    const {titles:changed,categories:cats,progressLog:history,...rest}=next;
+    requireValid(same(other,rest)&&same(categories,cats.slice(0,categories.length))&&
+      same(progressLog,history.slice(0,progressLog.length))&&changed.length>=titles.length,'import scope');
+    const custom=cats.slice(categories.length);
+    const events=history.slice(progressLog.length);
+    const affected=new Map(),changes=new Map();
+    const priorEvents=new Set(progressLog.map(x=>x.titleId));
+    for(const [i,t] of changed.entries()){
+      const old=titles[i];
+      if(old){
+        requireValid(old.id===t.id,'import order');
+        if(same(old,t))continue;
+        for(const field of ['title','type','createdAt','link','note','rating'])
+          requireValid(t[field]===old[field],'retained title');
+        requireValid(!old.coverId||old.coverId===t.coverId,'retained art');
+        if(old.current!==t.current)changes.set(t.id,{old,t});
+      }else requireValid(!priorEvents.has(t.id),'historical title ID');
+      requireValid(validImportKey(t.mihonKey),'linked title');
+      affected.set(t.id,{before:old,after:t});
+    }
+    requireValid(affected.size>0&&custom.every(c=>c.kind==='custom'&&changed.some(t=>t.categoryId===c.id)),'batch categories');
+    for(const e of events){
+      const pair=changes.get(e.titleId);
+      requireValid(e.source==='import'&&pair&&pair.old.current===e.from&&pair.t.current===e.to&&
+        e.titleSnapshot.name===pair.t.title&&e.titleSnapshot.type===pair.t.type,'import event');
+      changes.delete(e.titleId);
+    }
+    requireValid(!changes.size,'missing progress');
+    return {affected,custom,events,group};
+  }
+  function undoImport(receipt,liveDoc){
+    importCurrent(revision,group);
+    const batch=imports.get(receipt);
+    requireValid(batch&&batch.group===group&&Date.now()<batch.until&&same(committed,liveDoc),'expired import Undo');
+    const {affected,custom,events}=batch;
+    const next=structuredClone(committed);
+    const byId=list=>new Map(list.map(x=>[x.id,x]));
+    const titles=byId(next.titles),cats=byId(next.categories),log=byId(next.progressLog);
+    const drop=new Set(custom.map(c=>c.id)),eventIds=new Set(events.map(e=>e.id));
+    const fresh=new Set();
+    for(const [id,{after,before}] of affected){
+      requireValid(same(titles.get(id),after),'changed title');
+      if(!before)fresh.add(id);
+    }
+    requireValid(events.every(e=>same(log.get(e.id),e))&&custom.every(c=>same(cats.get(c.id),c)),'changed batch');
+    next.progressLog=next.progressLog.filter(e=>!eventIds.has(e.id));
+    next.titles=next.titles.filter(t=>!fresh.has(t.id)).map(t=>affected.get(t.id)?.before??t);
+    requireValid(!next.progressLog.some(e=>fresh.has(e.titleId))&&!drop.has(next.settings.libraryCategoryId)&&
+      !next.titles.some(t=>drop.has(t.categoryId)),'category or title in use');
+    next.categories=next.categories.filter(c=>!drop.has(c.id));
+    const saved=commit(next,group,revision,null,false,{[inverse]:drop});
+    imports.delete(receipt);
+    return saved;
+  }
   function clearHeld(){
+    imports=new WeakMap();
     removedTitle=null;
     countUndos=new WeakMap();
     for(const hold of held.values())clearTimeout(hold.timer);
@@ -1054,7 +1152,7 @@ const StorageDB = (() => {
     for(const stage of stages.values())if(stage.provisional&&stage.bucket===group&&!stage.busy&&!data.titles.some(t=>t.coverId===stage.id))discardCover(stage).catch(()=>{});
     return data;
   }
-  function checkEdits(data,undo){
+  function checkEdits(data,undo,drop,adding){
     const receipt=countUndos.get(undo);
     let correction;
     const previous=new Map((committed?.titles||[]).map(t=>[t.id,t]));
@@ -1062,10 +1160,11 @@ const StorageDB = (() => {
     for(const old of committed?.categories||[]){
       if(old.kind!=='custom')requireValid(categories.get(old.id)===old.kind,'fixed category');
       else if(categories.has(old.id))requireValid(categories.get(old.id)==='custom','custom category');
-      else requireValid(!committed.titles.some(t=>t.categoryId===old.id),'nonempty category');
+      else requireValid(drop?.has(old.id)||!committed.titles.some(t=>t.categoryId===old.id),'nonempty category');
     }
     for(const title of data.titles){
       const old=previous.get(title.id);
+      if(old&&old.mihonKey!==title.mihonKey)requireValid(!!adding||!!drop,'match key change');
       if(!old&&removedTitle&&removedTitle.until>=Date.now()&&
          JSON.stringify(title)===removedTitle.snapshot)continue;
       if(!old||old.categoryId!==title.categoryId)requireValid(categories.has(title.categoryId),'title category');
@@ -1084,15 +1183,16 @@ const StorageDB = (() => {
     }
     return correction;
   }
-  function commit(input,nextGroup,token=revision,decision=null,replacement=false,{remember,undo}={}){
+  function commit(input,nextGroup,token=revision,decision=null,replacement=false,{remember,undo,libraryBatch,[inverse]:drop}={}){
     assertCurrent(token);
     if(pending&&decision!==pending)throw Error('Back up before upgrading. Choose how to continue first.');
     if(decision&&(!pending||decision.group!==group||decision.revision!==token))throw Error('Reopen Yoroku before upgrading.');
     const data=migrate(input);
     requireValid(data.schemaVersion===8,'committed version');
-    const correction=!replacement&&!decision&&input.schemaVersion===8&&checkEdits(data,undo);
+    const correction=!replacement&&!decision&&input.schemaVersion===8&&checkEdits(data,undo,drop,libraryBatch);
     const raw=JSON.stringify({...data,meta:{...data.meta,coverGroup:nextGroup}});
     const snapshot=structuredClone(data);
+    const batch=object(libraryBatch)&&!replacement&&!decision&&captureBatch(snapshot);
     assertCurrent(token);
     const displaced=new Set();
     if(!replacement&&!decision&&group===nextGroup&&committed){
@@ -1100,6 +1200,7 @@ const StorageDB = (() => {
       for(const title of data.titles)displaced.delete(title.coverId);
     }
     localStorage.setItem(key,raw);
+    if(batch)imports.set(libraryBatch,{...batch,until:Date.now()+10000});
     if(undo)countUndos.delete(undo);
     if(object(remember)&&correction)countUndos.set(remember,correction);
     if(replacement)clearHeld();
@@ -1376,7 +1477,7 @@ const StorageDB = (() => {
     }
   }
   return {
-    load,save,migrate,export:exportBackup,exportOriginal,approveUpgrade,checkUpgrade,
+    load,save,migrate,importCurrent,undoImport,export:exportBackup,exportOriginal,approveUpgrade,checkUpgrade,
     get upgradePending(){return pending!==null;},
     get revision(){return revision;},
     get coverGroup(){return group;},
@@ -3622,11 +3723,13 @@ function settingsView(){
       rowAction('file','Load skills and menus from starter file','Preview the changes before applying them',pickGrowthStarter)),
     h('div','between',h('h2',null,'Supplements'),btn([ic('plus',18),'Add'],()=>editSupplement(),'plain')),
     s.supplements.length?group(s.supplements.map(x=>rowAction('pill',x.name,partNames[x.part],()=>editSupplement(x)))):btn('Add your first supplement',()=>editSupplement()),
+    h('h2',null,'Library'),
+    group(rowAction('book','Import library file','Preview titles and covers offline',LibraryImport.choose)),
     h('h2',null,'Data & backup'),
     group(AppLock.row(),rowAction('export','Export backup',backup===null?'No backup yet':'Last export · '+prettyDate(logicalDay(backup)),exportData),
       rowAction('file','Import backup','Review the contents before replacing data',pickBackup)),
     muted('Keep backups private. Clearing browser storage or changing the app address can remove access to your logs.'),
-    group(rowAction('info','About','Yoroku · 1.5.0',about)),
+    group(rowAction('info','About','Yoroku · 1.5.1',about)),
     muted(h('span',{id:'offlineStatus'},offlineStatus))
   ];
 }
@@ -3634,7 +3737,7 @@ function about(){
   sheet('About Yoroku',
     h('h2','row','Yoroku',h('span',{lang:'ja',class:'muted'},'夜録')),
     h('p',null,'Yoroku combines yoru (night) and kiroku (record).'),
-    muted('Train · Version 1.5.0'),
+    muted('Train · Version 1.5.1'),
     btn('Done',closeSheet,'primary wide'));
 }
 function pickGrowthStarter(){
@@ -4845,10 +4948,16 @@ function exportData(options){
       finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
       if(!active())return;
       check();
+      if(!upgrading)options?.beforeStamp?.(token);
       if(secret)closeSheet();
       if(panel.isConnected)closeSheet();
       if(upgrading){options.prepared();return;}
-      if(change(()=>{db.meta.lastBackupAt=now;}))toast('Backup prepared. Check your downloads.');
+      const fromRevision=StorageDB.revision;
+      if(change(()=>{db.meta.lastBackupAt=now;})){
+        options?.onBackupSaved?.({fromRevision,toRevision:StorageDB.revision,
+          coverGroup:StorageDB.coverGroup,lastBackupAt:now});
+        if(!options?.onBackupSaved)toast('Backup prepared. Check your downloads.');
+      }
     }catch(e){if(active()){
       if(upgrading)options.failed?.(e);
       failure('Export failed. Retry.',e);
@@ -5992,7 +6101,8 @@ const Library=(()=>{
     for(const event of rows){
       if(day!==event.day){day=event.day;lines.push(h('h3','lib-day',day));}
       const name=titles.get(event.titleId)||event.titleSnapshot?.name||'Unavailable title';
-      const kind={correction:'Correction',exact:'Set progress',increment:'Read',legacy:'Earlier entry'}[event.action];
+      const kind=event.source==='import'?(event.action==='correction'?'Imported correction':'Imported progress'):
+        {correction:'Correction',exact:'Set progress',increment:'Read',legacy:'Earlier entry'}[event.action];
       lines.push(h('div','lib-event',h('div',null,h('strong',{dir:'auto'},name),muted(kind)),
         h('span',null,event.from+' → '+event.to)));
     }
@@ -6065,7 +6175,523 @@ const Library=(()=>{
     paint();swipe(root);
     return root;
   }
-  return {view,form,reading,focusBlock,get busy(){return writing>0;}};
+  return {view,form,reading,focusBlock,shrink,showArt,get busy(){return writing>0||LibraryImport.busy;}};
+})();
+// A local import is a proposal. Only the final batch transaction may write it.
+const LibraryImport=(()=>{
+  const norm=s=>s.normalize('NFKC').trim().replace(/\s+/gu,' ').toLowerCase();
+  const label=s=>typeof s==='string'&&s.length<=8192&&cleanText(s,8192)===s&&!!s;
+  const number=n=>n===null||Number.isFinite(n)&&n>=0&&n<=Number.MAX_SAFE_INTEGER;
+  const order=s=>typeof s==='string'&&/^(0|-?[1-9]\d{0,18})$/.test(s)&&BigInt.asIntN(64,BigInt(s))===BigInt(s);
+  const shape=(x,keys)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).every(k=>keys.includes(k))&&keys.every(k=>Object.hasOwn(x,k));
+  const ensure=(ok,msg='Choose a version 1 library import file.')=>{if(!ok)throw Error(msg);};
+  const prefix='data:image/webp;base64,';
+  const modes=['New','Updated','Unchanged','Needs review','Skipped'];
+  const bins=['unread','read'];
+  const active=s=>!s.released&&s.panel.isConnected&&!AppLock.locked&&!restoring&&db===s.owner&&StorageDB.revision===s.rev&&StorageDB.coverGroup===s.group;
+  let current=null, writing=false;
+  function scan(file){
+    ensure(shape(file,['format','version','categories','titles'])&&file.format==='yoroku-library-import'&&file.version===1);
+    ensure(Array.isArray(file.categories)&&file.categories.length<=500&&Array.isArray(file.titles)&&file.titles.length>0&&file.titles.length<=5000);
+    const seen=new Set();
+    for(const c of file.categories){
+      ensure(c&&shape(c,c.role==='custom'?['name','role','order','custom']:['name','role','order'])&&
+        label(c.name)&&order(c.order)&&!seen.has(c.order)&&
+        (['active','next','hold','completed'].includes(c.role)||c.role==='custom'&&label(c.custom)));
+      seen.add(c.order);
+    }
+    const groups=new Map();
+    for(const t of file.titles){
+      ensure(shape(t,['title','key','sourceId','current','latest','hasRead','tags','categoryOrders','status','warnings','link','cover'])&&
+        label(t.title)&&validImportKey(t.key)&&t.key.split(':')[1]===t.sourceId&&number(t.current)&&number(t.latest)&&
+        typeof t.hasRead==='boolean'&&Number.isSafeInteger(t.status)&&
+        Array.isArray(t.tags)&&t.tags.length<=200&&t.tags.every(label)&&
+        Array.isArray(t.categoryOrders)&&t.categoryOrders.length<=500&&t.categoryOrders.every(order)&&
+        Array.isArray(t.warnings)&&t.warnings.length<=20&&t.warnings.every(label)&&
+        (t.link===null||!!safeLink(t.link))&&(t.cover===null||typeof t.cover==='string'));
+      if(t.cover){
+        const body=t.cover.startsWith(prefix)?t.cover.slice(prefix.length):t.cover;
+        const pad=body.endsWith('==')?2:body.endsWith('=')?1:0;
+        ensure(body.length<=349528&&body.length/4*3-pad<=262144,'A cover exceeds 256 KiB.');
+      }
+      if(!groups.has(t.key))groups.set(t.key,new Map());
+      groups.get(t.key).set(JSON.stringify(t),t);
+    }
+    return [...groups.values()].map(g=>[...g.values()]);
+  }
+  async function prepare(t){
+    if(!t.cover)return;
+    try{
+      ensure(t.cover.startsWith(prefix));
+      const b64=t.cover.slice(prefix.length);
+      const raw=atob(b64);
+      ensure(raw.length<=262144&&btoa(raw)===b64);
+      const blob=new Blob([Uint8Array.from(raw,c=>c.charCodeAt(0))],{type:'image/webp'});
+      t.art=await Library.shrink(blob);
+    }catch{t.bad=true;}
+    finally{t.cover=null;}
+  }
+  function makeSession(file,groups,panel){
+    const byKey=new Map(),byName=new Map(),byLink=new Map(),foreign=new Set(),historic=new Set();
+    const add=(map,k,t)=>{if(!map.has(k))map.set(k,[]);map.get(k).push(t);};
+    for(const t of db.titles){
+      if(t.mihonKey){
+        ensure(validImportKey(t.mihonKey)&&!byKey.has(t.mihonKey),'Resolve duplicate library keys first.');
+        byKey.set(t.mihonKey,t);
+      }
+      add(byName,norm(t.title),t);
+      if(t.link)add(byLink,safeLink(t.link),t);
+    }
+    for(const t of [...db.jobs,...db.exploreItems])if(t.link)foreign.add(safeLink(t.link));
+    for(const e of db.progressLog)if(e.titleSnapshot)historic.add(norm(e.titleSnapshot.name));
+    const reserved=new Set(),batchNames=new Map(),batchLinks=new Map();
+    const rows=groups.map((variants,i)=>{
+      const exact=byKey.get(variants[0].key);
+      if(exact)reserved.add(exact.id);
+      for(const t of variants){
+        add(batchNames,norm(t.title),i);
+        if(t.link)add(batchLinks,safeLink(t.link),i);
+      }
+      return {i,variants,exact,pick:variants.length===1?0:-1,newId:uid(),options:{}};
+    });
+    const maps=new Map(),destinations=new Map();
+    db.categories.forEach((c,i)=>destinations.set('d'+i,c));
+    function mapping(k,name,role,custom,count){
+      let id='';
+      if(role==='custom'){
+        const list=[...destinations].filter(([,c])=>c.kind==='custom'&&norm(c.name)===norm(custom));
+        if(list.length===1)id=list[0][0];
+        if(!list.length){
+          id='c'+maps.size;
+          destinations.set(id,{id:uid(),name:custom,kind:'custom',fresh:true});
+        }
+      }else id=[...destinations].find(([,c])=>c.kind===role)?.[0]||'';
+      maps.set(k,{name,id,count});
+    }
+    const refs=t=>t.categoryOrders.length?t.categoryOrders:[bins[+t.hasRead]];
+    for(const c of file.categories)mapping(c.order,c.name,c.role,c.custom,0);
+    mapping('unread','Uncategorised · unread','next',null,0);
+    mapping('read','Uncategorised · read','active',null,0);
+    for(const r of rows){
+      for(const k of new Set(r.variants.flatMap(refs)))if(maps.has(k))maps.get(k).count++;
+      for(const t of r.variants){
+        const name=norm(t.title),href=safeLink(t.link);
+        const named=byName.get(name)||[],linked=byLink.get(href)||[];
+        t.possible=named.filter(x=>x.mihonKey?.split(':')[1]===t.sourceId);
+        t.suggested=[...new Set([...t.possible,...named,...linked])];
+        t.linkConflict=!!href&&(foreign.has(href)||linked.length>0||batchLinks.get(href).some(i=>i!==r.i));
+        t.collision=!!(t.suggested.length||t.linkConflict||historic.has(name)||batchNames.get(name).some(i=>i!==r.i));
+      }
+    }
+    return {owner:db,rev:StorageDB.revision,group:StorageDB.coverGroup,baseline:structuredClone(db),
+      panel,rows,maps,destinations,reserved,refs,filter:'All',offset:0};
+  }
+
+  function decide(s,r){
+    const o=r.options,t=r.variants[r.pick],needs=[],d={t,r,o,needs,mode:'Needs review'};
+    if(o.skip)return {...d,mode:'Skipped'};
+    if(!t)return d;
+    const linked=o.target?.startsWith('t')&&db.titles[Number(o.target.slice(1))];
+    const old=d.old=r.exact||linked||null;
+    d.relink=!!(old&&old.mihonKey!==t.key);
+    d.possible=!r.exact&&t.possible.length>0;
+    if(!r.exact&&!linked&&o.target!=='new'&&(t.collision||o.target===''))needs.push('Confirm a match or add separately');
+    if(linked&&s.reserved.has(linked.id))needs.push('That title already has an exact match');
+    const choices=s.refs(t).map(k=>s.maps.get(k)?.id);
+    const same=choices.length&&choices.every(x=>x&&x===choices[0])&&!t.warnings.includes('category');
+    const dest=s.destinations.get(o.destination||(same?choices[0]:''));
+    const keep=old&&!o.destination;
+    d.dest=keep?db.categories.find(c=>c.id===old.categoryId):dest;
+    if(!keep&&!dest)needs.push('Choose one category');
+    const current=t.current;
+    d.legacy=old&&old.total!==null&&(old.total<1||old.current>old.total);
+    d.episodes=old&&/^(anime|series)$/i.test(old.type);
+    let to=old?.current??0;
+    d.ambiguous=!Number.isSafeInteger(current);
+    if(!d.legacy&&!o.keep){
+      if(!d.ambiguous)to=current;
+      else if(o.override!==undefined){
+        if(o.override===''||!Number.isSafeInteger(+o.override)||+o.override<0)needs.push('Use a whole chapter');
+        else to=+o.override;
+      }else if(!old&&(t.hasRead||current!==null))needs.push('Confirm a starting chapter');
+      d.lower=old&&to<old.current;
+      if(d.lower&&(!o.decrease||current===null))to=old.current;
+      if(old&&to!==old.current&&d.episodes&&!o.unit)needs.push('Confirm the episode unit');
+    }
+    const eligible=d.eligible=!d.legacy&&t.status===2&&Number.isSafeInteger(t.latest)&&t.latest>0&&t.latest>=to;
+    const total=old?(o.total&&eligible?t.latest:old.total):eligible?t.latest:null;
+    if(!d.legacy&&total!==null&&total<to)needs.push('Position exceeds the retained total');
+    const tags=[...(old?.tags||[])],seen=new Set(tags.map(norm));
+    for(const tag of t.tags)if(!seen.has(norm(tag))){tags.push(tag);seen.add(norm(tag));}
+    const before=old||{id:r.newId,title:t.title,type:'Manhwa',note:'',rating:null,
+      link:t.linkConflict?'':safeLink(t.link),lastReadAt:null,coverId:null};
+    d.after={...before,categoryId:keep?old.categoryId:dest?.id,current:to,total,tags,mihonKey:t.key};
+    d.art=old?.coverId?null:t.art;
+    d.missing=!!t.broken||!old?.coverId&&!d.art;
+    if(!needs.length)d.mode=!old?'New':d.art||JSON.stringify(old)!==JSON.stringify(d.after)?'Updated':'Unchanged';
+    return d;
+  }
+
+  function calculate(s){
+    const rows=s.rows.map(r=>decide(s,r)),targets=new Map();
+    for(const d of rows)if(d.old){
+      const others=targets.get(d.old.id)||[];
+      others.push(d);targets.set(d.old.id,others);
+    }
+    for(const group of targets.values())if(group.length>1)for(const d of group){
+      d.needs.push('Two rows claim one title');d.mode='Needs review';
+    }
+    const counts=Object.fromEntries(modes.map(k=>[k,rows.filter(d=>d.mode===k).length]));
+    const ready=rows.filter(d=>['New','Updated','Unchanged'].includes(d.mode));
+    counts['Missing covers']=ready.filter(d=>d.missing).length;
+    counts['Possible URL change']=rows.filter(d=>d.possible).length;
+    counts['Confirmed re-links']=ready.filter(d=>d.relink).length;
+    counts['Still unmatched']=rows.filter(d=>d.mode==='Needs review'&&d.t&&!d.old&&d.t.collision).length;
+    return {rows,counts,edits:ready.filter(d=>d.mode!=='Unchanged')};
+  }
+
+  function select(label,values,value,choose){
+    const node=optionList(values,value);
+    node.addEventListener('change',()=>choose(node.value));
+    return field(label,node);
+  }
+  function tick(text,on,action){
+    const box=h('input',{type:'checkbox',checked:!!on,onChange:e=>action(e.target.checked)});
+    return h('label','lib-check',box,text);
+  }
+  function destinations(s){
+    return [...s.destinations].map(([k,c])=>[k,c.name+(c.fresh?' · new':'')]);
+  }
+  function release(s){
+    if(s.released)return;
+    s.released=true;
+    s.watch?.disconnect();
+    if(current===s)current=null;
+    for(const r of s.rows)for(const t of r.variants){t.art=null;t.cover=null;}
+    s.rows.length=0;
+    s.baseline=null;
+    showUpdate();
+  }
+  function stale(s){
+    release(s);
+    if(s.panel.isConnected&&!AppLock.locked&&!restoring){
+      while(layers.lastChild&&!layers.lastChild.contains(s.panel))closeSheet();
+      s.panel.replaceChildren(h('h2',null,'Preview expired'),muted('Data changed. Choose the file again.'),
+        btn('Close',closeSheet,'primary wide'));
+    }
+  }
+  function checkSession(){
+    if(current&&(!active(current)||pendingRefresh))stale(current);
+  }
+  function editRow(s,r){
+    if(!active(s))return stale(s);
+    const o=r.options;
+    const part=h('div','stack import-options');
+    const panel=sheet('Review title',part,btn('Done',closeSheet,'primary wide'));
+    function refresh(){
+      if(!active(s)||!panel.isConnected)return;
+      const d=decide(s,r),{t,old,after}=d;
+      part.replaceChildren();
+      const set=(key,value)=>{o[key]=value;refresh();};
+      if(r.variants.length>1){
+        part.append(select('Conflicting rows with one key',[['-1','Choose one'],...r.variants.map((v,i)=>
+          [i,v.title+' · '+(v.current??'?')+' / '+(v.latest??'?')+' · '+v.tags.join(', ')])],r.pick,n=>{
+          r.pick=Number(n);
+          for(const k of Object.keys(o))delete o[k];
+          refresh();
+        }));
+      }
+      part.append(tick('Skip this row',o.skip,value=>set('skip',value)));
+      if(o.skip||!t){paint(s);return;}
+      part.append(h('strong',{dir:'auto'},t.title),muted('Source '+t.sourceId+' · '+t.key.slice(-10)));
+      if(!r.exact){
+        const all=[...new Set([...t.suggested,...db.titles])];
+        const candidates=all.map(x=>{
+          const source=x.mihonKey?.split(':')[1];
+          return ['t'+db.titles.indexOf(x),x.title+' · '+x.current+' · '+
+            (source===t.sourceId?'same source':source?'change source '+source:'manual')+' · '+x.id.slice(-6)];
+        });
+        part.append(select(d.possible?'Possible match — confirm':'Link or add',
+          [['','Choose a match'],['new',t.collision?'Add as a distinct title':'New · Manhwa'],...candidates],
+          o.target??(t.collision?'':'new'),v=>{
+            for(const k of Object.keys(o))delete o[k];
+            set('target',v);
+          }));
+        if(d.relink)part.append(muted('Applying confirms this link and keeps the local ID, notes and art.'));
+        if(t.linkConflict)part.append(muted('This link is already saved or repeated. New entries omit it.'));
+      }else part.append(muted('Exact match · '+old.title));
+      const names=s.refs(t).map(k=>s.maps.get(k)?.name||'Unknown').join(', ');
+      part.append(select('Category · '+names,[['',old?'Keep existing':'Use mapping'],...destinations(s)],
+        o.destination||'',v=>set('destination',v)));
+      part.append(muted('File position '+(t.current??'unknown')+' · Latest '+(t.latest??'unknown')+
+        ' · '+(['Unknown','Ongoing','Completed','Licensed','Publishing finished','Cancelled','On hiatus'][t.status]||'Status '+t.status)));
+      if(t.warnings.length)part.append(muted(t.warnings.join(' · ')));
+      if(d.legacy)part.append(muted('Check total in the editor. Counts kept.'));
+      else{
+        if(old)part.append(tick('Keep current position ('+old.current+')',o.keep,v=>set('keep',v)));
+        if(!o.keep&&d.ambiguous){
+          const input=numberInput(o.override??(t.current===null?'':Math.floor(t.current)),0,Number.MAX_SAFE_INTEGER);
+          part.append(field('Whole chapter',input),btn('Use chapter',()=>{o.decrease=false;set('override',input.value);}));
+        }
+        if(d.lower&&t.current!==null)part.append(tick('Allow decrease from '+old.current+' to '+(o.override??t.current),
+          o.decrease,v=>set('decrease',v)));
+        if(d.episodes&&after.current!==old.current)part.append(tick('Count chapters as episodes',o.unit,v=>set('unit',v)));
+        if(old&&d.eligible&&t.latest!==old.total)part.append(tick('Set total to '+t.latest,o.total,v=>set('total',v)));
+      }
+      part.append(muted('Position '+(old?.current??'new')+' → '+after.current+
+        ' · Total '+(old&&old.total!==after.total?(old.total??'—')+' → ':'')+(after.total??'open')),
+        muted('Category · '+(d.dest?.name||'Choose one')),
+        muted('New tags · '+(after.tags.slice(old?.tags.length||0).join(', ')||'None')),
+        muted(t.broken?'Stored cover unavailable. Keep the reference for recovery.':old?.coverId?'Keep current cover':d.art?'Add cover':t.bad?'Invalid cover · skipped':'No cover'));
+      if(d.needs.length)part.append(h('strong',null,d.needs.join(' · ')));
+      paint(s);
+    }
+    refresh();
+  }
+  function paint(s){
+    if(!active(s))return stale(s);
+    const result=calculate(s),{counts}=result;
+    s.summary.replaceChildren(...Object.entries(counts).map(([name,n])=>h('div',null,
+      h('strong',null,String(n)),h('span',null,name))));
+    const filtered=result.rows.filter(d=>s.filter==='All'||d.mode===s.filter||
+      s.filter==='Missing covers'&&d.missing&&d.mode!=='Needs review'||
+      s.filter==='Chapter choices'&&(d.ambiguous||d.lower||d.legacy||d.old&&d.eligible&&d.old.total!==d.t.latest));
+    s.offset=Math.min(s.offset,Math.max(0,Math.floor((filtered.length-1)/12)*12));
+    s.list.replaceChildren();
+    for(const d of filtered.slice(s.offset,s.offset+12)){
+      const {r,t,old,after}=d,art=h('span','lib-art import-art',t?.title.slice(0,1)||'·');
+      const details=after?[d.mode,(old?old.current:'Start')+' → '+after.current,d.dest?.name,
+        d.possible&&!old?'Possible match — confirm':'',d.lower?'Lower position':'',d.t.broken?'Stored cover missing':d.t.bad?'Cover skipped':'',
+        d.needs[0]].filter(Boolean).join(' · '):d.mode;
+      const row=btn([art,h('span',null,h('strong',{dir:'auto'},t?.title||r.variants[0].title),muted(details)),ic('chevron',18)],
+        ()=>editRow(s,r),'import-row',{'data-row':r.i});
+      s.list.append(row);
+      if(d.art)Library.showArt(art,d.art).catch(()=>{});
+    }
+    function move(delta){s.offset+=delta;paint(s);s.filterNode.scrollIntoView({block:'start'});}
+    s.paging.replaceChildren(btn('Previous',()=>move(-12),'plain',{disabled:!s.offset}),
+      muted(filtered.length?(s.offset+1)+'–'+Math.min(s.offset+12,filtered.length)+' of '+filtered.length:'No titles'),
+      btn('Next',()=>move(12),'plain',{disabled:s.offset+12>=filtered.length}));
+    s.next.disabled=!!counts['Needs review']||!result.edits.length;
+    s.next.textContent=counts['Needs review']?'Resolve '+counts['Needs review']+' to continue':
+      result.edits.length?'Review '+result.edits.length+' changes':'No changes';
+  }
+
+  function show(s){
+    const mapping=h('details','import-settings',h('summary',null,'Edit category mapping'));
+    const config=h('div','stack');
+    mapping.append(config);
+    function redraw(){
+      config.replaceChildren();
+      for(const m of s.maps.values()){
+        config.append(select(m.name+' · '+m.count,[['','Choose category'],...destinations(s)],m.id,v=>{
+          m.id=v;paint(s);
+        }));
+      }
+      const name=h('input',{placeholder:'Category name',maxLength:80});
+      config.append(field('Additional custom category',name),btn('Add destination',()=>{
+        const v=cleanText(name.value,80);
+        if(!v||[...s.destinations.values()].some(c=>norm(c.name)===norm(v)))return toast('Use a new category name.');
+        s.destinations.set('extra'+s.destinations.size,{id:uid(),name:v,kind:'custom',fresh:true});
+        redraw();
+      }));
+    }
+    redraw();
+    s.summary=h('div',{class:'import-totals','aria-live':'polite'});
+    s.filterNode=select('Show titles',['All',...modes,'Missing covers','Chapter choices'].map(x=>[x,x]),s.filter,
+      v=>{s.filter=v;s.offset=0;paint(s);});
+    s.list=h('div','import-list');
+    s.paging=h('div','between');
+    s.next=btn('Review changes',()=>confirmBatch(s),'primary wide');
+    s.panel.append(s.summary,mapping,s.filterNode,s.list,s.paging,
+      h('div','import-actions',s.next,btn('Cancel',closeSheet,'plain wide')));
+    paint(s);
+  }
+  async function preview(file){
+    if(current||writing||AppLock.locked||restoring||StorageDB.upgradePending)return;
+    const groups=scan(file);
+    const status=muted('Checking covers…');
+    const s=makeSession(file,groups,null);
+    const panel=s.panel=sheet('Library preview',status);
+    current=s;
+    s.watch=new MutationObserver(()=>{if(!panel.isConnected)release(s);});
+    s.watch.observe(layers,{childList:true});
+    showUpdate();
+    try{
+      let n=0;
+      for(const r of s.rows){
+        for(const t of r.variants){
+          if(!active(s))return stale(s);
+          if(!r.exact?.coverId){
+            await prepare(t);
+            if(!active(s)){t.art=null;return stale(s);}
+          }
+          else{
+            t.cover=null;
+            if(!(await StorageDB.getCover(r.exact.coverId)))t.broken=true;
+          }
+        }
+        if(++n%10===0)status.textContent='Checked '+n+' of '+s.rows.length;
+      }
+      if(!active(s))return stale(s);
+      status.remove();
+      show(s);
+    }catch(e){if(panel.isConnected)closeSheet();throw e;}
+  }
+
+  function check(s,panel,baseline=true){
+    ensure(active(s)&&panel.isConnected&&!pendingRefresh,'Data changed. Reopen the preview.');
+    StorageDB.importCurrent(s.rev,s.group);
+    if(baseline)ensure(JSON.stringify(s.baseline)===JSON.stringify(db),'Data changed. Choose the file again.');
+  }
+  function ready(s,panel){
+    check(s,panel);
+    ensure(!db.activeWorkout&&!db.activeActivity&&!db.activeTimer,'Finish the active session before importing.');
+  }
+  function confirmBatch(s){
+    if(!active(s))return stale(s);
+    const result=calculate(s);
+    if(result.counts['Needs review']||!result.edits.length||writing)return;
+    const info=muted('Save a separate backup before applying. Version 1.5.0 cannot open data or backups with imported progress events.');
+    const hint=h('p',{class:'small muted',role:'status'},'Choose a backup option to continue.');
+    const apply=btn('Apply import',()=>submit(),'primary wide',{disabled:true});
+    const already=btn('I already have a backup',()=>{
+      try{
+        ready(s,panel);
+        attempt=null;
+        ok=true;
+        apply.disabled=false;
+        hint.textContent='Your existing backup will be used for recovery.';
+      }catch(e){invalidate(e);}
+    },'soft wide');
+    const acknowledge=tick('I checked the downloaded backup',false,value=>{
+      ok=value;apply.disabled=!value;
+    });
+    acknowledge.hidden=true;
+    let ok=false,attempt=null;
+    const start=btn('Export backup',()=>{
+      try{ready(s,panel);}catch(e){invalidate(e);return;}
+      ok=false;
+      apply.disabled=true;
+      const id=attempt={};
+      const before=s.rev;
+      hint.textContent='Export a backup or confirm an existing copy.';
+      exportData({
+        beforeStamp(token){
+          check(s,panel);
+          ensure(id===attempt&&token===before,'Expired backup attempt.');
+        },
+        onBackupSaved(receipt){
+          try{
+            ensure(attempt===id&&panel.isConnected&&s.panel.isConnected&&!AppLock.locked&&
+              db===s.owner&&!restoring&&!pendingRefresh&&receipt.fromRevision===before&&s.rev===before&&
+              receipt.toRevision===before+1&&receipt.coverGroup===s.group,'Unexpected backup revision.');
+            StorageDB.importCurrent(before+1,s.group);
+            const expected=structuredClone(s.baseline);
+            expected.meta.lastBackupAt=receipt.lastBackupAt;
+            ensure(JSON.stringify(expected)===JSON.stringify(db),'Unexpected backup change.');
+            s.rev=before+1;s.baseline=expected;
+            attempt=null;
+            hint.textContent='Check that the backup is saved, then confirm below.';
+            start.hidden=already.hidden=true;
+            acknowledge.hidden=false;
+          }catch(e){invalidate(e);}
+        }
+      });
+    },'soft wide');
+    const summary=result.counts;
+    const panel=sheet('Back up before importing',muted(summary.New+' new · '+summary.Updated+' updated · '+
+      summary.Skipped+' skipped · '+summary['Missing covers']+' missing covers'),
+      info,start,already,hint,acknowledge,apply,btn('Cancel',closeSheet,'plain wide'));
+    function invalidate(e){
+      ok=false;attempt=null;apply.disabled=true;
+      hint.textContent=e.message;
+      if(!active(s)||StorageDB.revision!==s.rev||pendingRefresh)stale(s);
+    }
+    async function submit(){
+      if(!ok||writing||apply.disabled)return;
+      const staged=[];
+      try{
+        ready(s,panel);
+        writing=true;
+        apply.disabled=true;
+        already.disabled=start.disabled=true;
+        const {counts,edits}=calculate(s);
+        ensure(!counts['Needs review']&&edits.length===result.edits.length,'Review the changes again.');
+        const next=structuredClone(s.baseline);
+        const indexes=new Map(next.titles.map((t,i)=>[t.id,i]));
+        const ids=new Set(next.categories.map(c=>c.id));
+        const now=Date.now(),stamp=iso(now);
+        const record=values=>rec({...values,createdAt:stamp,updatedAt:stamp});
+        const occupied=new Set([...indexes.keys(),...next.progressLog.map(e=>e.titleId)]);
+        for(const {old,after,dest,art} of edits){
+          if(dest?.fresh&&!ids.has(dest.id)){
+            next.categories.push(record({id:dest.id,name:dest.name,kind:'custom'}));
+            ids.add(dest.id);
+          }
+          const t=old?{...after,updatedAt:stamp}:record(after);
+          if(!old){
+            ensure(!occupied.has(t.id),'Title ID already used. Reopen the preview.');
+            occupied.add(t.id);next.titles.push(t);
+          }else{
+            next.titles[indexes.get(t.id)]=t;
+            if(old.current!==t.current){
+              const forward=t.current>old.current;
+              if(forward)t.lastReadAt=stamp;
+              next.progressLog.push(record({day:logicalDay(now),titleId:t.id,from:old.current,to:t.current,
+                source:'import',action:forward?'exact':'correction',titleSnapshot:{name:t.title,type:t.type}}));
+            }
+          }
+          if(art){
+            check(s,panel,false);
+            hint.textContent='Checking cover '+(staged.length+1)+'…';
+            const stage=await StorageDB.stageCover(art,t.id);
+            staged.push(stage);
+            check(s,panel,false);
+            t.coverId=stage.id;
+          }
+        }
+        hint.textContent='Checking backup sizes…';
+        const candidate=StorageDB.migrate(next);
+        const portable=await StorageDB.export(candidate);
+        ready(s,panel);
+        const bytes=new Blob([JSON.stringify(portable)]).size;
+        ensure(bytes<=MAX_FILE_BYTES&&4*Math.ceil((bytes+16)/3)+512<=MAX_FILE_BYTES,
+          'The resulting backup would be too large. Import fewer covers.');
+        const receipt={};
+        ready(s,panel);
+        db=StorageDB.save(candidate,{libraryBatch:receipt});
+        staged.length=0;
+        closeSheets();render();
+        offerUndo(receipt,counts);
+      }catch(e){
+        for(const stage of staged)await StorageDB.discardCover(stage).catch(()=>{});
+        if(panel.isConnected&&!AppLock.locked){
+          invalidate(e);
+          if(active(s)){
+            start.disabled=already.disabled=false;
+            acknowledge.querySelector('input').checked=false;
+          }
+        }
+      }finally{writing=false;showUpdate();}
+    }
+  }
+  function offerUndo(receipt,counts){
+    clearTimeout(toastId);
+    const until=Date.now()+10000;
+    const note=h('div','toast between import-result',
+      h('span',{role:'status'},counts.New+' new · '+counts.Updated+' updated · '+counts['Confirmed re-links']+' linked'),
+      btn('Undo import',()=>{
+        if(!note.isConnected||AppLock.locked||restoring||writing||Date.now()>=until)return;
+        try{
+          db=StorageDB.undoImport(receipt,db);
+          note.remove();render();toast('Import undone');
+        }catch(e){failure('Could not undo the import.',e);}
+      },'plain'));
+    messages.replaceChildren(note);
+    toastId=setTimeout(()=>note.remove(),10000);
+  }
+  return {choose:()=>pickJSON(preview),preview,checkSession,get busy(){return writing||!!current;}};
 })();
 let offlineStatus='Checking offline access…', waitingWorker=null, activationRequested=false;
 let settingsOrigin='today';
@@ -6129,7 +6755,9 @@ window.addEventListener('storage',event=>{
   if(StorageDB.changed(event)){pendingRefresh=true;refreshOtherWindow();}
 });
 function pulse(){
-  AppLock.tick();if(AppLock.locked)return;
+  AppLock.tick();
+  LibraryImport.checkSession();
+  if(AppLock.locked)return;
   if(StorageDB.upgradePending){
     if(pendingRefresh&&!layers.childElementCount&&!document.hidden)refreshOtherWindow();
     if(StorageDB.upgradePending)showUpgrade();
@@ -6139,7 +6767,7 @@ function pulse(){
   refreshOtherWindow();
   if(StorageDB.upgradePending||AppLock.locked||!db||!db.meta.onboarded)return;
   Timers.tick();
-  Share.show();
+  if(!LibraryImport.busy)Share.show();
   const key=clockKey();
   if(key===lastClock)return Activity.tick();
   setHeaderLine();
@@ -6267,7 +6895,7 @@ function resumeYoroku(){
 function resumeReady(){
   if(AppLock.locked||StorageDB.upgradePending)return;
   render();
-  if(db.meta.onboarded){Share.show();Activity.tick();}
+  if(db.meta.onboarded){if(!LibraryImport.busy)Share.show();Activity.tick();}
   StorageDB.persist().catch(()=>{});
 }
 for(const event of ['visibilitychange','pagehide','pageshow']){
